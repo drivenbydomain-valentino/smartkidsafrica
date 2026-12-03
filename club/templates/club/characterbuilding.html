@@ -2,571 +2,584 @@
 {% load static %}
 
 {% block meta %}
-    <!-- SEO Meta Tags -->
-    <title>Child & Youth Development Showcase | Smartkids Investment Club</title>
-    <meta name="description" content="Discover core pillars of child and youth development across Africa—from cognitive milestones and emotional strength to physical health and mental well-being.">
-    <meta name="keywords" content="Child Development, Youth Development Africa, Cognitive Growth, Emotional Intelligence Youth, Adolescent Mental Health, Smartkids Investment Club">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+<title>Child & Youth Development Showcase | Smartkids Investment Club</title>
+<meta name="description" content="Discover core pillars of child and youth development across Africa—from cognitive milestones and emotional strength to physical health and mental well-being.">
+<meta name="keywords" content="Child Development, Youth Development Africa, Cognitive Growth, Emotional Intelligence Youth, Adolescent Mental Health, Smartkids Investment Club">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{ request.build_absolute_uri }}">
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Child & Youth Development Showcase | Smartkids Investment Club">
-    <meta property="og:description" content="Cultivating resilient, financially savvy, and morally grounded future leaders across Africa.">
-    <meta property="og:url" content="{{ request.build_absolute_uri }}">
-    <meta property="og:site_name" content="Smartkids Investment Club">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Child & Youth Development Showcase | Smartkids Investment Club">
+<meta property="og:description" content="Cultivating resilient, financially savvy, and morally grounded future leaders across Africa.">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+<meta property="og:site_name" content="Smartkids Investment Club">
 
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Child & Youth Development Showcase | Smartkids Investment Club">
-    <meta name="twitter:description" content="Cultivating resilient, financially savvy, and morally grounded future leaders across Africa.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Child & Youth Development Showcase | Smartkids Investment Club">
+<meta name="twitter:description" content="Cultivating resilient, financially savvy, and morally grounded future leaders across Africa.">
 
-    <!-- Structured Data (JSON-LD) for Search Engine Rich Snippets -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "EducationalOrganization",
-          "name": "Smartkids Investment Club",
-          "url": "https://smartkidsafrica.com",
-          "description": "Holistic child and youth development programs focusing on character building, financial literacy, and social progress in Africa."
-        },
-        {
-          "@type": "Course",
-          "name": "Child & Youth Development Framework",
-          "description": "Holistic developmental stages, cognitive skills, social context, physical health, and youth mental well-being.",
-          "provider": {
-            "@type": "Organization",
-            "name": "Smartkids Investment Club"
-          }
-        }
-      ]
+      "@type": "EducationalOrganization",
+      "name": "Smartkids Investment Club",
+      "url": "https://smartkidsafrica.com",
+      "description": "Holistic child and youth development programs focusing on character building, financial literacy, and social progress in Africa."
+    },
+    {
+      "@type": "Course",
+      "name": "Child & Youth Development Framework",
+      "description": "Holistic developmental stages, cognitive skills, social context, physical health, and youth mental well-being.",
+      "provider": {
+        "@type": "Organization",
+        "name": "Smartkids Investment Club"
+      }
     }
-    </script>
+  ]
+}
+</script>
 {% endblock %}
 
 {% block content %}
-
 <style>
-body {
-    background: #f4f6fb;
-    overflow-x: hidden;
-}
+  .ska-dev-wrap {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    color: var(--text-main, #0f172a);
+  }
+  .ska-dev-wrap *,
+  .ska-dev-wrap *::before,
+  .ska-dev-wrap *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
 
-/* ===== HEADER SECTION ===== */
-.about-header {
-    background: linear-gradient(90deg, #ff4da6, #4da6ff);
-    color: white;
-    border-radius: 12px;
-    padding: 20px 30px;
-    margin-bottom: 30px;
-}
+  .ska-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: stretch;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 992px) {
+    .ska-hero-grid {
+      grid-template-columns: 22% 56% 22%;
+      gap: 12px;
+      width: calc(100% - 24px);
+    }
+  }
 
-/* ===== RETRO TV SHOW GUI STYLING ===== */
-.tv-container {
-    max-width: 960px;
-    margin: 0 auto 3rem auto;
+  .ska-side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .ska-widget {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #dbeafe);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .ska-widget--pink {
+    background: linear-gradient(180deg, #ffffff 0%, #fff1f7 100%);
+    border-top-color: #e91e63;
+  }
+  .ska-widget--green {
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    border-top-color: #16a34a;
+  }
+  .ska-widget--gold {
+    background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    border-top-color: #eab308;
+  }
+
+  .ska-title-center {
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 8px 0;
+    font-size: 0.82rem;
+    color: #0f294a;
+  }
+  .ska-section-heading {
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 12px 0;
+    font-size: 1.05rem;
+    color: #0f294a;
+  }
+
+  .ska-portal-link {
+    display: block;
+    padding: 6px 10px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #0f294a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+  }
+  .ska-portal-link:last-child { margin-bottom: 0; }
+  .ska-portal-link:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .ska-dir-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .ska-dir-btn {
+    display: block;
+    padding: 6px;
+    border-radius: 7px;
+    background: #fce7f3;
+    border: 1px solid #f9a8d4;
+    color: #9d174d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .ska-dir-btn:hover {
+    background: #e91e63;
+    color: #ffffff;
+  }
+
+  /* CENTER SHOWCASE TV FRAME FITTED TO COLUMN WITHOUT EXTRA GAP */
+  .ska-tv-box {
     background: #1e222d;
-    border: 12px solid #2d3241;
-    border-radius: 24px;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(0,0,0,0.8);
-    padding: 20px;
-    position: relative;
-}
-
-/* TV Screen Display Frame */
-.tv-screen-frame {
+    border: 4px solid #2d3241;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-height: 340px;
+  }
+  .ska-tv-screen {
     position: relative;
     width: 100%;
-    height: 60vh;
-    min-height: 400px;
-    background: #000;
-    border-radius: 16px;
+    flex: 1 1 auto;
+    min-height: 250px;
+    background: #000000;
+    border-radius: 8px;
     overflow: hidden;
-    border: 4px solid #111;
-    box-shadow: inset 0 0 30px rgba(0,0,0,0.9);
-}
-
-.tv-screen-frame img {
+  }
+  .ska-tv-screen img {
     width: 100%;
     height: 100%;
+    min-height: 250px;
     object-fit: cover;
-    transition: opacity 0.4s ease-in-out;
-}
-
-/* TV Scanline Overlay Effect */
-.tv-scanlines {
+    display: block;
+    transition: opacity 0.25s ease;
+  }
+  .ska-tv-hud {
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(
-        rgba(18, 16, 16, 0) 50%, 
-        rgba(0, 0, 0, 0.25) 50%
-    );
-    background-size: 100% 4px;
-    z-index: 2;
-    pointer-events: none;
-}
-
-/* CRT Screen Glow Effect */
-.tv-glow {
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    box-shadow: inset 0 0 80px rgba(77, 166, 255, 0.2);
-    z-index: 3;
-    pointer-events: none;
-}
-
-/* TV Overlay Headers & Status */
-.tv-hud-overlay {
-    position: absolute;
-    top: 15px;
-    left: 20px;
-    right: 20px;
+    top: 8px;
+    left: 10px;
+    right: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    z-index: 4;
-}
-
-.tv-live-badge {
-    background: #ff0055;
-    color: #fff;
+    gap: 6px;
+    z-index: 3;
+    flex-wrap: wrap;
+  }
+  .ska-tv-live {
+    background: #e91e63;
+    color: #ffffff;
+    font-size: 0.68rem;
     font-weight: 800;
-    font-size: 0.75rem;
-    padding: 4px 10px;
+    padding: 3px 8px;
     border-radius: 4px;
-    letter-spacing: 1px;
-    animation: blinker 1.5s infinite;
-}
-
-@keyframes blinker {
-    50% { opacity: 0.4; }
-}
-
-.tv-channel-info {
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(4px);
+    letter-spacing: 0.04em;
+  }
+  .ska-tv-ch {
+    background: rgba(15, 23, 42, 0.78);
     color: #4da6ff;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: monospace;
+    font-size: 0.74rem;
     font-weight: 700;
-    font-size: 0.85rem;
-    padding: 4px 12px;
-    border-radius: 6px;
-    border: 1px solid rgba(77, 166, 255, 0.3);
-}
-
-.tv-caption-bar {
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .ska-tv-caption {
     position: absolute;
-    bottom: 0;
     left: 0;
     right: 0;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
-    color: #fff;
-    padding: 20px;
-    z-index: 4;
-}
-
-/* TV Control Panel Bar */
-.tv-controls-panel {
-    background: #151821;
-    border-radius: 12px;
-    margin-top: 15px;
-    padding: 12px 20px;
+    bottom: 0;
+    padding: 10px 12px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+    color: #ffffff;
+    z-index: 3;
+  }
+  .ska-tv-bar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    border: 1px solid #2a2e3d;
-}
-
-.tv-btn {
+    gap: 5px;
+    margin-top: 8px;
+    justify-content: center;
+  }
+  .ska-tv-btn {
     background: #252a37;
-    color: #a0aec0;
-    border: 1px solid #363c4e;
-    padding: 6px 14px;
-    font-size: 0.8rem;
+    color: #cbd5e1;
+    border: 1px solid #3b4254;
+    padding: 4px 10px;
+    font-size: 0.75rem;
     font-weight: 700;
     border-radius: 6px;
-    transition: all 0.2s ease;
-}
+    cursor: pointer;
+  }
+  .ska-tv-btn:hover,
+  .ska-tv-btn.active {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #ffd21f;
+  }
 
-.tv-btn:hover, .tv-btn.active {
-    background: #4da6ff;
-    color: #fff;
-    border-color: #4da6ff;
-    box-shadow: 0 0 10px rgba(77, 166, 255, 0.5);
-}
-
-.tv-dials {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-}
-
-.tv-dial-knob {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #444 30%, #111 100%);
-    border: 2px solid #555;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-}
-
-/* ===== SHOWCASE & NAVIGATION STYLING ===== */
-.showcase-tab-btn {
-    border: 2px solid transparent;
-    background: #ffffff;
-    color: #123c8c;
-    font-weight: 700;
-    font-size: 0.9rem;
-    padding: 12px 20px;
-    border-radius: 30px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-    transition: all 0.25s ease;
-}
-
-.showcase-tab-btn:hover {
-    background: #eaf5ff;
-    color: #e91e63;
-}
-
-.showcase-tab-btn.active {
-    background: linear-gradient(135deg, #1976d2, #123c8c) !important;
-    color: #ffffff !important;
-    border-color: #ffd21f !important;
-    box-shadow: 0 5px 15px rgba(25, 118, 210, 0.3);
-}
-
-.showcase-card {
-    border: none;
-    border-radius: 12px;
-    background: #ffffff;
-    border-top: 4px solid #4da6ff;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.showcase-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.08) !important;
-}
-
-.pillar-badge {
-    display: inline-block;
-    background: #eaf5ff;
-    color: #1976d2;
-    font-weight: 700;
-    font-size: 0.75rem;
-    padding: 4px 12px;
-    border-radius: 20px;
+  .ska-section-card {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 18px 20px;
     margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .ska-section-card p {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    margin-bottom: 0;
+  }
+
+  .ska-tab-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ska-tab-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f294a;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .ska-tab-btn.active,
+  .ska-tab-btn:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #1d4ed8;
+  }
+
+  .ska-cols-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 768px) {
+    .ska-cols-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .ska-subbox {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #1d4ed8;
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .ska-subbox h3 {
+    text-align: center;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #1d4ed8;
+    margin: 0 0 6px 0;
+  }
+  .ska-stage-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    margin-bottom: 6px;
+  }
+
+  .ska-cta-box {
+    background: linear-gradient(120deg, #0f294a 0%, #1d4ed8 60%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
 </style>
 
-<main>
+<div class="ska-dev-wrap">
 
-    <!-- TV SHOW VIDEO PLAY GUI (REPLACES CAROUSEL) -->
-    <section class="tv-container shadow-lg" aria-label="Smartkids TV Show Video Player">
-        <div class="tv-screen-frame">
-            <div class="tv-scanlines"></div>
-            <div class="tv-glow"></div>
-            
-            <!-- TV HUD Overlay -->
-            <div class="tv-hud-overlay">
-                <span class="tv-live-badge"><i class="bi bi-circle-fill me-1"></i> SMARTKIDS TEENS AFRIQUE TV LIVE</span>
-                <span class="tv-channel-info" id="tvChannelBadge">CH 01 // EARLY YOUTH</span>
-            </div>
+  <!-- TOP 3-COLUMN ROW -->
+  <div class="ska-hero-grid">
 
-            <!-- Active Video Frame / Image Stream -->
-            <img id="tvScreenImage" src="{% static 'image/character_1 (1).jpg' %}" alt="Youth Development and Character Building Workshops in Africa">
+    <!-- LEFT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget">
+        <h2 class="ska-title-center">Portals &amp; Access</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Open your Smart Kids Africa portal for mentorship sessions and student progress.
+        </p>
+        <a href="{% url 'club:home' %}" class="ska-portal-link">Clubhouse Stream</a>
+        <a href="{% url 'club:student_login' %}" class="ska-portal-link">Student Portal</a>
+        <a href="{% url 'club:school_login' %}" class="ska-portal-link">School Portal</a>
+        <a href="{% url 'club:teacher_login' %}" class="ska-portal-link">Teacher Portal</a>
+        <a href="{% url 'club:parent_login' %}" class="ska-portal-link">Parent Portal</a>
+      </div>
 
-            <!-- Dynamic Caption Overlay -->
-            <div class="tv-caption-bar">
-                <h2 class="h6 mb-1 text-warning fw-bold" id="tvCaptionTitle">Broadcast Highlight 1</h2>
-                <p class="small mb-0 text-light opacity-75" id="tvCaptionText">Youth Development and Character Building Workshops in Africa</p>
-            </div>
+      <div class="ska-widget ska-widget--pink">
+        <h2 class="ska-title-center" style="color: #be185d;">Quick Directory</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Get workbooks in Naira (₦), register a school club, or connect with partners.
+        </p>
+        <div class="ska-dir-grid">
+          <a href="{% url 'club:stencilbooks' %}" class="ska-dir-btn">Books (₦)</a>
+          <a href="{% url 'club:schoolregister' %}" class="ska-dir-btn">Enroll School</a>
+          <a href="{% url 'club:partner_application' %}" class="ska-dir-btn">Partners</a>
+          <a href="{% url 'club:contact' %}" class="ska-dir-btn">Contact Us</a>
         </div>
+      </div>
+    </aside>
 
-        <!-- TV GUI Controls & Channel Selector -->
-        <div class="tv-controls-panel">
-            <div class="d-flex gap-2 flex-wrap align-items-center">
-                <span class="text-uppercase small fw-bold text-muted me-1"><i class="bi bi-tv me-1"></i> Channels:</span>
-                <button type="button" class="tv-btn active" onclick="switchTvChannel(0, '{% static "image/character_1 (1).jpg" %}', 'CH 01 // EARLY YOUTH', 'Early Youth Development', 'Youth Development and Character Building Workshops in Africa')">CH 1</button>
-                <button type="button" class="tv-btn" onclick="switchTvChannel(1, '{% static "image/character_1 (3).jpg" %}', 'CH 02 // CHARACTER', 'Child Character Building', 'Children Participating in Interactive Leadership Activities')">CH 2</button>
-                <button type="button" class="tv-btn" onclick="switchTvChannel(2, '{% static "image/chara4.jpg" %}', 'CH 03 // COGNITIVE', 'Cognitive & Social Growth', 'Youth Learning Strategic Reasoning and Social Skills')">CH 3</button>
-                <button type="button" class="tv-btn" onclick="switchTvChannel(3, '{% static "image/chara4.jpg" %}', 'CH 04 // LEADERSHIP', 'Youth Leadership', 'Empowering Young Minds with Essential Life Skills')">CH 4</button>
-                <button type="button" class="tv-btn" onclick="switchTvChannel(4, '{% static "image/chara5.jpg" %}', 'CH 05 // HOLISTIC', 'Holistic Development', 'Holistic Child Growth and Educational Development Showcase')">CH 5</button>
-            </div>
-
-            <div class="tv-dials d-none d-md-flex">
-                <span class="text-uppercase micro-text fw-bold text-muted small">TUNER</span>
-                <div class="tv-dial-knob" title="Frequency Dial"></div>
-                <div class="tv-dial-knob" title="Volume Dial"></div>
-            </div>
+    <!-- CENTER TV SHOWCASE -->
+    <div class="ska-tv-box">
+      <div class="ska-tv-screen">
+        <div class="ska-tv-hud">
+          <span class="ska-tv-live">SMARTKIDS TEENS AFRIQUE TV</span>
+          <span class="ska-tv-ch" id="tvChannelBadge">CH 01 // EARLY YOUTH</span>
         </div>
-    </section>
+        <img id="tvScreenImage" src="{% static 'image/character_1 (1).jpg' %}" alt="Youth Development and Character Building Workshops in Africa">
+        <div class="ska-tv-caption">
+          <div style="font-size: 0.86rem; font-weight: 800; color: #ffd21f;" id="tvCaptionTitle">Early Youth Development</div>
+          <div style="font-size: 0.78rem; opacity: 0.9;" id="tvCaptionText">Youth Development and Character Building Workshops in Africa</div>
+        </div>
+      </div>
 
-    <!-- FULL-WIDTH CONTENT SECTION -->
-    <div class="container-fluid px-4 px-md-5">
-        
-        <!-- PAGE HEADER -->
-        <header class="about-header text-center shadow-sm">
-            <h1 class="h2 mb-0 fw-bold">Child & Youth Development Showcase</h1>
-        </header>
-
-        <!-- MAIN OVERVIEW -->
-        <section class="mb-5 text-center" aria-labelledby="main-heading">
-            <h2 id="main-heading" class="mb-3 text-primary fw-bold">Building Strong Foundations for the Future</h2>
-            <div class="row justify-content-center">
-                <div class="col-lg-10">
-                    <p class="lead fs-6 text-secondary">
-                        Child and youth development encompasses the holistic progression of cognitive, emotional, physical, and social capabilities. Understanding these core growth pillars allows us to cultivate resilient, financially savvy, and morally grounded future leaders across Africa.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- SHOWCASE TABBED NAVIGATION -->
-        <section class="my-5" aria-label="Developmental Pillars Showcase">
-            <ul class="nav nav-pills justify-content-center gap-2 mb-4" id="developmentShowcaseTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn active" id="tab-1" data-bs-toggle="pill" data-bs-target="#stage-1" type="button" role="tab" aria-controls="stage-1" aria-selected="true">
-                        1. Developmental Stages
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn" id="tab-2" data-bs-toggle="pill" data-bs-target="#stage-2" type="button" role="tab" aria-controls="stage-2" aria-selected="false">
-                        2. Psychological & Cognitive
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn" id="tab-3" data-bs-toggle="pill" data-bs-target="#stage-3" type="button" role="tab" aria-controls="stage-3" aria-selected="false">
-                        3. Social & Environmental
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn" id="tab-4" data-bs-toggle="pill" data-bs-target="#stage-4" type="button" role="tab" aria-controls="stage-4" aria-selected="false">
-                        4. Physical & Health
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn" id="tab-5" data-bs-toggle="pill" data-bs-target="#stage-5" type="button" role="tab" aria-controls="stage-5" aria-selected="false">
-                        5. Mental Health
-                    </button>
-                </li>
-            </ul>
-
-            <!-- SHOWCASE CONTENT PANELS -->
-            <div class="tab-content pt-2" id="developmentShowcaseContent">
-
-                <!-- STAGE 1: DEVELOPMENTAL STAGES & MILESTONES -->
-                <div class="tab-pane fade show active" id="stage-1" role="tabpanel" aria-labelledby="tab-1">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Early Childhood</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Ages 0–5 Years</h3>
-                                <p class="text-secondary small mb-0">
-                                    Focuses on foundational sensorimotor learning, rapid language acquisition, emotional attachment theories, fine/gross motor skill mastery, and primary school readiness.
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Middle Childhood</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Ages 6–12 Years</h3>
-                                <p class="text-secondary small mb-0">
-                                    Focuses on cognitive concrete operational reasoning, structured peer relationship formation, self-concept development, and building academic self-efficacy.
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Adolescence & Adulthood</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Ages 13–24 Years</h3>
-                                <p class="text-secondary small mb-0">
-                                    Focuses on identity formation, active autonomy seeking, prefrontal cortex brain remodeling, and transitioning toward independent decision-making.
-                                </p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- STAGE 2: PSYCHOLOGICAL & COGNITIVE GROWTH -->
-                <div class="tab-pane fade" id="stage-2" role="tabpanel" aria-labelledby="tab-2">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Cognitive Skills</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Cognitive Development</h3>
-                                <p class="text-secondary small mb-0">
-                                    Enhancing language processing capabilities, structured problem-solving, spatial reasoning, executive functions, and working memory capacity.
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Emotional Strength</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Emotional Regulation</h3>
-                                <p class="text-secondary small mb-0">
-                                    Developing healthy coping mechanisms, high emotional intelligence (EQ), stress management strategies, and techniques to overcome adverse childhood experiences (ACEs).
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Ethics & Values</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Moral Reasoning</h3>
-                                <p class="text-secondary small mb-0">
-                                    Cultivating deep understanding of individual rights, fairness, empathy, personal values formation, and consistent prosocial behavior.
-                                </p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- STAGE 3: SOCIAL & ENVIRONMENTAL CONTEXTS -->
-                <div class="tab-pane fade" id="stage-3" role="tabpanel" aria-labelledby="tab-3">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Home & Family</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Family & Parenting</h3>
-                                <p class="text-secondary small mb-0">
-                                    Analyzing authoritative versus permissive parenting, sibling dynamics, addressing intergenerational trauma, and understanding family structure impacts.
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Peer Interactions</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Peer Dynamics</h3>
-                                <p class="text-secondary small mb-0">
-                                    Navigating friendship quality, peer pressure, social hierarchies, anti-bullying measures, and youth subculture integration.
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Academic Growth</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Educational Settings</h3>
-                                <p class="text-secondary small mb-0">
-                                    Fostering inclusive learning environments, supportive teacher-student relationships, play-based learning frameworks, and active extracurricular engagement.
-                                </p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- STAGE 4: PHYSICAL DEVELOPMENT & HEALTH -->
-                <div class="tab-pane fade" id="stage-4" role="tabpanel" aria-labelledby="tab-4">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Fitness & Growth</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Nutrition & Fitness</h3>
-                                <p class="text-secondary small mb-0">
-                                    Monitoring physical growth trajectories, promoting healthy dietary habits, driving sports participation, and combating childhood obesity.
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Biological Changes</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Puberty & Sexual Health</h3>
-                                <p class="text-secondary small mb-0">
-                                    Understanding hormonal shifts, fostering positive body image perception, delivering comprehensive reproductive health education, and gender identity support.
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Rest & Brain</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Sleep & Neurodevelopment</h3>
-                                <p class="text-secondary small mb-0">
-                                    Addressing adolescent circadian rhythm shifts, enforcing proper sleep hygiene, and optimizing long-term physical health outcomes.
-                                </p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- STAGE 5: MENTAL HEALTH & WELL-BEING -->
-                <div class="tab-pane fade" id="stage-5" role="tabpanel" aria-labelledby="tab-5">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Clinical Awareness</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Behavioral Disorders</h3>
-                                <p class="text-secondary small mb-0">
-                                    Early identification and support for anxiety, depression, ADHD, conduct disorders, and autism spectrum conditions in young people.
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Psychological Care</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Trauma & Healing</h3>
-                                <p class="text-secondary small mb-0">
-                                    Implementing trauma-informed care, systemic support networks, mitigating adverse childhood experiences, and promoting psychological recovery.
-                                </p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 showcase-card shadow-sm h-100">
-                                <span class="pillar-badge">Risk Prevention</span>
-                                <h3 class="h5 fw-bold text-primary mb-3">Substance Use Control</h3>
-                                <p class="text-secondary small mb-0">
-                                    Enhancing risk perception, executing evidence-based prevention strategies, improving impulse control, and early intervention for youth addictions.
-                                </p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- SUMMARY SECTION -->
-        <aside class="my-5 p-4 bg-white rounded-3 shadow-sm border-start border-4 border-primary">
-            <p class="text-justify lead fs-6 mb-0 text-secondary">
-                Equipping youth with strong character, developmental support, and financial knowledge builds savvy, emotionally resilient adults capable of driving sustainable social and economic progress across Africa.
-            </p>
-        </aside>
-
+      <div class="ska-tv-bar">
+        <button type="button" class="ska-tv-btn active" onclick="switchTvChannel(0, '{% static "image/character_1 (1).jpg" %}', 'CH 01 // EARLY YOUTH', 'Early Youth Development', 'Youth Development and Character Building Workshops in Africa')">CH 1</button>
+        <button type="button" class="ska-tv-btn" onclick="switchTvChannel(1, '{% static "image/character_1 (3).jpg" %}', 'CH 02 // CHARACTER', 'Child Character Building', 'Children Participating in Interactive Leadership Activities')">CH 2</button>
+        <button type="button" class="ska-tv-btn" onclick="switchTvChannel(2, '{% static "image/chara4.jpg" %}', 'CH 03 // COGNITIVE', 'Cognitive & Social Growth', 'Youth Learning Strategic Reasoning and Social Skills')">CH 3</button>
+        <button type="button" class="ska-tv-btn" onclick="switchTvChannel(3, '{% static "image/chara4.jpg" %}', 'CH 04 // LEADERSHIP', 'Youth Leadership', 'Empowering Young Minds with Essential Life Skills')">CH 4</button>
+        <button type="button" class="ska-tv-btn" onclick="switchTvChannel(4, '{% static "image/chara5.jpg" %}', 'CH 05 // HOLISTIC', 'Holistic Development', 'Holistic Child Growth and Educational Development Showcase')">CH 5</button>
+      </div>
     </div>
 
-</main>
+    <!-- RIGHT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget ska-widget--green">
+        <h2 class="ska-title-center" style="color: #15803d;">WhatsApp Desk · Lagos</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #334155;">
+          Need guidance on youth character workshops, school clubs, or Naira (₦) resources? Message us.
+        </p>
+        <a href="https://wa.me/2349066386020?text=Hello%20SmartKids%20Africa%2C%20I%20would%20like%20assistance%20from%20the%20Clubhouse."
+           target="_blank" rel="noopener noreferrer"
+           style="display:block; text-align:center; padding:8px; border-radius:7px; background:#16a34a; color:#ffffff; font-weight:800; font-size:0.82rem; text-decoration:none;">
+          Chat on WhatsApp
+        </a>
+      </div>
 
-<!-- SCRIPT TO CONTROL TV SHOW CHANNEL SWITCHING -->
+      <div class="ska-widget ska-widget--gold">
+        <h2 class="ska-title-center" style="color: #92400e;">5 Growth Pillars</h2>
+        <div style="font-size: 0.78rem; font-weight: 600; color: #1e293b; line-height: 1.55;">
+          <div>• Ages 0–24 developmental stages</div>
+          <div>• Cognitive &amp; emotional strength</div>
+          <div>• Family, peer &amp; school context</div>
+          <div>• Physical health &amp; mental care</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- OVERVIEW -->
+  <section class="ska-section-card">
+    <h2 class="ska-section-heading">Child &amp; Youth Development Showcase — Strong Foundations</h2>
+    <p>
+      Child and youth development encompasses the holistic progression of cognitive, emotional, physical, and social capabilities. Understanding these core growth pillars allows us to cultivate resilient, financially savvy, and morally grounded future leaders across Africa.
+    </p>
+  </section>
+
+  <!-- DEVELOPMENTAL PILLARS -->
+  <section class="ska-section-card">
+    <h2 class="ska-section-heading">Developmental Pillars Showcase</h2>
+
+    <div class="ska-tab-row" role="tablist" aria-label="Developmental Pillars">
+      <button type="button" class="ska-tab-btn active" onclick="skaSwitchDevTab('stage1', this)">1. Developmental Stages</button>
+      <button type="button" class="ska-tab-btn" onclick="skaSwitchDevTab('stage2', this)">2. Psychological &amp; Cognitive</button>
+      <button type="button" class="ska-tab-btn" onclick="skaSwitchDevTab('stage3', this)">3. Social &amp; Environmental</button>
+      <button type="button" class="ska-tab-btn" onclick="skaSwitchDevTab('stage4', this)">4. Physical &amp; Health</button>
+      <button type="button" class="ska-tab-btn" onclick="skaSwitchDevTab('stage5', this)">5. Mental Health</button>
+    </div>
+
+    <div id="devTab-stage1" class="ska-cols-3">
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Early Childhood</span>
+        <h3>Ages 0–5 Years</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Focuses on foundational sensorimotor learning, rapid language acquisition, emotional attachment theories, fine/gross motor skill mastery, and primary school readiness.</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Middle Childhood</span>
+        <h3>Ages 6–12 Years</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Focuses on cognitive concrete operational reasoning, structured peer relationship formation, self-concept development, and building academic self-efficacy.</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Adolescence &amp; Adulthood</span>
+        <h3>Ages 13–24 Years</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Focuses on identity formation, active autonomy seeking, prefrontal cortex brain remodeling, and transitioning toward independent decision-making.</p>
+      </div>
+    </div>
+
+    <div id="devTab-stage2" class="ska-cols-3" style="display:none;">
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Cognitive Skills</span>
+        <h3>Cognitive Development</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Enhancing language processing capabilities, structured problem-solving, spatial reasoning, executive functions, and working memory capacity.</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Emotional Strength</span>
+        <h3>Emotional Regulation</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Developing healthy coping mechanisms, high emotional intelligence (EQ), stress management strategies, and techniques to overcome adverse childhood experiences (ACEs).</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Ethics &amp; Values</span>
+        <h3>Moral Reasoning</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Cultivating deep understanding of individual rights, fairness, empathy, personal values formation, and consistent prosocial behavior.</p>
+      </div>
+    </div>
+
+    <div id="devTab-stage3" class="ska-cols-3" style="display:none;">
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Home &amp; Family</span>
+        <h3>Family &amp; Parenting</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Analyzing authoritative versus permissive parenting, sibling dynamics, addressing intergenerational trauma, and understanding family structure impacts.</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Peer Interactions</span>
+        <h3>Peer Dynamics</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Navigating friendship quality, peer pressure, social hierarchies, anti-bullying measures, and youth subculture integration.</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Academic Growth</span>
+        <h3>Educational Settings</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Fostering inclusive learning environments, supportive teacher-student relationships, play-based learning frameworks, and active extracurricular engagement.</p>
+      </div>
+    </div>
+
+    <div id="devTab-stage4" class="ska-cols-3" style="display:none;">
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Fitness &amp; Growth</span>
+        <h3>Nutrition &amp; Fitness</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Monitoring physical growth trajectories, promoting healthy dietary habits, driving sports participation, and combating childhood obesity.</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Biological Changes</span>
+        <h3>Puberty &amp; Sexual Health</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Understanding hormonal shifts, fostering positive body image perception, delivering comprehensive reproductive health education, and gender identity support.</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Rest &amp; Brain</span>
+        <h3>Sleep &amp; Neurodevelopment</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Addressing adolescent circadian rhythm shifts, enforcing proper sleep hygiene, and optimizing long-term physical health outcomes.</p>
+      </div>
+    </div>
+
+    <div id="devTab-stage5" class="ska-cols-3" style="display:none;">
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Clinical Awareness</span>
+        <h3>Behavioral Disorders</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Early identification and support for anxiety, depression, ADHD, conduct disorders, and autism spectrum conditions in young people.</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Psychological Care</span>
+        <h3>Trauma &amp; Healing</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Implementing trauma-informed care, systemic support networks, mitigating adverse childhood experiences, and promoting psychological recovery.</p>
+      </div>
+      <div class="ska-subbox">
+        <span class="ska-stage-tag">Risk Prevention</span>
+        <h3>Substance Use Control</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Enhancing risk perception, executing evidence-based prevention strategies, improving impulse control, and early intervention for youth addictions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="ska-cta-box">
+    <h2 style="margin:0 0 6px 0; font-size:1.15rem; font-weight:800;">Raising Resilient, Financially Savvy Youth Across Africa</h2>
+    <p style="margin:0 0 12px 0; font-size:0.88rem; opacity:0.95;">
+      Equipping youth with strong character, developmental support, and financial knowledge builds capable adults for sustainable social and economic progress.
+    </p>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'club:schoolregister' %}" style="background:#ffd21f; color:#0f294a; padding:8px 18px; border-radius:8px; font-weight:800; font-size:0.85rem; text-decoration:none;">Register Your School</a>
+      <a href="{% url 'club:contact' %}" style="border:1px solid rgba(255,255,255,0.7); color:#ffffff; padding:8px 18px; border-radius:8px; font-weight:700; font-size:0.85rem; text-decoration:none;">Get in Touch</a>
+    </div>
+  </section>
+
+</div>
+
 <script>
-function switchTvChannel(index, imageSrc, channelCode, title, altText) {
-    // Fade screen out briefly for CRT static/switch effect
+  function switchTvChannel(index, imageSrc, channelCode, title, altText) {
     const screenImg = document.getElementById('tvScreenImage');
-    screenImg.style.opacity = '0.3';
-    
-    setTimeout(() => {
+    if (screenImg) {
+      screenImg.style.opacity = '0.3';
+      setTimeout(() => {
         screenImg.src = imageSrc;
         screenImg.alt = altText;
-        document.getElementById('tvChannelBadge').innerText = channelCode;
-        document.getElementById('tvCaptionTitle').innerText = title;
-        document.getElementById('tvCaptionText').innerText = altText;
+        const chEl = document.getElementById('tvChannelBadge');
+        const tiEl = document.getElementById('tvCaptionTitle');
+        const txEl = document.getElementById('tvCaptionText');
+        if (chEl) chEl.innerText = channelCode;
+        if (tiEl) tiEl.innerText = title;
+        if (txEl) txEl.innerText = altText;
         screenImg.style.opacity = '1';
-    }, 200);
-
-    // Update button active state
-    const buttons = document.querySelectorAll('.tv-btn');
+      }, 180);
+    }
+    const buttons = document.querySelectorAll('.ska-tv-btn');
     buttons.forEach((btn, idx) => {
-        if (idx === index) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
-        }
+      btn.classList.toggle('active', idx === index);
     });
-}
-</script>
+  }
 
+  function skaSwitchDevTab(key, btn) {
+    ['stage1', 'stage2', 'stage3', 'stage4', 'stage5'].forEach((k) => {
+      const el = document.getElementById('devTab-' + k);
+      if (el) el.style.display = (k === key) ? 'grid' : 'none';
+    });
+    if (btn && btn.parentElement) {
+      btn.parentElement.querySelectorAll('.ska-tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+</script>
 {% endblock %}

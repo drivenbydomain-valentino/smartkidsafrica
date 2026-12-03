@@ -2,7 +2,6 @@
 {% load static %}
 
 {% block extra_head %}
-<!-- Primary Meta Tags -->
 <title>About Us | Smart Kids Africa - Youth Financial Literacy & Investment Coaching</title>
 <meta name="title" content="About Us | Smart Kids Africa - Youth Financial Literacy & Investment Coaching">
 <meta name="description" content="Discover how Smart Kids Africa (Smartkids Investment Club) empowers elementary and secondary school students across Nigeria with essential skills in budgeting, saving, investing, and entrepreneurship.">
@@ -10,7 +9,6 @@
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 
-<!-- Open Graph / Facebook / WhatsApp -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Smart Kids Africa">
 <meta property="og:title" content="About Us | Smart Kids Africa - Building Financially Intelligent Youth">
@@ -18,14 +16,12 @@
 <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'image/present_award.jpg' %}">
 
-<!-- Twitter Cards -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@SmartKidsAfrica">
 <meta name="twitter:title" content="About Us | Smart Kids Africa">
 <meta name="twitter:description" content="Raising a new generation of financially intelligent Africans through practical money management skills and school investment clubs.">
 <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'image/present_award.jpg' %}">
 
-<!-- Schema.org Structured Data (JSON-LD for Educational Organization & FAQ) -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -38,61 +34,10 @@
       "url": "{{ request.scheme }}://{{ request.get_host }}",
       "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'image/logo.png' %}",
       "description": "A premier financial literacy club coaching primary and secondary school students in saving, budgeting, investing, and entrepreneurship.",
-      "knowsAbout": [
-        "Financial Literacy for Kids",
-        "Youth Investment Coaching",
-        "Savings Culture",
-        "Early Entrepreneurship",
-        "Personal Finance for Students"
-      ],
-      "founder": [
-        {
-          "@type": "Person",
-          "name": "Murphy Adebayo Oniyide",
-          "jobTitle": "CEO & Founder"
-        }
-      ],
+      "founder": [{"@type": "Person", "name": "Murphy Adebayo Oniyide", "jobTitle": "CEO & Founder"}],
       "employee": [
-        {
-          "@type": "Person",
-          "name": "Murphy Adebayo Oniyide",
-          "jobTitle": "CEO"
-        },
-        {
-          "@type": "Person",
-          "name": "Valentino Osondu Alfred",
-          "jobTitle": "CTO"
-        }
-      ]
-    },
-    {
-      "@type": "FAQPage",
-      "@id": "{{ request.scheme }}://{{ request.get_host }}{{ request.path }}#faq",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is Smart Kids Africa?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Smart Kids Africa (Smartkids Investment Club) is an educational initiative dedicated to providing financial literacy and entrepreneurship coaching to elementary and secondary school students across Nigeria and Africa."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do schools partner with Smart Kids Africa?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Schools can register through our portal to launch a Smartkids Investment Club on campus, providing students with structured financial toolkits, workshops, and learning resources."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "At what age can children join Smart Kids Africa?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Our practical financial literacy curriculum is designed for children and young adults in primary and secondary schools, typically ranging from ages 5 to 18."
-          }
-        }
+        {"@type": "Person", "name": "Murphy Adebayo Oniyide", "jobTitle": "CEO"},
+        {"@type": "Person", "name": "Valentino Osondu Alfred", "jobTitle": "CTO"}
       ]
     }
   ]
@@ -101,313 +46,457 @@
 {% endblock %}
 
 {% block content %}
-
 <style>
-body {
-    background: #f4f6fb;
-    overflow-x: hidden;
-}
+  .ska-about-wrap {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    color: var(--text-main, #0f172a);
+  }
+  .ska-about-wrap *,
+  .ska-about-wrap *::before,
+  .ska-about-wrap *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
 
-/* ===== HEADER SECTION ===== */
-.about-header {
-    background: linear-gradient(90deg, #ff4da6, #4da6ff);
-    color: white;
-    border-radius: 12px;
-    padding: 25px 30px;
-    margin-bottom: 30px;
-}
+  /* 3-COLUMN HERO ROW: LEFT WIDGETS | CAROUSEL | RIGHT WIDGETS */
+  .ska-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: stretch;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 992px) {
+    .ska-hero-grid {
+      grid-template-columns: 22% 56% 22%;
+      gap: 12px;
+      width: calc(100% - 24px);
+    }
+  }
 
-/* ===== CAROUSEL HEIGHT & STYLING ===== */
-.hero-carousel .carousel-item img {
-    height: 75vh;
-    min-height: 500px;
-    object-fit: cover;
-}
+  .ska-side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
 
-/* ===== ENHANCED STYLING ===== */
-.content-link {
-    color: #4da6ff;
-    text-decoration: underline;
-    font-weight: 600;
-}
-.content-link:hover {
-    color: #ff4da6;
-}
-.cta-banner {
-    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  .ska-widget {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #dbeafe);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .ska-widget--pink {
+    background: linear-gradient(180deg, #ffffff 0%, #fff1f7 100%);
+    border-top-color: #e91e63;
+  }
+  .ska-widget--green {
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    border-top-color: #16a34a;
+  }
+  .ska-widget--gold {
+    background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    border-top-color: #eab308;
+  }
+
+  .ska-title-center {
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 8px 0;
+    font-size: 0.82rem;
+    color: #0f294a;
+  }
+  .ska-section-heading {
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 12px 0;
+    font-size: 1.05rem;
+    color: #0f294a;
+  }
+
+  .ska-portal-link {
+    display: block;
+    padding: 6px 10px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #0f294a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+  }
+  .ska-portal-link:last-child { margin-bottom: 0; }
+  .ska-portal-link:hover {
+    background: #1d4ed8;
     color: #ffffff;
-    border-radius: 12px;
-}
+  }
+
+  .ska-dir-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .ska-dir-btn {
+    display: block;
+    padding: 6px 6px;
+    border-radius: 7px;
+    background: #fce7f3;
+    border: 1px solid #f9a8d4;
+    color: #9d174d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .ska-dir-btn:hover {
+    background: #e91e63;
+    color: #ffffff;
+  }
+
+  /* CAROUSEL BOX - FITS IMAGE CLEANLY WITH ZERO BLANK SPACE UNDER */
+  .ska-carousel-box {
+    background: #0f294a;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+  }
+  .ska-slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  .ska-slide.active {
+    display: block;
+  }
+  .ska-slide img {
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+  .ska-slide-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 14px;
+    background: linear-gradient(0deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0) 100%);
+    color: #ffffff;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .ska-car-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(15, 23, 42, 0.65);
+    color: #ffffff;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-weight: 800;
+    cursor: pointer;
+    z-index: 4;
+  }
+  .ska-car-btn:hover { background: #e91e63; }
+  .ska-car-prev { left: 10px; }
+  .ska-car-next { right: 10px; }
+
+  /* WRITE-UP SECTIONS DIRECTLY BELOW */
+  .ska-section-card {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .ska-section-card p {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+  .ska-section-card p:last-child { margin-bottom: 0; }
+
+  .ska-cols-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 768px) {
+    .ska-cols-2 { grid-template-columns: 1fr 1fr; }
+  }
+
+  .ska-cols-4 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 768px) {
+    .ska-cols-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 992px) {
+    .ska-cols-4 { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .ska-subbox {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .ska-subbox h3 {
+    text-align: center;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #1d4ed8;
+    margin: 0 0 6px 0;
+  }
+
+  .ska-leader-circle {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    margin: 0 auto 10px auto;
+    border: 3px solid #1d4ed8;
+  }
+
+  .ska-cta-box {
+    background: linear-gradient(120deg, #0f294a 0%, #1d4ed8 60%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
 </style>
 
-<!-- FULL-WIDTH IMAGE CAROUSEL -->
-<div id="aboutCarousel" class="carousel slide hero-carousel mb-5 shadow-sm" data-bs-ride="carousel">
-    
-    <!-- Indicators -->
-    <div class="carousel-indicators">
-        <button type="button" data-bs-target="#aboutCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Award Presentation at Smart Kids Africa Financial Literacy Event"></button>
-        <button type="button" data-bs-target="#aboutCarousel" data-bs-slide-to="1" aria-label="Smart Kids Africa Recognition Award"></button>
-        <button type="button" data-bs-target="#aboutCarousel" data-bs-slide-to="2" aria-label="Financial Literacy Workshop for School Children"></button>
-        <button type="button" data-bs-target="#aboutCarousel" data-bs-slide-to="3" aria-label="Murphy Adebayo Oniyide - CEO of Smart Kids Africa"></button>
-        <button type="button" data-bs-target="#aboutCarousel" data-bs-slide-to="4" aria-label="Valentino Osondu Alfred - CTO of Smart Kids Africa"></button>
+<div class="ska-about-wrap">
+
+  <!-- TOP 3-COLUMN ROW: LEFT WIDGETS | CAROUSEL | RIGHT WIDGETS -->
+  <div class="ska-hero-grid">
+
+    <!-- LEFT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget">
+        <h2 class="ska-title-center">Portals &amp; Access</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Access your dedicated Smart Kids Africa workspace for club lessons and student tracking.
+        </p>
+        <a href="{% url 'club:home' %}" class="ska-portal-link">Clubhouse Stream</a>
+        <a href="{% url 'club:student_login' %}" class="ska-portal-link">Student Portal</a>
+        <a href="{% url 'club:school_login' %}" class="ska-portal-link">School Portal</a>
+        <a href="{% url 'club:teacher_login' %}" class="ska-portal-link">Teacher Portal</a>
+        <a href="{% url 'club:parent_login' %}" class="ska-portal-link">Parent Portal</a>
+      </div>
+
+      <div class="ska-widget ska-widget--pink">
+        <h2 class="ska-title-center" style="color: #be185d;">Quick Directory</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Order stencil workbooks in Naira (₦), register a school club, or become a partner.
+        </p>
+        <div class="ska-dir-grid">
+          <a href="{% url 'club:stencilbooks' %}" class="ska-dir-btn">Books (₦)</a>
+          <a href="{% url 'club:schoolregister' %}" class="ska-dir-btn">Enroll School</a>
+          <a href="{% url 'club:partner_application' %}" class="ska-dir-btn">Partners</a>
+          <a href="{% url 'club:contact' %}" class="ska-dir-btn">Contact Us</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER CAROUSEL -->
+    <div class="ska-carousel-box" id="skaHeroCarousel">
+      <div class="ska-slide active">
+        <img src="{% static 'image/present_award.jpg' %}" alt="Award Presentation at Smart Kids Africa Financial Literacy Event">
+        <div class="ska-slide-caption">Award Presentation — Smart Kids Africa Financial Literacy Event</div>
+      </div>
+      <div class="ska-slide">
+        <img src="{% static 'image/lone_award.jpg' %}" alt="Smart Kids Africa Recognition Award for Excellence in Youth Education">
+        <div class="ska-slide-caption">Recognition for Excellence in Youth Financial Education</div>
+      </div>
+      <div class="ska-slide">
+        <img src="{% static 'image/finliteracy3.jpg' %}" alt="Practical Financial Literacy Workshop for School Children in Nigeria">
+        <div class="ska-slide-caption">Practical Financial Literacy Workshop for School Children</div>
+      </div>
+      <div class="ska-slide">
+        <img src="{% static 'image/ceo.jpg' %}" alt="Murphy Adebayo Oniyide - CEO and Founder of Smart Kids Africa">
+        <div class="ska-slide-caption">Murphy Adebayo Oniyide — CEO &amp; Founder</div>
+      </div>
+      <div class="ska-slide">
+        <img src="{% static 'image/coo.png' %}" alt="Valentino Osondu Alfred - CTO of Smart Kids Africa">
+        <div class="ska-slide-caption">Valentino Osondu Alfred — Chief Technology Officer</div>
+      </div>
+
+      <button type="button" class="ska-car-btn ska-car-prev" aria-label="Previous">&#10094;</button>
+      <button type="button" class="ska-car-btn ska-car-next" aria-label="Next">&#10095;</button>
     </div>
 
-    <!-- Images -->
-    <div class="carousel-inner">
-        <div class="carousel-item active">
-            <img src="{% static 'image/present_award.jpg' %}" class="d-block w-100" alt="Award Presentation at Smart Kids Africa Financial Literacy Event">
-        </div>
-        <div class="carousel-item">
-            <img src="{% static 'image/lone_award.jpg' %}" class="d-block w-100" alt="Smart Kids Africa Recognition Award for Excellence in Youth Education">
-        </div>
-        <div class="carousel-item">
-            <img src="{% static 'image/finliteracy3.jpg' %}" class="d-block w-100" alt="Practical Financial Literacy Workshop for School Children in Nigeria">
-        </div>
-        <div class="carousel-item">
-            <img src="{% static 'image/ceo.jpg' %}" class="d-block w-100" alt="Murphy Adebayo Oniyide - CEO and Founder of Smart Kids Africa">
-        </div>
-        <div class="carousel-item">
-            <img src="{% static 'image/coo.png' %}" class="d-block w-100" alt="Valentino Osondu Alfred - CTO of Smart Kids Africa">
-        </div>
-    </div>
+    <!-- RIGHT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget ska-widget--green">
+        <h2 class="ska-title-center" style="color: #15803d;">WhatsApp Desk · Lagos</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #334155;">
+          Need help launching a school investment club or ordering workbooks in Naira (₦)? Chat directly with our Lagos desk.
+        </p>
+        <a href="https://wa.me/2349066386020?text=Hello%20SmartKids%20Africa%2C%20I%20would%20like%20assistance%20from%20the%20Clubhouse."
+           target="_blank" rel="noopener noreferrer"
+           style="display:block; text-align:center; padding:8px; border-radius:7px; background:#16a34a; color:#ffffff; font-weight:800; font-size:0.82rem; text-decoration:none;">
+          Chat on WhatsApp
+        </a>
+      </div>
 
-    <!-- Controls -->
-    <button class="carousel-control-prev" type="button" data-bs-target="#aboutCarousel" data-bs-slide="prev" aria-label="Previous Slide">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Previous</span>
-    </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#aboutCarousel" data-bs-slide="next" aria-label="Next Slide">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Next</span>
-    </button>
+      <div class="ska-widget ska-widget--gold">
+        <h2 class="ska-title-center" style="color: #92400e;">Ages 5 – 18 · Club Scope</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 6px 0; color: #334155;">
+          Structured primary and secondary school financial coaching across Nigeria and Africa:
+        </p>
+        <div style="font-size: 0.78rem; font-weight: 600; color: #1e293b; line-height: 1.5;">
+          <div>• Weekly guided school club sessions</div>
+          <div>• Practical savings &amp; budgeting challenges</div>
+          <div>• Stencil books &amp; youth enterprise labs</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- WRITE-UP FITLY POSITIONED DIRECTLY UNDER THE CAROUSEL -->
+  <section class="ska-section-card">
+    <h2 class="ska-section-heading">Our Story</h2>
+    <p>
+      One of the most persistent yet overlooked challenges in modern society is the lack of practical financial education during childhood. Millions of children grow into adulthood without learning how money works—how to save intentionally, manage a budget, invest strategically, or plan for long-term independence. In Nigeria and across Africa, traditional academic systems focus heavily on theoretical knowledge while neglecting crucial life skills like personal finance management.
+    </p>
+    <p>
+      As a result, students leave school unprepared to navigate real-world financial choices, often falling into debt, poor spending habits, and economic vulnerability. <strong>Smartkids Investment Club</strong> was founded to bridge this systemic gap. We believe that financial literacy should be as fundamental as reading or writing. By introducing age-appropriate, interactive financial coaching early in life, we equip students with practical habits that foster economic self-reliance, innovation, and generational wealth creation.
+    </p>
+    <p>
+      Through our custom learning modules, school partnerships, and <a href="{% url 'club:stencilbooks' %}" style="color:#1d4ed8; font-weight:700;">educational books</a>, Smart Kids Africa serves as an essential companion for schools and families dedicated to raising confident, money-smart leaders via our <a href="{% url 'club:student_login' %}" style="color:#1d4ed8; font-weight:700;">Student Portal</a> and <a href="{% url 'club:school_login' %}" style="color:#1d4ed8; font-weight:700;">School Portal</a>.
+    </p>
+  </section>
+
+  <!-- CORE PILLARS -->
+  <section class="ska-section-card">
+    <h2 class="ska-section-heading">Our Core Pillars of Learning</h2>
+    <div class="ska-cols-4">
+      <div class="ska-subbox" style="border-top: 3px solid #1d4ed8;">
+        <h3>1. Smart Savings</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Teaching children to set clear savings goals, understand patience, and cultivate disciplined saving habits early in life.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #16a34a;">
+        <h3>2. Strategic Budgeting</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Helping students separate needs from wants while allocating pocket money and resources wisely for personal growth.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #eab308;">
+        <h3>3. Basic Investing</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Demystifying investment fundamentals, compound interest, and asset accumulation in clear, age-appropriate formats.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #e91e63;">
+        <h3>4. Youth Entrepreneurship</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Inspiring young minds to spot community problems, create real value, and build sustainable student ventures.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXECUTIVE LEADERSHIP -->
+  <section class="ska-section-card">
+    <h2 class="ska-section-heading">Executive Leadership</h2>
+    <div class="ska-cols-2">
+      <div class="ska-subbox" style="text-align: center;">
+        <img src="{% static 'image/ceo.jpg' %}" alt="Murphy Adebayo Oniyide - CEO and Founder of Smart Kids Africa" class="ska-leader-circle">
+        <h3 style="margin-bottom:2px; color:#0f294a;">Murphy Adebayo Oniyide</h3>
+        <div style="font-size:0.8rem; font-weight:700; color:#1d4ed8; margin-bottom:6px;">Chief Executive Officer &amp; Founder</div>
+        <p style="font-size:0.85rem; margin:0; color:#475569;">Passionate about democratizing financial education across African schools and empowering the next generation with sustainable economic skills.</p>
+      </div>
+      <div class="ska-subbox" style="text-align: center;">
+        <img src="{% static 'image/coo.png' %}" alt="Valentino Osondu Alfred - CTO of Smart Kids Africa" class="ska-leader-circle">
+        <h3 style="margin-bottom:2px; color:#0f294a;">Valentino Osondu Alfred</h3>
+        <div style="font-size:0.8rem; font-weight:700; color:#1d4ed8; margin-bottom:6px;">Chief Technology Officer</div>
+        <p style="font-size:0.85rem; margin:0; color:#475569;">Leading digital innovations and building scalable technological infrastructures to deliver seamless financial coaching tools to schools and students.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORE VALUES + VISION & MISSION -->
+  <section class="ska-section-card">
+    <h2 class="ska-section-heading">Core Values, Vision &amp; Mission</h2>
+    <div class="ska-cols-2" style="margin-bottom: 10px;">
+      <div class="ska-subbox" style="border-left: 4px solid #1d4ed8;">
+        <h3>Our Vision</h3>
+        <p style="font-size:0.86rem; margin:0; color:#334155;">To continuously nurture a generation of financially intelligent, disciplined, and innovative young Africans who master money management early and make informed economic decisions.</p>
+      </div>
+      <div class="ska-subbox" style="border-left: 4px solid #16a34a;">
+        <h3>Our Mission</h3>
+        <p style="font-size:0.86rem; margin:0; color:#334155;">To educate and empower students with practical money skills, fostering responsible saving and investment habits, financial self-confidence, and long-term economic leadership.</p>
+      </div>
+    </div>
+    <div class="ska-cols-2">
+      <div class="ska-subbox">
+        <h3>Financial Responsibility &amp; Discipline</h3>
+        <p style="font-size:0.85rem; margin:0; color:#334155;">We promote intentional money management, consistent saving habits, and long-term vision so students see how small weekly actions compound into lasting security.</p>
+      </div>
+      <div class="ska-subbox">
+        <h3>Teamwork, Foresight &amp; Innovation</h3>
+        <p style="font-size:0.85rem; margin:0; color:#334155;">We encourage peer-to-peer collaboration, proactive goal setting, and creative problem solving that turns young learners into value-driven entrepreneurs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="ska-cta-box">
+    <h2 style="margin:0 0 6px 0; font-size:1.15rem; font-weight:800;">Ready to Build a Financially Intelligent Future?</h2>
+    <p style="margin:0 0 12px 0; font-size:0.88rem; opacity:0.95;">Partner with Smart Kids Africa today to bring financial literacy to your school or child.</p>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'club:schoolregister' %}" style="background:#ffd21f; color:#0f294a; padding:8px 18px; border-radius:8px; font-weight:800; font-size:0.85rem; text-decoration:none;">Register Your School</a>
+      <a href="{% url 'club:contact' %}" style="border:1px solid rgba(255,255,255,0.7); color:#ffffff; padding:8px 18px; border-radius:8px; font-weight:700; font-size:0.85rem; text-decoration:none;">Get in Touch</a>
+    </div>
+  </section>
+
 </div>
 
-<!-- FULL-WIDTH CONTENT SECTION -->
-<main class="container-fluid px-4 px-md-5">
-    
-    <!-- PAGE HEADER -->
-    <header class="about-header text-center shadow-sm">
-        <h1 class="h2 mb-2 fw-bold">About Smartkids Africa</h1>
-        <p class="mb-0 fs-6">Empowering the Next Generation of Financially Intelligent African Youth</p>
-    </header>
-
-    <!-- OUR STORY -->
-    <section class="mb-5 bg-white p-4 p-md-5 rounded-3 shadow-sm">
-        <h2 class="text-center mb-4 text-primary fw-bold">Our Story</h2>
-        <div class="row">
-            <div class="col-lg-12">
-                <p class="text-justify lead fs-6 lh-lg">
-                    One of the most persistent yet overlooked challenges in modern society is the lack of practical financial education during childhood. Millions of children grow into adulthood without learning how money works—how to save intentionally, manage a budget, invest strategically, or plan for long-term independence. In Nigeria and across Africa, traditional academic systems focus heavily on theoretical knowledge while neglecting crucial life skills like personal finance management.
-                </p>
-                <p class="text-justify fs-6 lh-lg">
-                    As a result, students leave school unprepared to navigate real-world financial choices, often falling into debt, poor spending habits, and economic vulnerability. <strong>Smartkids Investment Club</strong> was founded to bridge this systemic gap. We believe that financial literacy should be as fundamental as reading or writing. By introducing age-appropriate, interactive financial coaching early in life, we equip students with practical habits that foster economic self-reliance, innovation, and generational wealth creation.
-                </p>
-                <p class="text-justify fs-6 lh-lg">
-                    Through our custom learning modules, school partnerships, and <a href="{% url 'club:stencilbooks' %}" class="content-link">educational books</a>, Smart Kids Africa serves as an essential companion for schools and families dedicated to raising confident, money-smart leaders. Whether through our interactive <a href="{% url 'club:student_login' %}" class="content-link">Student Portal</a> or our dedicated <a href="{% url 'club:school_login' %}" class="content-link">School Portal</a>, we make financial learning engaging, structured, and impactful.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- WHAT WE TEACH / OUR ECOSYSTEM -->
-    <section class="my-5">
-        <h2 class="text-center mb-4 text-primary fw-bold">Our Core Pillars of Learning</h2>
-        <div class="row g-4">
-            <div class="col-md-3">
-                <div class="p-4 bg-white rounded-3 shadow-sm h-100 border-top border-4 border-primary">
-                    <h3 class="fw-bold h5 text-primary">1. Smart Savings</h3>
-                    <p class="small text-muted mb-0">Teaching children to set clear savings goals, understand the value of patience, and cultivate disciplined habits early.</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="p-4 bg-white rounded-3 shadow-sm h-100 border-top border-4 border-success">
-                    <h3 class="fw-bold h5 text-primary">2. Strategic Budgeting</h3>
-                    <p class="small text-muted mb-0">Helping students differentiate between needs and wants while allocating resources wisely for maximum personal growth.</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="p-4 bg-white rounded-3 shadow-sm h-100 border-top border-4 border-warning">
-                    <h3 class="fw-bold h5 text-primary">3. Basic Investing</h3>
-                    <p class="small text-muted mb-0">Demystifying investment fundamentals, compound interest, and asset accumulation in clear, age-appropriate formats.</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="p-4 bg-white rounded-3 shadow-sm h-100 border-top border-4 border-info">
-                    <h3 class="fw-bold h5 text-primary">4. Youth Entrepreneurship</h3>
-                    <p class="small text-muted mb-0">Inspiring young minds to identify community problems, create value, and build sustainable business ventures.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- LEADERSHIP SECTION -->
-    <section class="my-5">
-        <h2 class="text-center mb-4 text-primary fw-bold">Executive Leadership</h2>
-        <div class="row align-items-center justify-content-center">
-            <!-- CEO -->
-            <div class="col-md-5 text-center mb-4">
-                <div class="bg-white p-4 rounded-3 shadow-sm h-100">
-                    <img src="{% static 'image/ceo.jpg' %}" 
-                         alt="Murphy Adebayo Oniyide - CEO and Founder of Smart Kids Africa" 
-                         class="img-fluid rounded-circle shadow mb-3" 
-                         width="200" height="200" style="object-fit: cover;">
-                    <h3 class="fw-bold h4 mb-1">Murphy Adebayo Oniyide</h3>
-                    <p class="text-muted fs-6 fw-semibold mb-2">Chief Executive Officer & Founder</p>
-                    <p class="small text-secondary">Passionate about democratizing financial education across African schools and empowering the next generation with sustainable economic skills.</p>
-                </div>
-            </div>
-
-            <!-- CTO -->
-            <div class="col-md-5 text-center mb-4">
-                <div class="bg-white p-4 rounded-3 shadow-sm h-100">
-                    <img src="{% static 'image/coo.png' %}" 
-                         alt="Valentino Osondu Alfred - CTO of Smart Kids Africa" 
-                         class="img-fluid rounded-circle shadow mb-3" 
-                         width="200" height="200" style="object-fit: cover;">
-                    <h3 class="fw-bold h4 mb-1">Valentino Osondu Alfred</h3>
-                    <p class="text-muted fs-6 fw-semibold mb-2">Chief Technology Officer</p>
-                    <p class="small text-secondary">Leading digital innovation and building scalable technological infrastructure to deliver seamless financial coaching tools to schools and students.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CORE VALUES -->
-    <section class="my-5">
-        <h2 class="text-center mb-4 text-primary fw-bold">Our Core Values</h2>
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="p-4 bg-white rounded-3 shadow-sm h-100">
-                    <h3 class="fw-bold text-primary h5">Financial Responsibility</h3>
-                    <p class="text-justify mb-0">
-                        We promote intentional money management, strong savings habits, and prudent decision-making that serve as the foundation for lifelong success.
-                    </p>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="p-4 bg-white rounded-3 shadow-sm h-100">
-                    <h3 class="fw-bold text-primary h5">Teamwork & Collaboration</h3>
-                    <p class="text-justify mb-0">
-                        We encourage peer-to-peer learning, collaborative problem solving, and collective investment thinking within structured club environments.
-                    </p>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="p-4 bg-white rounded-3 shadow-sm h-100">
-                    <h3 class="fw-bold text-primary h5">Discipline & Consistency</h3>
-                    <p class="text-justify mb-0">
-                        We instill patience, regular saving practices, and long-term vision, showing students how incremental actions yield substantial future returns.
-                    </p>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="p-4 bg-white rounded-3 shadow-sm h-100">
-                    <h3 class="fw-bold text-primary h5">Future-Focused Mindset</h3>
-                    <p class="text-justify mb-0">
-                        We guide students to establish clear financial goals, plan proactively, and approach economic opportunities with confidence and independence.
-                    </p>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <div class="p-4 bg-white rounded-3 shadow-sm">
-                    <h3 class="fw-bold text-primary h5">Creativity & Entrepreneurial Innovation</h3>
-                    <p class="text-justify mb-0">
-                        We nurture problem-solving skills, encouraging members to turn innovative ideas into practical business models that generate real community value.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ABOUT SUMMARY -->
-    <section class="my-5 p-4 p-md-5 bg-white rounded-3 shadow-sm">
-        <h2 class="h4 text-primary fw-bold mb-3">Empowering Students Everywhere</h2>
-        <p class="text-justify lead fs-6 mb-3">
-            Smartkids Investment Club is a specialized financial literacy initiative crafted to guide primary and secondary school students through saving, budgeting, investing, and entrepreneurship in a practical, easy-to-understand manner.
-        </p>
-        <p class="text-justify fs-6 mb-0 text-muted">
-            By combining interactive learning modules with practical club activities, 
-            we empower young people to make sound financial choices early in life, 
-            establish long-term economic goals, work collaboratively, and master the 
-            fundamentals of wealth accumulation over time. Explore our upcoming 
-            <a href="{% url 'club:home' %}" class="content-link">Workshops & Events</a> or explore our <a href="{% url 'club:stencilbooks' %}" class="content-link">Financial Literacy Books</a> to learn more.
-        </p>
-    </section>
-
-    <!-- VISION & MISSION -->
-    <section class="row my-5 g-4">
-        <div class="col-md-6">
-            <div class="p-4 p-md-5 bg-white rounded-3 shadow-sm h-100 border-start border-5 border-primary">
-                <h2 class="fw-bold text-primary h3 mb-3">Our Vision</h2>
-                <p class="text-justify mb-0 fs-6 lh-lg">
-                    To continuously nurture a generation of financially intelligent, disciplined, and innovative young Africans who master money management early and make informed economic decisions that transform their lives, families, and communities.
-                </p>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="p-4 p-md-5 bg-white rounded-3 shadow-sm h-100 border-start border-5 border-success">
-                <h2 class="fw-bold text-primary h3 mb-3">Our Mission</h2>
-                <p class="text-justify mb-0 fs-6 lh-lg">
-                    To educate and empower students with practical money skills, fostering responsible saving and investment habits, financial self-confidence, and critical life skills that ensure long-term independence and economic leadership.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- FREQUENTLY ASKED QUESTIONS (SEO Rich Snippets) -->
-    <section class="my-5 bg-white p-4 p-md-5 rounded-3 shadow-sm">
-        <h2 class="text-center mb-4 text-primary fw-bold">Frequently Asked Questions</h2>
-        <div class="accordion" id="aboutFaqAccordion">
-            <div class="accordion-item">
-                <h3 class="accordion-header" id="faqHeadingOne">
-                    <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapseOne" aria-expanded="true" aria-controls="faqCollapseOne">
-                        What is SmartKids Africa?
-                    </button>
-                </h3>
-                <div id="faqCollapseOne" class="accordion-collapse collapse show" aria-labelledby="faqHeadingOne" data-bs-parent="#aboutFaqAccordion">
-                    <div class="accordion-body">
-                        SmartKids Africa (Smartkids Investment Club) is an educational initiative dedicated to providing financial literacy and entrepreneurship coaching to elementary and secondary school students across Nigeria and Africa.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <h3 class="accordion-header" id="faqHeadingTwo">
-                    <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapseTwo" aria-expanded="false" aria-controls="faqCollapseTwo">
-                        How can our school partner with Smart Kids Africa?
-                    </button>
-                </h3>
-                <div id="faqCollapseTwo" class="accordion-collapse collapse" aria-labelledby="faqHeadingTwo" data-bs-parent="#aboutFaqAccordion">
-                    <div class="accordion-body">
-                        Schools can register through our <a href="{% url 'club:school_login' %}" class="content-link">School Portal</a> to establish an official Smartkids Investment Club on campus, unlocking curated learning kits, mentorship support, and student activities.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <h3 class="accordion-header" id="faqHeadingThree">
-                    <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapseThree" aria-expanded="false" aria-controls="faqCollapseThree">
-                        How do individual students join the club?
-                    </button>
-                </h3>
-                <div id="faqCollapseThree" class="accordion-collapse collapse" aria-labelledby="faqHeadingThree" data-bs-parent="#aboutFaqAccordion">
-                    <div class="accordion-body">
-                        Students can sign up via our <a href="{% url 'club:student_login' %}" class="content-link">Student Login</a> or through participating school chapters to access learning resources, financial challenges, and investment workshops.
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CALL TO ACTION BANNER -->
-    <section class="my-5 p-5 cta-banner text-center shadow-sm">
-        <h2 class="fw-bold mb-3">Ready to Build a Financially Intelligent Future?</h2>
-        <p class="lead mb-4">Partner with Smart Kids Africa today to bring financial literacy to your school or child.</p>
-        <div class="d-flex justify-content-center gap-3 flex-wrap">
-            <a href="{% url 'club:schoolregister' %}" class="btn btn-light btn-lg fw-bold px-4">Register Your School</a>
-            <a href="{% url 'club:contact' %}" class="btn btn-outline-light btn-lg fw-bold px-4">Get in Touch</a>
-        </div>
-    </section>
-
-</main>
-
+<script>
+  (function () {
+    const box = document.getElementById('skaHeroCarousel');
+    if (!box) return;
+    const slides = Array.from(box.querySelectorAll('.ska-slide'));
+    const prev = box.querySelector('.ska-car-prev');
+    const next = box.querySelector('.ska-car-next');
+    if (!slides.length) return;
+    let idx = 0;
+    function show(n) {
+      idx = ((n % slides.length) + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    }
+    let timer = setInterval(() => show(idx + 1), 3800);
+    function reset() { clearInterval(timer); timer = setInterval(() => show(idx + 1), 3800); }
+    if (prev) prev.addEventListener('click', () => { show(idx - 1); reset(); });
+    if (next) next.addEventListener('click', () => { show(idx + 1); reset(); });
+  })();
+</script>
 {% endblock %}

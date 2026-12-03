@@ -1,0 +1,245 @@
+{% load static %}
+{% static 'image/smartkids_logo.png' as default_avatar_url %}
+
+<!-- FILTER & SEARCH TOOLBAR -->
+<div class="sk-panel p-2 w-full">
+  <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1 mb-1.5 border-b border-slate-100 text-[11px]">
+    <div class="font-bold text-slate-700 min-w-0">
+      <span style="color: #123c8c;">{{ posts|length }}</span> shown
+      {% if page_obj %}(Page {{ page_obj.number }}/{{ page_obj.paginator.num_pages }}){% endif %}
+      • <span style="color: #e91e63;">{{ filtered_posts_count|default:posts|length }}</span> matched
+      {% if all_posts_count %}({{ all_posts_count }} total){% endif %}
+    </div>
+    {% if selected_role != "all" or selected_media != "all" or search_query %}
+      <a
+        href="{% url 'club:home' %}"
+        hx-get="{% url 'club:clubhouse_stream' %}"
+        hx-target="#clubhouse-hypermedia-stream"
+        hx-swap="innerHTML"
+        hx-push-url="{% url 'club:home' %}"
+        class="font-bold no-underline shrink-0"
+        style="color: #e91e63;"
+      >
+        Reset
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-1.5">
+    <div class="flex flex-wrap items-center gap-1 min-w-0">
+      {% for m_key, m_label in media_filters %}
+        <a
+          href="{% url 'club:home' %}?role={{ selected_role }}&media={{ m_key }}&q={{ search_query|urlencode }}"
+          hx-get="{% url 'club:clubhouse_stream' %}?role={{ selected_role }}&media={{ m_key }}&q={{ search_query|urlencode }}"
+          hx-target="#clubhouse-hypermedia-stream"
+          hx-swap="innerHTML"
+          hx-push-url="{% url 'club:home' %}?role={{ selected_role }}&media={{ m_key }}&q={{ search_query|urlencode }}"
+          class="px-2 py-0.5 rounded text-[10px] font-bold no-underline border {% if selected_media == m_key %}sk-pill-active{% else %}bg-slate-50 text-slate-700 border-slate-200{% endif %}"
+        >
+          {{ m_label }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <form
+      method="GET"
+      action="{% url 'club:home' %}"
+      hx-get="{% url 'club:clubhouse_stream' %}"
+      hx-target="#clubhouse-hypermedia-stream"
+      hx-swap="innerHTML"
+      class="flex items-center gap-1 shrink-0"
+    >
+      <input type="hidden" name="role" value="{{ selected_role }}">
+      <input type="hidden" name="media" value="{{ selected_media }}">
+      <input
+        type="text"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Search..."
+        class="px-2 py-0.5 rounded border border-slate-300 text-[11px] text-slate-800 bg-white focus:outline-none w-32 sm:w-40"
+      >
+      <button
+        type="submit"
+        class="px-2 py-0.5 rounded text-[11px] font-bold text-white border-0 cursor-pointer"
+        style="background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%);"
+      >
+        Go
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- COMPACT POST CARDS WITH UNIFORM FIXED MEDIA & ACCURATE ACCOUNT ROLE -->
+{% for post in posts %}
+  <article class="sk-card p-2 w-full">
+    <div class="flex items-center justify-between gap-2 pb-1 mb-1 border-b border-slate-100">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <img
+          src="{{ post.author.avatar_url|default:default_avatar_url }}"
+          alt="{{ post.author.username }}"
+          class="w-6 h-6 rounded-full object-cover shrink-0 border"
+          style="border-color: #1976d2;"
+        >
+        <div class="min-w-0 flex flex-wrap items-center gap-1 leading-none">
+          <a href="{% url 'club:profile_view' username=post.author.username %}" class="text-xs font-extrabold no-underline truncate" style="color: #123c8c;">
+            {{ post.author.username }}
+          </a>
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase shrink-0" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
+            {% if post.author.user_type %}{{ post.author.get_user_type_display|default:post.author.user_type }}{% elif post.author.is_superuser %}admin{% else %}member{% endif %}
+          </span>
+          <span class="text-[10px] text-slate-400">• {{ post.created_at|date:"M d, H:i" }}</span>
+        </div>
+      </div>
+
+      <a href="{% url 'club:post_detail' post_id=post.id %}" class="text-[11px] font-bold no-underline shrink-0" style="color: #1976d2;">
+        Detail →
+      </a>
+    </div>
+
+    <h3 class="text-xs md:text-sm font-extrabold text-slate-900 mt-0 mb-0.5 break-words">
+      <a href="{% url 'club:post_detail' post_id=post.id %}" class="text-slate-900 hover:text-pink-600 no-underline">
+        {{ post.title }}
+      </a>
+    </h3>
+
+    {% if post.content %}
+      <p class="text-[11px] text-slate-700 leading-snug mb-1.5 break-words">
+        {{ post.content|truncatewords:24 }}
+      </p>
+    {% endif %}
+
+    {% if post.image %}
+      <div class="sk-media-box mb-1.5">
+        <img
+          src="{{ post.image.url }}"
+          alt="{{ post.title }}"
+          loading="lazy"
+        >
+      </div>
+    {% elif post.video %}
+      <div class="sk-media-box mb-1.5">
+        <video
+          src="{{ post.video.url }}"
+          controls
+          preload="metadata"
+        >
+          Your browser does not support embedded video.
+        </video>
+      </div>
+    {% endif %}
+
+    <div class="flex items-center justify-between text-[10px] text-slate-500 py-0.5 border-t border-b border-slate-100 mb-1">
+      <span><strong style="color: #e91e63;">♥</strong> <span class="sk-like-count font-semibold">{{ post.likes.count }}</span></span>
+      <div class="flex items-center gap-2">
+        <span><span id="sk-comment-count-{{ post.id }}" class="font-semibold">{{ post.comments.count }}</span> comments</span>
+        <span><span id="sk-share-count-{{ post.id }}" class="font-semibold">{{ post.shares.count }}</span> shares</span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1 mb-1">
+      <button
+        type="button"
+        onclick="skToggleLike({{ post.id }}, this)"
+        class="sk-action-btn {% if post.id in liked_post_ids %}is-liked{% endif %}"
+      >
+        ♥ Like (<span class="sk-like-count">{{ post.likes.count }}</span>)
+      </button>
+      <a href="{% url 'club:post_detail' post_id=post.id %}" class="sk-action-btn no-underline">
+        View Detail
+      </a>
+      <button
+        type="button"
+        onclick="skSharePost({{ post.id }}, 'copy')"
+        class="sk-action-btn"
+      >
+        ↗ Share
+      </button>
+    </div>
+
+    <div id="sk-share-notice-{{ post.id }}" class="hidden text-[10px] font-semibold mb-1 px-2 py-0.5 rounded bg-blue-50 text-blue-900 break-all"></div>
+
+    <form onsubmit="skAddComment(event, {{ post.id }})" class="flex items-center gap-1">
+      {% csrf_token %}
+      <input
+        type="text"
+        name="text"
+        placeholder="Quick comment..."
+        class="flex-1 min-w-0 px-2 py-0.5 rounded border border-slate-300 text-[11px] text-slate-800 bg-slate-50 focus:bg-white focus:outline-none"
+      >
+      <button
+        type="submit"
+        class="px-2 py-0.5 rounded text-[11px] font-bold text-white border-0 cursor-pointer shrink-0"
+        style="background: #123c8c;"
+      >
+        Post
+      </button>
+    </form>
+
+    {% if post.comments.all %}
+      <div id="sk-comments-{{ post.id }}" class="mt-1 space-y-0.5">
+        {% for comment in post.comments.all|slice:":1" %}
+          <div class="text-[10px] bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 break-words">
+            <strong style="color: #123c8c;">{{ comment.user.username }}</strong>: {{ comment.text|truncatewords:14 }}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div id="sk-comments-{{ post.id }}" class="mt-0.5 space-y-0.5"></div>
+    {% endif %}
+  </article>
+{% empty %}
+  <div class="sk-panel p-3 text-center w-full">
+    <p class="text-xs font-bold text-slate-800 mb-1">No posts match your filter.</p>
+    <a
+      href="{% url 'club:home' %}"
+      hx-get="{% url 'club:clubhouse_stream' %}"
+      hx-target="#clubhouse-hypermedia-stream"
+      hx-swap="innerHTML"
+      hx-push-url="{% url 'club:home' %}"
+      class="inline-block px-2.5 py-1 rounded text-[11px] font-bold text-white no-underline"
+      style="background: linear-gradient(135deg, #1976d2, #e91e63);"
+    >
+      Show All Posts
+    </a>
+  </div>
+{% endfor %}
+
+<!-- PAGINATION BAR -->
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+  <div class="sk-panel px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] font-bold w-full">
+    <div>
+      {% if page_obj.has_previous %}
+        <a
+          href="{% url 'club:home' %}?role={{ selected_role }}&media={{ selected_media }}&q={{ search_query|urlencode }}&page={{ page_obj.previous_page_number }}"
+          hx-get="{% url 'club:clubhouse_stream' %}?role={{ selected_role }}&media={{ selected_media }}&q={{ search_query|urlencode }}&page={{ page_obj.previous_page_number }}"
+          hx-target="#clubhouse-hypermedia-stream"
+          hx-swap="innerHTML"
+          hx-push-url="{% url 'club:home' %}?role={{ selected_role }}&media={{ selected_media }}&q={{ search_query|urlencode }}&page={{ page_obj.previous_page_number }}"
+          class="px-2 py-0.5 rounded border border-slate-300 bg-slate-50 text-slate-800 no-underline"
+        >
+          ← Prev
+        </a>
+      {% endif %}
+    </div>
+
+    <span class="text-slate-700">
+      Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+
+    <div>
+      {% if page_obj.has_next %}
+        <a
+          href="{% url 'club:home' %}?role={{ selected_role }}&media={{ selected_media }}&q={{ search_query|urlencode }}&page={{ page_obj.next_page_number }}"
+          hx-get="{% url 'club:clubhouse_stream' %}?role={{ selected_role }}&media={{ selected_media }}&q={{ search_query|urlencode }}&page={{ page_obj.next_page_number }}"
+          hx-target="#clubhouse-hypermedia-stream"
+          hx-swap="innerHTML"
+          hx-push-url="{% url 'club:home' %}?role={{ selected_role }}&media={{ selected_media }}&q={{ search_query|urlencode }}&page={{ page_obj.next_page_number }}"
+          class="px-2 py-0.5 rounded text-white no-underline"
+          style="background: linear-gradient(135deg, #1976d2, #e91e63);"
+        >
+          Next →
+        </a>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}

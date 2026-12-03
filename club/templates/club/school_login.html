@@ -4,61 +4,358 @@
 {% block content %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-<div class="container py-4">
-  <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-      <div class="card my-4 shadow-lg border-0 rounded-4" style="background-color: #fffdf5;">
-        <div class="card-body p-4 p-lg-5">
-          <form method="POST" action="{% url 'club:school_login' %}">
-            {% csrf_token %}
+<style>
+  .ska-auth-wrap {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    color: var(--text-main, #0f172a);
+  }
+  .ska-auth-wrap *,
+  .ska-auth-wrap *::before,
+  .ska-auth-wrap *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
 
-            <div class="text-center mb-4">
-              <img src="{% static 'image/logo.png' %}" alt="School Portal Logo" class="img-fluid rounded-circle shadow-sm" width="120" height="120">
-            </div>
+  .ska-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: start;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 992px) {
+    .ska-hero-grid {
+      grid-template-columns: 22% 56% 22%;
+      gap: 12px;
+      width: calc(100% - 24px);
+    }
+  }
 
-            <div class="text-center mb-4">
-              <h2 class="fw-bold mb-2" style="color: #123c8c;">
-                <i class="bi bi-building me-2"></i>School Portal Login
-              </h2>
-              <p class="text-muted mb-0">Welcome back! Login to access your school administrative account.</p>
-            </div>
+  .ska-side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
 
-            <div class="mb-4">
-              <label for="username" class="form-label fw-semibold" style="color: #123c8c;">
-                <i class="bi bi-house-door-fill me-1"></i> School Name / Username
-              </label>
-              <input type="text" id="username" name="username" class="form-control form-control-lg rounded-3" placeholder="Enter school name" value="{{ username|default:'' }}" autocomplete="username" required>
-            </div>
+  .ska-widget {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #dbeafe);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .ska-widget--pink {
+    background: linear-gradient(180deg, #ffffff 0%, #fff1f7 100%);
+    border-top-color: #e91e63;
+  }
+  .ska-widget--green {
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    border-top-color: #16a34a;
+  }
+  .ska-widget--gold {
+    background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    border-top-color: #eab308;
+  }
 
-            <div class="mb-4">
-              <label for="password" class="form-label fw-semibold" style="color: #123c8c;">
-                <i class="bi bi-lock-fill me-1"></i> Password
-              </label>
-              <div class="input-group">
-                <input type="password" id="password" name="password" class="form-control form-control-lg" placeholder="Enter password" autocomplete="current-password" required>
-                <button class="btn btn-outline-secondary bg-white" type="button" id="togglePassword" aria-label="Show or hide password">
-                  <i class="bi bi-eye-slash" id="toggleIcon"></i>
-                </button>
-              </div>
-            </div>
+  .ska-title-center {
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 8px 0;
+    font-size: 0.82rem;
+    color: #0f294a;
+  }
+  .ska-section-heading {
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 10px 0;
+    font-size: 1.05rem;
+    color: #0f294a;
+  }
 
-            <div class="d-grid mt-4">
-              <button type="submit" name="action_login" class="btn btn-lg fw-bold rounded-3 text-white" style="background-color: #123c8c;">
-                <i class="bi bi-box-arrow-in-right me-2"></i> Login to School Portal
-              </button>
-            </div>
-          </form>
+  .ska-portal-link {
+    display: block;
+    padding: 6px 10px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #0f294a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+  }
+  .ska-portal-link:last-child { margin-bottom: 0; }
+  .ska-portal-link:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
 
-          <div class="text-center mt-4 pt-3 border-top">
-            <p class="mb-2 text-muted small">Don't have a registered school account yet?</p>
-            <a href="{% url 'club:schoolregister' %}" class="btn btn-outline-primary btn-lg fw-bold w-100 rounded-3" style="color: #123c8c; border-color: #123c8c;">
-              <i class="bi bi-building-add me-2"></i> Register Your School
-            </a>
-          </div>
+  .ska-dir-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .ska-dir-btn {
+    display: block;
+    padding: 6px;
+    border-radius: 7px;
+    background: #fce7f3;
+    border: 1px solid #f9a8d4;
+    color: #9d174d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .ska-dir-btn:hover {
+    background: #e91e63;
+    color: #ffffff;
+  }
+
+  .ska-center-card {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #cbd5e1);
+    border-top: 4px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  }
+
+  .ska-logo-circle {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 10px auto;
+    background: #ffffff;
+    padding: 6px;
+    border: 3px solid #1d4ed8;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.14);
+  }
+
+  .ska-form-group {
+    margin-bottom: 12px;
+  }
+  .ska-form-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #0f294a;
+    margin-bottom: 4px;
+  }
+  .ska-form-control {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    color: #0f172a;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .ska-form-control:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  }
+
+  .ska-pw-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .ska-pw-wrap .ska-form-control {
+    padding-right: 42px;
+  }
+  .ska-pw-toggle {
+    position: absolute;
+    right: 6px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: #334155;
+    cursor: pointer;
+  }
+  .ska-pw-toggle:hover {
+    color: #1d4ed8;
+    border-color: #1d4ed8;
+  }
+
+  .ska-submit-btn {
+    width: 100%;
+    background: linear-gradient(90deg, #1d4ed8 0%, #123c8c 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(18, 60, 140, 0.22);
+  }
+  .ska-submit-btn:hover {
+    background: linear-gradient(90deg, #e91e63 0%, #c2185b 100%);
+  }
+
+  .ska-reg-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 2px solid #123c8c;
+    color: #123c8c;
+    background: #ffffff;
+    font-weight: 800;
+    font-size: 0.86rem;
+    text-decoration: none;
+  }
+  .ska-reg-btn:hover {
+    background: #eff6ff;
+    color: #123c8c;
+  }
+
+  .ska-cta-box {
+    background: linear-gradient(120deg, #0f294a 0%, #1d4ed8 60%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+</style>
+
+<div class="ska-auth-wrap">
+
+  <!-- TOP 3-COLUMN ROW: LEFT WIDGETS | CENTER SCHOOL LOGIN | RIGHT WIDGETS -->
+  <div class="ska-hero-grid">
+
+    <!-- LEFT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget">
+        <h2 class="ska-title-center">Portals &amp; Access</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Switch between Smart Kids Africa club workspaces and portals.
+        </p>
+        <a href="{% url 'club:home' %}" class="ska-portal-link">Clubhouse Stream</a>
+        <a href="{% url 'club:student_login' %}" class="ska-portal-link">Student Portal</a>
+        <a href="{% url 'club:school_login' %}" class="ska-portal-link">School Portal</a>
+        <a href="{% url 'club:teacher_login' %}" class="ska-portal-link">Teacher Portal</a>
+        <a href="{% url 'club:parent_login' %}" class="ska-portal-link">Parent Portal</a>
+      </div>
+
+      <div class="ska-widget ska-widget--pink">
+        <h2 class="ska-title-center" style="color: #be185d;">Quick Directory</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Order books in Naira (₦), register a school, or reach support.
+        </p>
+        <div class="ska-dir-grid">
+          <a href="{% url 'club:stencilbooks' %}" class="ska-dir-btn">Books (₦)</a>
+          <a href="{% url 'club:schoolregister' %}" class="ska-dir-btn">Enroll School</a>
+          <a href="{% url 'club:partner_application' %}" class="ska-dir-btn">Partners</a>
+          <a href="{% url 'club:contact' %}" class="ska-dir-btn">Contact Us</a>
         </div>
       </div>
-    </div>
+    </aside>
+
+    <!-- CENTER SCHOOL LOGIN CARD -->
+    <section class="ska-center-card">
+      <form method="POST" action="{% url 'club:school_login' %}">
+        {% csrf_token %}
+
+        <div class="text-center mb-3">
+          <img src="{% static 'image/logo.png' %}" alt="School Portal Logo" class="ska-logo-circle" width="96" height="96">
+          <h1 class="ska-section-heading" style="margin-bottom: 4px;">
+            <i class="bi bi-building me-1"></i>School Portal Login
+          </h1>
+          <p class="text-muted small mb-0">Welcome back! Login to access your school administrative account.</p>
+        </div>
+
+        <div class="ska-form-group">
+          <label for="username" class="ska-form-label">
+            <i class="bi bi-house-door-fill me-1"></i> School Name / Username
+          </label>
+          <input type="text" id="username" name="username" class="ska-form-control" placeholder="Enter school name" value="{{ username|default:'' }}" autocomplete="username" required>
+        </div>
+
+        <div class="ska-form-group">
+          <label for="password" class="ska-form-label">
+            <i class="bi bi-lock-fill me-1"></i> Password
+          </label>
+          <div class="ska-pw-wrap">
+            <input type="password" id="password" name="password" class="ska-form-control" placeholder="Enter password" autocomplete="current-password" required>
+            <button class="ska-pw-toggle" type="button" id="togglePassword" aria-label="Show or hide password">
+              <i class="bi bi-eye-slash" id="toggleIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <button type="submit" name="action_login" class="ska-submit-btn">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Login to School Portal
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center mt-4 pt-3 border-top">
+        <p class="mb-2 text-muted small">Don't have a registered school account yet?</p>
+        <a href="{% url 'club:schoolregister' %}" class="ska-reg-btn">
+          <i class="bi bi-building-add me-1"></i> Register Your School
+        </a>
+      </div>
+    </section>
+
+    <!-- RIGHT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget ska-widget--green">
+        <h2 class="ska-title-center" style="color: #15803d;">WhatsApp Desk · Lagos</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #334155;">
+          Trouble logging into your school portal or ordering workbooks in Naira (₦)? Chat with us.
+        </p>
+        <a href="https://wa.me/2349066386020?text=Hello%20SmartKids%20Africa%2C%20I%20need%20help%20with%20our%20School%20Portal."
+           target="_blank" rel="noopener noreferrer"
+           style="display:block; text-align:center; padding:8px; border-radius:7px; background:#16a34a; color:#ffffff; font-weight:800; font-size:0.82rem; text-decoration:none;">
+          Chat on WhatsApp
+        </a>
+      </div>
+
+      <div class="ska-widget ska-widget--gold">
+        <h2 class="ska-title-center" style="color: #92400e;">School Admin Scope</h2>
+        <div style="font-size: 0.78rem; font-weight: 600; color: #1e293b; line-height: 1.55;">
+          <div>• Manage registered club members</div>
+          <div>• Track financial &amp; tech lessons</div>
+          <div>• Coordinate school book orders</div>
+        </div>
+      </div>
+    </aside>
+
   </div>
+
+  <!-- CTA -->
+  <section class="ska-cta-box">
+    <h2 style="margin:0 0 6px 0; font-size:1.1rem; font-weight:800;">Bringing Financial &amp; Digital Literacy to Your Campus</h2>
+    <p style="margin:0 0 12px 0; font-size:0.86rem; opacity:0.95;">
+      Need assistance with school onboarding or portal access? Reach our Lagos team.
+    </p>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'club:schoolregister' %}" style="background:#ffd21f; color:#0f294a; padding:8px 18px; border-radius:8px; font-weight:800; font-size:0.84rem; text-decoration:none;">Register Your School</a>
+      <a href="{% url 'club:contact' %}" style="border:1px solid rgba(255,255,255,0.7); color:#ffffff; padding:8px 18px; border-radius:8px; font-weight:700; font-size:0.84rem; text-decoration:none;">Contact Us</a>
+    </div>
+  </section>
+
 </div>
 
 <script>

@@ -1,9 +1,9 @@
 {% extends 'club/base.html' %}
 {% load static %}
 
-{% block content %}
-
-<!-- STRUCTURED DATA (JSON-LD FOR SEO RICH SNIPPETS) -->
+{% block extra_head %}
+<title>Digital Entrepreneurship, Coding & Robotics | Smartkids Africa</title>
+<meta name="description" content="A 12-week intensive program by Smartkids Africa teaching Python programming, robotics, UI/UX, IoT, and business launch strategies for young innovators.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -23,448 +23,505 @@
   }
 }
 </script>
+{% endblock %}
 
+{% block content %}
 <style>
-body {
-    background: #f4f6fb;
-    overflow-x: hidden;
-}
+  .ska-tech-wrap {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    color: var(--text-main, #0f172a);
+  }
+  .ska-tech-wrap *,
+  .ska-tech-wrap *::before,
+  .ska-tech-wrap *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
 
-/* ===== HEADER SECTION ===== */
-.about-header {
-    background: linear-gradient(90deg, #ff4da6, #4da6ff);
-    color: white;
-    border-radius: 12px;
-    padding: 20px 30px;
-    margin-bottom: 30px;
-}
+  .ska-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: stretch;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 992px) {
+    .ska-hero-grid {
+      grid-template-columns: 22% 56% 22%;
+      gap: 12px;
+      width: calc(100% - 24px);
+    }
+  }
 
-/* ===== CAROUSEL HEIGHT & STYLING ===== */
-.hero-carousel .carousel-item img {
-    height: 75vh;
-    min-height: 500px;
-    object-fit: cover;
-}
+  .ska-side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
 
-/* ===== TECH SHOWCASE & TAB NAVIGATION ===== */
-.showcase-tab-btn {
-    border: 2px solid transparent;
-    background: #ffffff;
-    color: #123c8c;
-    font-weight: 700;
-    font-size: 0.85rem;
-    padding: 10px 18px;
-    border-radius: 30px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-    transition: all 0.25s ease;
-}
+  .ska-widget {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #dbeafe);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .ska-widget--pink {
+    background: linear-gradient(180deg, #ffffff 0%, #fff1f7 100%);
+    border-top-color: #e91e63;
+  }
+  .ska-widget--green {
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    border-top-color: #16a34a;
+  }
+  .ska-widget--gold {
+    background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    border-top-color: #eab308;
+  }
 
-.showcase-tab-btn:hover {
-    background: #eaf5ff;
-    color: #007bff;
-}
-
-.showcase-tab-btn.active {
-    background: linear-gradient(135deg, #007bff, #123c8c) !important;
-    color: #ffffff !important;
-    border-color: #ffd21f !important;
-    box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
-}
-
-/* ===== COLORFUL TECH CARDS ===== */
-.tech-card {
-    border: none;
-    border-radius: 12px;
-    background: #ffffff;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.tech-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
-}
-
-/* Accent Borders for Category Cards */
-.border-programming { border-top: 5px solid #007bff; }
-.border-robotics { border-top: 5px solid #28a745; }
-.border-product { border-top: 5px solid #17a2b8; }
-.border-strategy { border-top: 5px solid #ffc107; }
-.border-growth { border-top: 5px solid #e83e8c; }
-
-/* Badges */
-.pillar-badge {
-    display: inline-block;
-    font-weight: 700;
-    font-size: 0.75rem;
-    padding: 4px 12px;
-    border-radius: 20px;
-    margin-bottom: 12px;
+  .ska-title-center {
+    text-align: center;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
+    letter-spacing: 0.04em;
+    margin: 0 0 8px 0;
+    font-size: 0.82rem;
+    color: #0f294a;
+  }
+  .ska-section-heading {
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 12px 0;
+    font-size: 1.05rem;
+    color: #0f294a;
+  }
 
-.badge-blue { background: #e6f0ff; color: #007bff; }
-.badge-green { background: #e6f9ed; color: #28a745; }
-.badge-cyan { background: #e0f7fa; color: #00838f; }
-.badge-gold { background: #fff9e6; color: #d39e00; }
-.badge-pink { background: #fce4ec; color: #c2185b; }
+  .ska-portal-link {
+    display: block;
+    padding: 6px 10px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #0f294a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+  }
+  .ska-portal-link:last-child { margin-bottom: 0; }
+  .ska-portal-link:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
 
-/* ===== TIMELINE / ROADMAP STYLING ===== */
-.timeline-card {
+  .ska-dir-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .ska-dir-btn {
+    display: block;
+    padding: 6px;
+    border-radius: 7px;
+    background: #fce7f3;
+    border: 1px solid #f9a8d4;
+    color: #9d174d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .ska-dir-btn:hover {
+    background: #e91e63;
+    color: #ffffff;
+  }
+
+  .ska-carousel-box {
+    background: #0f294a;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+  }
+  .ska-slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  .ska-slide.active {
+    display: block;
+  }
+  .ska-slide img {
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+  .ska-slide-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 14px;
+    background: linear-gradient(0deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0) 100%);
+    color: #ffffff;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .ska-car-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(15, 23, 42, 0.65);
+    color: #ffffff;
     border: none;
-    border-left: 4px solid #007bff;
-    background: #ffffff;
-    border-radius: 0 12px 12px 0;
-}
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-weight: 800;
+    cursor: pointer;
+    z-index: 4;
+  }
+  .ska-car-btn:hover { background: #e91e63; }
+  .ska-car-prev { left: 10px; }
+  .ska-car-next { right: 10px; }
+
+  .ska-section-card {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .ska-section-card p {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+  .ska-section-card p:last-child { margin-bottom: 0; }
+
+  .ska-tab-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .ska-tab-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f294a;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .ska-tab-btn.active,
+  .ska-tab-btn:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #1d4ed8;
+  }
+
+  .ska-cols-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 768px) {
+    .ska-cols-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .ska-subbox {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .ska-subbox h3 {
+    text-align: center;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #1d4ed8;
+    margin: 0 0 6px 0;
+  }
+
+  .ska-pillar-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    margin-bottom: 6px;
+  }
+
+  .ska-cta-box {
+    background: linear-gradient(120deg, #0f294a 0%, #1d4ed8 60%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
 </style>
 
-<main>
-    <!-- FULL-WIDTH IMAGE CAROUSEL -->
-    <div id="digitalCarousel" class="carousel slide hero-carousel mb-5 shadow-sm" data-bs-ride="carousel" aria-label="Digital Entrepreneurship Showcase Carousel">
-        
-        <!-- Indicators -->
-        <div class="carousel-indicators">
-            <button type="button" data-bs-target="#digitalCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-            <button type="button" data-bs-target="#digitalCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
-            <button type="button" data-bs-target="#digitalCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
-            <button type="button" data-bs-target="#digitalCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
-        </div>
+<div class="ska-tech-wrap">
 
-        <!-- Images -->
-        <div class="carousel-inner">
-            <div class="carousel-item active">
-                <img src="{% static 'image/digital02.jpeg' %}" class="d-block w-100" alt="Students learning digital entrepreneurship and coding at Smartkids Africa" loading="eager">
-            </div>
-            <div class="carousel-item">
-                <img src="{% static 'image/digital03.jpeg' %}" class="d-block w-100" alt="Hands-on robotics kit building and hardware prototyping" loading="lazy">
-            </div>
-            <div class="carousel-item">
-                <img src="{% static 'image/digital04.jpeg' %}" class="d-block w-100" alt="Youth tech innovators working on web design and app development" loading="lazy">
-            </div>
-            <div class="carousel-item">
-                <img src="{% static 'image/digital05.jpeg' %}" class="d-block w-100" alt="Startup business strategy and pitch deck presentation training" loading="lazy">
-            </div>
-        </div>
+  <!-- TOP 3-COLUMN ROW -->
+  <div class="ska-hero-grid">
 
-        <!-- Controls -->
-        <button class="carousel-control-prev" type="button" data-bs-target="#digitalCarousel" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#digitalCarousel" data-bs-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-        </button>
+    <!-- LEFT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget">
+        <h2 class="ska-title-center">Portals &amp; Access</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Access your Smart Kids Africa workspace for coding labs, club updates, and portals.
+        </p>
+        <a href="{% url 'club:home' %}" class="ska-portal-link">Clubhouse Stream</a>
+        <a href="{% url 'club:student_login' %}" class="ska-portal-link">Student Portal</a>
+        <a href="{% url 'club:school_login' %}" class="ska-portal-link">School Portal</a>
+        <a href="{% url 'club:teacher_login' %}" class="ska-portal-link">Teacher Portal</a>
+        <a href="{% url 'club:parent_login' %}" class="ska-portal-link">Parent Portal</a>
+      </div>
+
+      <div class="ska-widget ska-widget--pink">
+        <h2 class="ska-title-center" style="color: #be185d;">Quick Directory</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Explore workbooks in Naira (₦), register a school club, or join as a partner.
+        </p>
+        <div class="ska-dir-grid">
+          <a href="{% url 'club:stencilbooks' %}" class="ska-dir-btn">Books (₦)</a>
+          <a href="{% url 'club:schoolregister' %}" class="ska-dir-btn">Enroll School</a>
+          <a href="{% url 'club:partner_application' %}" class="ska-dir-btn">Partners</a>
+          <a href="{% url 'club:contact' %}" class="ska-dir-btn">Contact Us</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER CAROUSEL -->
+    <div class="ska-carousel-box" id="digitalCarousel">
+      <div class="ska-slide active">
+        <img src="{% static 'image/digital02.jpeg' %}" alt="Students learning digital entrepreneurship and coding at Smartkids Africa">
+        <div class="ska-slide-caption">Digital Entrepreneurship &amp; Coding at Smartkids Africa</div>
+      </div>
+      <div class="ska-slide">
+        <img src="{% static 'image/digital03.jpeg' %}" alt="Hands-on robotics kit building and hardware prototyping">
+        <div class="ska-slide-caption">Hands-On Robotics Kits &amp; Hardware Prototyping</div>
+      </div>
+      <div class="ska-slide">
+        <img src="{% static 'image/digital04.jpeg' %}" alt="Youth tech innovators working on web design and app development">
+        <div class="ska-slide-caption">Web Design, Apps &amp; Digital Product Building</div>
+      </div>
+      <div class="ska-slide">
+        <img src="{% static 'image/digital05.jpeg' %}" alt="Startup business strategy and pitch deck presentation training">
+        <div class="ska-slide-caption">Startup Strategy &amp; Pitch Presentation Training</div>
+      </div>
+
+      <button type="button" class="ska-car-btn ska-car-prev" aria-label="Previous">&#10094;</button>
+      <button type="button" class="ska-car-btn ska-car-next" aria-label="Next">&#10095;</button>
     </div>
 
-    <!-- FULL-WIDTH CONTENT SECTION -->
-    <div class="container-fluid px-4 px-md-5">
-        
-        <!-- PAGE HEADER -->
-        <header class="about-header text-center shadow-sm">
-            <h1 class="mb-0 fw-bold h2">Digital Entrepreneurship, Coding & Robotics</h1>
-        </header>
+    <!-- RIGHT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget ska-widget--green">
+        <h2 class="ska-title-center" style="color: #15803d;">WhatsApp Desk · Lagos</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #334155;">
+          Want to bring coding, robotics, and digital enterprise clubs to your school? Chat with us.
+        </p>
+        <a href="https://wa.me/2349066386020?text=Hello%20SmartKids%20Africa%2C%20I%20would%20like%20assistance%20from%20the%20Clubhouse."
+           target="_blank" rel="noopener noreferrer"
+           style="display:block; text-align:center; padding:8px; border-radius:7px; background:#16a34a; color:#ffffff; font-weight:800; font-size:0.82rem; text-decoration:none;">
+          Chat on WhatsApp
+        </a>
+      </div>
 
-        <!-- MAIN OVERVIEW -->
-        <section class="mb-5 text-center">
-            <h2 class="text-primary mb-3 fw-bold">Empowering the Next Generation of Tech Innovators</h2>
-            <div class="row justify-content-center">
-                <div class="col-lg-10">
-                    <p class="lead fs-6 text-secondary">
-                        Financial literacy and digital competence go beyond traditional education. Smartkids Africa equips young minds with practical software development, robotics prototyping, product design, and startup business strategies. We bridge the gap between technical creativity and sustainable wealth creation.
-                    </p>
-                </div>
-            </div>
-        </section>
+      <div class="ska-widget ska-widget--gold">
+        <h2 class="ska-title-center" style="color: #92400e;">12-Week Tech Track</h2>
+        <div style="font-size: 0.78rem; font-weight: 600; color: #1e293b; line-height: 1.55;">
+          <div>• Ages 12–18 blended track</div>
+          <div>• Python, web, apps &amp; robotics</div>
+          <div>• Product design &amp; AI basics</div>
+          <div>• Business model &amp; pitch launch</div>
+        </div>
+      </div>
+    </aside>
 
-        <!-- SECTION 1: CORE ACADEMIC MODULES (TABBED SHOWCASE) -->
-        <section class="my-5" aria-labelledby="pillars-heading">
-            <h2 id="pillars-heading" class="text-center fw-bold text-dark mb-4 h3">Core Knowledge & Technical Pillars</h2>
-            
-            <!-- Tab Navigation -->
-            <ul class="nav nav-pills justify-content-center gap-2 mb-4" id="entrepreneurshipTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn active" id="tab-1" data-bs-toggle="pill" data-bs-target="#pillar-1" type="button" role="tab" aria-controls="pillar-1" aria-selected="true">
-                        1. Programming & Software
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn" id="tab-2" data-bs-toggle="pill" data-bs-target="#pillar-2" type="button" role="tab" aria-controls="pillar-2" aria-selected="false">
-                        2. Robotics & Hardware
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn" id="tab-3" data-bs-toggle="pill" data-bs-target="#pillar-3" type="button" role="tab" aria-controls="pillar-3" aria-selected="false">
-                        3. Product & AI
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn" id="tab-4" data-bs-toggle="pill" data-bs-target="#pillar-4" type="button" role="tab" aria-controls="pillar-4" aria-selected="false">
-                        4. Business Strategy
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="showcase-tab-btn" id="tab-5" data-bs-toggle="pill" data-bs-target="#pillar-5" type="button" role="tab" aria-controls="pillar-5" aria-selected="false">
-                        5. Growth & Execution
-                    </button>
-                </li>
-            </ul>
+  </div>
 
-            <!-- Tab Content -->
-            <div class="tab-content pt-2" id="entrepreneurshipTabContent">
+  <!-- OVERVIEW -->
+  <section class="ska-section-card">
+    <h2 class="ska-section-heading">Digital Entrepreneurship, Coding &amp; Robotics</h2>
+    <p>
+      Financial literacy and digital competence go beyond traditional education. Smartkids Africa equips young minds with practical software development, robotics prototyping, product design, and startup business strategies. We bridge the gap between technical creativity and sustainable wealth creation.
+    </p>
+  </section>
 
-                <!-- PILLAR 1: PROGRAMMING & SOFTWARE ENGINEERING -->
-                <div class="tab-pane fade show active" id="pillar-1" role="tabpanel" aria-labelledby="tab-1">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-programming shadow-sm h-100">
-                                <span class="pillar-badge badge-blue">Frontend & Web</span>
-                                <h3 class="fw-bold text-primary mb-2 h5">Web Development</h3>
-                                <p class="text-secondary small mb-0">HTML5, CSS3, JavaScript, and backend frameworks (Python/Django, Node.js) for building scalable web platforms.</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-programming shadow-sm h-100">
-                                <span class="pillar-badge badge-blue">Engineering</span>
-                                <h3 class="fw-bold text-primary mb-2 h5">Full-Stack & Mobile</h3>
-                                <p class="text-secondary small mb-0">Building database-driven applications using REST APIs, cloud databases, and cross-platform mobile tools (Flutter/React Native).</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-programming shadow-sm h-100">
-                                <span class="pillar-badge badge-blue">Infrastructure</span>
-                                <h3 class="fw-bold text-primary mb-2 h5">Git, Databases & Cloud</h3>
-                                <p class="text-secondary small mb-0">Version control using Git/GitHub, software testing, relational/NoSQL databases, and cloud hosting (Render, AWS).</p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
+  <!-- CORE KNOWLEDGE & TECHNICAL PILLARS -->
+  <section class="ska-section-card">
+    <h2 class="ska-section-heading">Core Knowledge &amp; Technical Pillars</h2>
 
-                <!-- PILLAR 2: ROBOTICS & EMBEDDED SYSTEMS -->
-                <div class="tab-pane fade" id="pillar-2" role="tabpanel" aria-labelledby="tab-2">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-robotics shadow-sm h-100">
-                                <span class="pillar-badge badge-green">Hardware</span>
-                                <h3 class="fw-bold text-success mb-2 h5">Robotics & C/C++</h3>
-                                <p class="text-secondary small mb-0">Core electronics, circuit layout, and C/C++ micro-controller programming for Arduino and ESP32 hardware.</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-robotics shadow-sm h-100">
-                                <span class="pillar-badge badge-green">Connected Tech</span>
-                                <h3 class="fw-bold text-success mb-2 h5">Internet of Things (IoT)</h3>
-                                <p class="text-secondary small mb-0">Linking physical sensors to cloud servers for real-time telemetry, remote monitoring, and smart automation.</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-robotics shadow-sm h-100">
-                                <span class="pillar-badge badge-green">Prototyping</span>
-                                <h3 class="fw-bold text-success mb-2 h5">Raspberry Pi & CAD</h3>
-                                <p class="text-secondary small mb-0">Autonomous devices with Python computer vision, alongside 3D CAD design and printing for physical product casings.</p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PILLAR 3: PRODUCT DEVELOPMENT & EMERGING TECH -->
-                <div class="tab-pane fade" id="pillar-3" role="tabpanel" aria-labelledby="tab-3">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-product shadow-sm h-100">
-                                <span class="pillar-badge badge-cyan">Innovation</span>
-                                <h3 class="fw-bold text-info mb-2 h5">No-Code & Rapid MVPs</h3>
-                                <p class="text-secondary small mb-0">Leveraging low-code tools and visual app builders to validate market ideas and launch functional MVPs fast.</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-product shadow-sm h-100">
-                                <span class="pillar-badge badge-cyan">Design</span>
-                                <h3 class="fw-bold text-info mb-2 h5">UI/UX & Prototyping</h3>
-                                <p class="text-secondary small mb-0">User research, wireframing, and interactive design tools like Figma to design intuitive user experiences.</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-product shadow-sm h-100">
-                                <span class="pillar-badge badge-cyan">AI & Workflows</span>
-                                <h3 class="fw-bold text-info mb-2 h5">AI Integration & Automation</h3>
-                                <p class="text-secondary small mb-0">Integrating machine learning models, natural language processing, APIs, and webhooks to automate systems.</p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PILLAR 4: DIGITAL BUSINESS STRATEGY & MONETIZATION -->
-                <div class="tab-pane fade" id="pillar-4" role="tabpanel" aria-labelledby="tab-4">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-strategy shadow-sm h-100">
-                                <span class="pillar-badge badge-gold">Startups</span>
-                                <h3 class="fw-bold text-warning mb-2 h5">Lean Startup Validation</h3>
-                                <p class="text-secondary small mb-0">Identifying core market challenges, mapping value propositions, and running low-cost validation experiments.</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-strategy shadow-sm h-100">
-                                <span class="pillar-badge badge-gold">Monetization</span>
-                                <h3 class="fw-bold text-warning mb-2 h5">Business Models & Finance</h3>
-                                <p class="text-secondary small mb-0">Designing revenue streams (SaaS, subscriptions, marketplaces) combined with financial forecasting and accounting.</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-strategy shadow-sm h-100">
-                                <span class="pillar-badge badge-gold">Legal</span>
-                                <h3 class="fw-bold text-warning mb-2 h5">IP, Privacy & Ethics</h3>
-                                <p class="text-secondary small mb-0">Protecting intellectual property, copyrighting source code, managing trade secrets, and adhering to global privacy laws.</p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PILLAR 5: DIGITAL GROWTH & MARKET EXECUTION -->
-                <div class="tab-pane fade" id="pillar-5" role="tabpanel" aria-labelledby="tab-5">
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-growth shadow-sm h-100">
-                                <span class="pillar-badge badge-pink">Marketing</span>
-                                <h3 class="fw-bold text-danger mb-2 h5">Growth Hacking & SEO</h3>
-                                <p class="text-secondary small mb-0">Search engine optimization, targeted ads, social media strategies, and data-driven customer acquisition.</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-growth shadow-sm h-100">
-                                <span class="pillar-badge badge-pink">E-Commerce</span>
-                                <h3 class="fw-bold text-danger mb-2 h5">Online Stores & Analytics</h3>
-                                <p class="text-secondary small mb-0">Operating online storefronts, integrating payment gateways, and tracking product analytics (CAC, LTV, churn).</p>
-                            </article>
-                        </div>
-                        <div class="col-md-4">
-                            <article class="p-4 tech-card border-growth shadow-sm h-100">
-                                <span class="pillar-badge badge-pink">Fundraising</span>
-                                <h3 class="fw-bold text-danger mb-2 h5">Investor Pitching</h3>
-                                <p class="text-secondary small mb-0">Crafting pitch decks, mastering public speaking, negotiating equity, and navigating startup fundraising.</p>
-                            </article>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- SECTION 2: PROGRAM SYLLABUS OVERVIEW CARD -->
-        <section class="my-5 p-4 bg-white rounded-3 shadow-sm border-start border-4 border-primary">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h2 class="fw-bold text-primary mb-2 h3">Course Syllabus: NextGen Digital Entrepreneurs</h2>
-                    <p class="text-muted mb-2"><strong>Focus Area:</strong> Coding, Robotics & Digital Venture Building</p>
-                    <p class="text-secondary small mb-0">
-                        <strong>Target Audience:</strong> Secondary School Students & Young Adults (Ages 12–18)<br>
-                        <strong>Duration:</strong> 12 Weeks (3 Hours per Week: 1.5h Theory & Applied Coding / 1.5h Hands-on Lab)<br>
-                        <strong>Prerequisites:</strong> Basic computer literacy (typing, web browsing)
-                    </p>
-                </div>
-                <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                    <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">12-Week Intensive</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION 3: 12-WEEK ROADMAP TIMELINE -->
-        <section class="my-5" aria-labelledby="roadmap-heading">
-            <h2 id="roadmap-heading" class="text-center fw-bold text-primary mb-4 h3">12-Week Curriculum Roadmap</h2>
-            
-            <div class="row g-4">
-                <!-- PHASE 1 -->
-                <div class="col-lg-6">
-                    <article class="p-4 timeline-card shadow-sm h-100">
-                        <span class="badge bg-primary mb-2">Weeks 1–3</span>
-                        <h3 class="fw-bold text-dark h5">Phase 1: Core Software Engineering Foundations</h3>
-                        <ul class="list-unstyled small text-secondary mt-3">
-                            <li class="mb-2"><strong>Week 1: Computational Thinking & Python</strong> — Variables, control flow, financial calculator project.</li>
-                            <li class="mb-2"><strong>Week 2: Data Structures & Modularity</strong> — Functions, inventory tracker build, unit economics.</li>
-                            <li class="mb-1"><strong>Week 3: Version Control & Git</strong> — GitHub repositories, pull requests, collaborative dev flow.</li>
-                        </ul>
-                    </article>
-                </div>
-
-                <!-- PHASE 2 -->
-                <div class="col-lg-6">
-                    <article class="p-4 timeline-card shadow-sm h-100" style="border-left-color: #28a745;">
-                        <span class="badge bg-success mb-2">Weeks 4–6</span>
-                        <h3 class="fw-bold text-dark h5">Phase 2: Robotics, Hardware & IoT Prototyping</h3>
-                        <ul class="list-unstyled small text-secondary mt-3">
-                            <li class="mb-2"><strong>Week 4: Circuits & Microcontrollers</strong> — Arduino/ESP32, C++, proximity sensor arrays.</li>
-                            <li class="mb-2"><strong>Week 5: Internet of Things (IoT)</strong> — Streaming hardware data to online cloud dashboards.</li>
-                            <li class="mb-1"><strong>Week 6: Physical Robotics</strong> — Motor drivers, 2WD autonomous chassis assembly, CAD basics.</li>
-                        </ul>
-                    </article>
-                </div>
-
-                <!-- PHASE 3 -->
-                <div class="col-lg-6">
-                    <article class="p-4 timeline-card shadow-sm h-100" style="border-left-color: #17a2b8;">
-                        <span class="badge bg-info text-white mb-2">Weeks 7–9</span>
-                        <h3 class="fw-bold text-dark h5">Phase 3: Web Product Development & UI/UX</h3>
-                        <ul class="list-unstyled small text-secondary mt-3">
-                            <li class="mb-2"><strong>Week 7: UI/UX & Responsive Web</strong> — HTML5/CSS3, landing page wireframing in Figma.</li>
-                            <li class="mb-2"><strong>Week 8: Backend Services & APIs</strong> — RESTful APIs, database forms, user onboarding.</li>
-                            <li class="mb-1"><strong>Week 9: MVP Integration</strong> — Linking IoT hardware streams directly to live web platforms.</li>
-                        </ul>
-                    </article>
-                </div>
-
-                <!-- PHASE 4 -->
-                <div class="col-lg-6">
-                    <article class="p-4 timeline-card shadow-sm h-100" style="border-left-color: #ffc107;">
-                        <span class="badge bg-warning text-dark mb-2">Weeks 10–12</span>
-                        <h3 class="fw-bold text-dark h5">Phase 4: Business Strategy & Launch</h3>
-                        <ul class="list-unstyled small text-secondary mt-3">
-                            <li class="mb-2"><strong>Week 10: Digital Business & Growth</strong> — SaaS models, Lean Canvas, CAC/LTV tracking.</li>
-                            <li class="mb-2"><strong>Week 11: Financials, IP & Legal</strong> — Revenue forecasting, copyrighting code, NDPR privacy.</li>
-                            <li class="mb-1"><strong>Week 12: Pitching & Demo Day</strong> — 5-minute live product pitch to mentors and investors.</li>
-                        </ul>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION 4: HARDWARE KIT & GRADING -->
-        <section class="row g-4 my-5">
-            <div class="col-md-6">
-                <article class="p-4 bg-white rounded-3 shadow-sm h-100">
-                    <h2 class="fw-bold text-primary mb-3 h5">🛠️ Required Hardware Kit</h2>
-                    <ul class="small text-secondary mb-0">
-                        <li class="mb-1"><strong>Microcontroller:</strong> Arduino Uno or ESP32 Wi-Fi Module</li>
-                        <li class="mb-1"><strong>Sensors:</strong> Ultrasonic distance, DHT11 Temp/Humidity, IR sensors</li>
-                        <li class="mb-1"><strong>Actuators:</strong> Servos, DC Motors, L298N Motor Driver, Buzzer</li>
-                        <li class="mb-0"><strong>Tools:</strong> Breadboard, jumper wires, resistors, LEDs, 2WD Chassis</li>
-                    </ul>
-                </article>
-            </div>
-
-            <div class="col-md-6">
-                <article class="p-4 bg-white rounded-3 shadow-sm h-100">
-                    <h2 class="fw-bold text-primary mb-3 h5">📊 Assessment & Certification</h2>
-                    <div class="progress mb-2" style="height: 22px;">
-                        <div class="progress-bar bg-primary" role="progressbar" style="width: 40%;" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100">Lab Deliverables (40%)</div>
-                        <div class="progress-bar bg-info" role="progressbar" style="width: 30%;" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100">MVP Prototype (30%)</div>
-                        <div class="progress-bar bg-warning text-dark" role="progressbar" style="width: 30%;" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100">Demo Pitch (30%)</div>
-                    </div>
-                    <p class="small text-muted mt-3 mb-0">
-                        Graduation requires completion of all weekly lab projects, a fully integrated MVP prototype, and a live presentation during Demo Day.
-                    </p>
-                </article>
-            </div>
-        </section>
-
-        <!-- SUMMARY SECTION -->
-        <section class="my-5 p-4 bg-white rounded-3 shadow-sm">
-            <p class="text-justify lead fs-6 mb-0 text-secondary">
-                Equipping youth across Nigeria and Africa with digital entrepreneurship, robotics, and coding skills transforms young learners into proactive problem solvers and job creators capable of leading sustainable tech ventures.
-            </p>
-        </section>
-
+    <div class="ska-tab-row" role="tablist" aria-label="Technical Pillars">
+      <button type="button" class="ska-tab-btn active" onclick="skaSwitchTechTab('prog', this)">1. Programming &amp; Software</button>
+      <button type="button" class="ska-tab-btn" onclick="skaSwitchTechTab('rob', this)">2. Robotics &amp; Hardware</button>
+      <button type="button" class="ska-tab-btn" onclick="skaSwitchTechTab('prod', this)">3. Product &amp; AI</button>
+      <button type="button" class="ska-tab-btn" onclick="skaSwitchTechTab('biz', this)">4. Business Strategy</button>
+      <button type="button" class="ska-tab-btn" onclick="skaSwitchTechTab('growth', this)">5. Growth &amp; Execution</button>
     </div>
-</main>
 
+    <div id="techTab-prog" class="ska-cols-3">
+      <div class="ska-subbox" style="border-top: 3px solid #1d4ed8;">
+        <span class="ska-pillar-tag">Frontend &amp; Web</span>
+        <h3>Web Development</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">HTML5, CSS3, JavaScript, and backend frameworks (Python/Django, Node.js) for building scalable web platforms.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #1d4ed8;">
+        <span class="ska-pillar-tag">Engineering</span>
+        <h3>Full-Stack &amp; Mobile</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Building database-driven applications using REST APIs, cloud databases, and cross-platform mobile tools (Flutter/React Native).</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #1d4ed8;">
+        <span class="ska-pillar-tag">Infrastructure</span>
+        <h3>Git, Databases &amp; Cloud</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Version control using Git/GitHub, software testing, relational/NoSQL databases, and cloud hosting.</p>
+      </div>
+    </div>
+
+    <div id="techTab-rob" class="ska-cols-3" style="display:none;">
+      <div class="ska-subbox" style="border-top: 3px solid #16a34a;">
+        <span class="ska-pillar-tag">Microcontrollers</span>
+        <h3>Embedded Systems</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Working with sensors, actuators, and microcontrollers to turn physical measurements into automated actions.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #16a34a;">
+        <span class="ska-pillar-tag">Prototyping</span>
+        <h3>Robotics Kits &amp; Circuits</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Assembling modular robot chassis, wiring safe circuits, and debugging motion and obstacle-avoidance logic.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #16a34a;">
+        <span class="ska-pillar-tag">Connected Devices</span>
+        <h3>Smart IoT Solutions</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Connecting hardware prototypes to dashboards and alerts to solve everyday school, home, and agricultural challenges.</p>
+      </div>
+    </div>
+
+    <div id="techTab-prod" class="ska-cols-3" style="display:none;">
+      <div class="ska-subbox" style="border-top: 3px solid #0891b2;">
+        <span class="ska-pillar-tag">User Experience</span>
+        <h3>UI/UX &amp; Wireframing</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Designing clean interfaces, user flows, and interactive prototypes focused on clarity and ease of use.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #0891b2;">
+        <span class="ska-pillar-tag">Applied Intelligence</span>
+        <h3>Practical AI Workflows</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Using modern AI tools responsibly for research, coding assistance, content structuring, and smart automation.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #0891b2;">
+        <span class="ska-pillar-tag">Rapid Build</span>
+        <h3>MVP Prototyping</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Turning raw ideas into working minimum viable products tested with real peers and mentors.</p>
+      </div>
+    </div>
+
+    <div id="techTab-biz" class="ska-cols-3" style="display:none;">
+      <div class="ska-subbox" style="border-top: 3px solid #eab308;">
+        <span class="ska-pillar-tag">Market Fit</span>
+        <h3>Problem &amp; Customer Discovery</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Validating real user pain points before building so products solve genuine problems people care about.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #eab308;">
+        <span class="ska-pillar-tag">Monetization</span>
+        <h3>Pricing &amp; Unit Economics</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Understanding costs, margins, subscriptions, and sustainable pricing in Naira (₦) and digital markets.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #eab308;">
+        <span class="ska-pillar-tag">Storytelling</span>
+        <h3>Pitch Decks &amp; Demos</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Structuring clear, confident product demos and pitches that communicate value and traction.</p>
+      </div>
+    </div>
+
+    <div id="techTab-growth" class="ska-cols-3" style="display:none;">
+      <div class="ska-subbox" style="border-top: 3px solid #e91e63;">
+        <span class="ska-pillar-tag">Distribution</span>
+        <h3>Launch &amp; User Acquisition</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Sharing projects with early users, gathering feedback, and iterating fast on real usage.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #e91e63;">
+        <span class="ska-pillar-tag">Teamwork</span>
+        <h3>Agile Sprints &amp; Collaboration</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Working in small student teams with clear milestones, code reviews, and weekly demo checkpoints.</p>
+      </div>
+      <div class="ska-subbox" style="border-top: 3px solid #e91e63;">
+        <span class="ska-pillar-tag">Stewardship</span>
+        <h3>Ethics &amp; Long-Term Vision</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Building safe, ethical technology and reinvesting earnings wisely for continued growth.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="ska-cta-box">
+    <h2 style="margin:0 0 6px 0; font-size:1.15rem; font-weight:800;">Launch Tech &amp; Innovation Clubs With Smartkids Africa</h2>
+    <p style="margin:0 0 12px 0; font-size:0.88rem; opacity:0.95;">Equip students with coding, robotics, and entrepreneurial skills for the digital economy.</p>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'club:schoolregister' %}" style="background:#ffd21f; color:#0f294a; padding:8px 18px; border-radius:8px; font-weight:800; font-size:0.85rem; text-decoration:none;">Register Your School</a>
+      <a href="{% url 'club:contact' %}" style="border:1px solid rgba(255,255,255,0.7); color:#ffffff; padding:8px 18px; border-radius:8px; font-weight:700; font-size:0.85rem; text-decoration:none;">Get in Touch</a>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function skaSwitchTechTab(key, btn) {
+    ['prog', 'rob', 'prod', 'biz', 'growth'].forEach((k) => {
+      const el = document.getElementById('techTab-' + k);
+      if (el) el.style.display = (k === key) ? 'grid' : 'none';
+    });
+    if (btn && btn.parentElement) {
+      btn.parentElement.querySelectorAll('.ska-tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+
+  (function () {
+    const box = document.getElementById('digitalCarousel');
+    if (!box) return;
+    const slides = Array.from(box.querySelectorAll('.ska-slide'));
+    const prev = box.querySelector('.ska-car-prev');
+    const next = box.querySelector('.ska-car-next');
+    if (!slides.length) return;
+    let idx = 0;
+    function show(n) {
+      idx = ((n % slides.length) + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    }
+    let timer = setInterval(() => show(idx + 1), 3800);
+    function reset() { clearInterval(timer); timer = setInterval(() => show(idx + 1), 3800); }
+    if (prev) prev.addEventListener('click', () => { show(idx - 1); reset(); });
+    if (next) next.addEventListener('click', () => { show(idx + 1); reset(); });
+  })();
+</script>
 {% endblock %}

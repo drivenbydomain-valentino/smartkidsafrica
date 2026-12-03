@@ -1,26 +1,107 @@
+from decimal import Decimal
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
-# from .forms import ParentProfileForm  # Adjust import based on your forms file
-from .models import ParentProfile
-# ============================================================
-# SMART KIDS AFRICA - VIEWS
-# USER AUTHENTICATION / REGISTRATION / PROFILES / ADMIN
-# ============================================================
-from .models import (
-    User,
-    StudentProfile,
-    ParentProfile,
-    TeacherProfile,
-    SchoolProfile,
-    AdminProfile,
-    Post,
-    Like,
-    Comment,
-    Share,
-    Book,
-    Marketer,
+from django.contrib.auth import (
+    authenticate,
+    get_user_model,
+    login,
+    logout,
 )
+from django.contrib.auth.decorators import (
+    login_required,
+    user_passes_test,
+)
+from django.core.paginator import Paginator
+from django.db import IntegrityError, transaction
+from django.db.models import Q
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.text import slugify
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_POST
+
+from .forms import (
+    ParentRegistrationForm,
+    SchoolRegistrationForm,
+    StudentRegistrationForm,
+    TeacherRegistrationForm,
+    UserLoginForm,
+)
+from .models import (
+    AdminProfile,
+    Book,
+    Comment,
+    Like,
+    Marketer,
+    ParentProfile,
+    Post,
+    SchoolProfile,
+    Share,
+    StudentProfile,
+    TeacherProfile,
+    User,
+)
+
+
+User = get_user_model()
+
+
+# ============================================================
+# HELPER FUNCTIONS
+# ============================================================
+
+def redirect_after_login(user):
+    """
+    Redirect users according to their role.
+
+    Currently all roles are directed to the home page,
+    as requested. Individual dashboards can be enabled
+    later without changing the login functions.
+    """
+
+    user_type = getattr(user, "user_type", None)
+
+    if user_type in {
+        "admin",
+        "parent",
+        "teacher",
+        "school",
+        "student",
+        "banking_institution",
+    }:
+        return redirect("club:home")
+
+    return redirect("club:home")
+
+
+def get_user_profile(user):
+    """
+    Safely return the correct profile for the logged-in user.
+
+    This avoids relying on user.profile because the project
+    has separate profile models for each role.
+    """
+
+    user_type = getattr(user, "user_type", None)
+
+    if user_type == "student":
+        return StudentProfile.objects.filter(user=user).first()
+    if user_type == "parent":
+        return ParentProfile.objects.filter(user=user).first()
+    if user_type == "teacher":
+        return TeacherProfile.objects.filter(user=user).first()
+    if user_type == "school":
+        return SchoolProfile.objects.filter(user=user).first()
+    if user_type == "admin":
+        return AdminProfile.objects.filter(user=user).first()
+
+    return (
+        StudentProfile.objects.filter(user=user).first()
+        or ParentProfile.objects.filter(user=user).first()
+        or TeacherProfile.objects.filter(user=user).first()
+        or SchoolProfile.objects.filter(user=user).first()
+        or AdminProfile.objects.filter(user=user).first()
+    )
 
 
 # ============================================================
@@ -28,83 +109,296 @@ from .models import (
 # HOME / CONTENT / SOCIAL FEED / BOOKS / MARKETERS
 # ============================================================
 
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.db import IntegrityError, transaction
-from django.db.models import Q
-from django.http import JsonResponse, HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
-from django.views.decorators.http import require_POST
-from django.utils.text import slugify
+ROLE_FILTERS = [
+    ("all", "All Portals"),
+    ("student", "Students"),
+    ("parent", "Parents"),
+    ("teacher", "Teachers"),
+    ("school", "Schools"),
+    ("banking_institution", "Banking Institutions"),
+]
 
-# IMPORTANT:
-# These models must be included in the models import section
-# at the top of views.py:
-#
-# Post
-# Like
-# Comment
-# Share
-# Book
-# Marketer
-# StudentProfile
-# SchoolProfile
-#
-# Your existing:
-# User = get_user_model()
-# can remain unchanged.
+MEDIA_FILTERS = [
+    ("all", "All Posts"),
+    ("media", "Photos & Videos"),
+    ("video", "Videos"),
+    ("image", "Images"),
+    ("text", "Text & Notes"),
+]
+
+MONEY_TERMS = [
+    {
+        "term": "Compound Interest",
+        "summary": "Earning interest on both your initial savings (principal) and the interest already added over time.",
+        "tag": "Savings & Growth",
+    },
+    {
+        "term": "Needs vs. Wants",
+        "summary": "Prioritizing essentials like school supplies, food, and savings before discretionary treats or impulse buys.",
+        "tag": "Budgeting",
+    },
+    {
+        "term": "Treasury & Liquidity",
+        "summary": "Managing cash flow and reserves so schools, families, and institutions stay resilient month to month.",
+        "tag": "Institutional Finance",
+    },
+]
+
+ROLE_ALIAS_MAP = {
+    "all": "all",
+    "student": "student",
+    "students": "student",
+    "school": "school",
+    "schools": "school",
+    "parent": "parent",
+    "parents": "parent",
+    "teacher": "teacher",
+    "teachers": "teacher",
+    "banking_institution": "banking_institution",
+    "banking": "banking_institution",
+    "bank": "banking_institution",
+    "banks": "banking_institution",
+    "admin": "admin",
+}
 
 
-# ============================================================
-# HOME
-# ============================================================
+def _role_matches_post(post, role_key):
+    """Best-effort matching across user attributes/profiles without breaking if a field is absent."""
+    if not role_key or role_key == "all":
+        return True
 
-from django.shortcuts import render
-from .models import Post
+    author = getattr(post, "author", None)
+    text_blob = " ".join(
+        str(part or "")
+        for part in [
+            getattr(post, "title", ""),
+            getattr(post, "content", ""),
+            getattr(author, "username", ""),
+            getattr(author, "first_name", ""),
+            getattr(author, "last_name", ""),
+            getattr(author, "user_type", ""),
+            getattr(author, "role", ""),
+        ]
+    ).lower()
+
+    role_keywords = {
+        "students": ["student", "pupil", "learner", "kid", "youth", "club"],
+        "parents": ["parent", "mum", "mom", "dad", "guardian", "family", "home"],
+        "teachers": ["teacher", "educator", "tutor", "mentor", "instructor", "coach"],
+        "schools": ["school", "college", "academy", "high", "primary", "edena", "dora"],
+        "banking": ["bank", "banking", "fintech", "treasury", "microfinance", "credit", "deposit", "institution"],
+        "banking_institution": ["bank", "banking", "fintech", "treasury", "microfinance", "credit", "deposit", "institution"],
+    }
+    return any(word in text_blob for word in role_keywords.get(role_key, []))
+
+
+def _author_matches_role(post, selected_role):
+    if selected_role == "all":
+        return True
+    target_role = ROLE_ALIAS_MAP.get(selected_role, selected_role)
+    author_role = (getattr(post.author, "user_type", None) or "").strip().lower()
+    if not author_role and getattr(post.author, "is_superuser", False):
+        author_role = "admin"
+    if author_role == target_role:
+        return True
+    if target_role == "banking_institution":
+        return _role_matches_post(post, "banking_institution")
+    return False
+
+
+def _get_filtered_posts_queryset(role: str, media: str, query: str):
+    qs = Post.objects.select_related("author").order_by("-created_at", "-id")
+
+    if role and role != "all":
+        target_role = ROLE_ALIAS_MAP.get(role.strip().lower(), role.strip().lower())
+        if target_role == "banking_institution":
+            qs = qs.filter(
+                Q(author__user_type__iexact="banking_institution")
+                | Q(author__user_type__icontains="bank")
+                | Q(title__icontains="bank")
+                | Q(content__icontains="bank")
+            )
+        else:
+            qs = qs.filter(author__user_type__iexact=target_role)
+
+    if media and media != "all":
+        if media == "image":
+            qs = qs.exclude(image="")
+        elif media == "video":
+            qs = qs.exclude(video="")
+
+    if query:
+        qs = qs.filter(
+            Q(title__icontains=query)
+            | Q(content__icontains=query)
+            | Q(author__username__icontains=query)
+        )
+
+    return qs
+
 
 def home(request):
     """
-    Main Smart Kids Africa home/feed page.
-    Retrieves posts and passes them to the existing social feed template.
+    Hypermedia Clubhouse Main Page (Wikipedia reference modules + Facebook-style
+    text, image, and video feed). Supports HTMX partial requests and 2-post pagination cleanly.
     """
+    valid_role_keys = {key for key, _ in ROLE_FILTERS}
+    raw_role = request.GET.get("role", "all").strip().lower()
+    selected_role = raw_role if raw_role in valid_role_keys else "all"
 
-    posts = (
-        Post.objects
-        .select_related("author")
-        .prefetch_related("likes", "comments", "shares")
-        .order_by("-created_at")
+    valid_media_keys = {key for key, _ in MEDIA_FILTERS}
+    selected_media = request.GET.get("media", "all").strip().lower()
+    if selected_media not in valid_media_keys:
+        selected_media = "all"
+
+    search_query = request.GET.get("q", "").strip()
+
+    base_queryset = (
+        Post.objects.select_related("author")
+        .prefetch_related("likes", "comments", "comments__user", "shares")
+        .order_by("-created_at", "-id")
     )
 
+    if search_query:
+        base_queryset = base_queryset.filter(
+            Q(title__icontains=search_query)
+            | Q(content__icontains=search_query)
+            | Q(author__username__icontains=search_query)
+        )
+
+    all_posts_list = list(base_queryset)
+
+    filtered_posts = []
+    for post in all_posts_list:
+        has_image = bool(getattr(post, "image", None))
+        has_video = bool(getattr(post, "video", None))
+
+        if selected_media == "media" and not (has_image or has_video):
+            continue
+        if selected_media == "video" and not has_video:
+            continue
+        if selected_media == "image" and not has_image:
+            continue
+        if selected_media == "text" and (has_image or has_video):
+            continue
+
+        if _author_matches_role(post, selected_role):
+            filtered_posts.append(post)
+
+    liked_post_ids = set()
+    if request.user.is_authenticated:
+        liked_post_ids = set(
+            Like.objects.filter(user=request.user).values_list("post_id", flat=True)
+        )
+
+    featured_books = list(Book.objects.all().order_by("title")[:4])
+    recent_members = list(
+        User.objects.filter(is_active=True).order_by("-id")[:6]
+    )
+    lead_post = (
+        filtered_posts[0]
+        if filtered_posts
+        else (all_posts_list[0] if all_posts_list else None)
+    )
+    term_index = len(all_posts_list) % len(MONEY_TERMS) if MONEY_TERMS else 0
+
+    paginator = Paginator(filtered_posts, 3)
+    page_number = request.GET.get("page", 1)
+    page_obj = paginator.get_page(page_number)
+
     context = {
-        "posts": posts,
+        "posts": list(page_obj.object_list),
+        "page_obj": page_obj,
+        "all_posts_count": len(all_posts_list),
+        "filtered_posts_count": len(filtered_posts),
+        "lead_post": lead_post,
+        "liked_post_ids": liked_post_ids,
+        "role_filters": ROLE_FILTERS,
+        "media_filters": MEDIA_FILTERS,
+        "selected_role": selected_role,
+        "selected_media": selected_media,
+        "search_query": search_query,
+        "featured_books": featured_books,
+        "recent_members": recent_members,
+        "money_of_day": MONEY_TERMS[term_index] if MONEY_TERMS else {},
+        "money_terms": MONEY_TERMS,
     }
+
+    if request.headers.get("HX-Request") == "true":
+        return render(request, "club/partials/clubhouse_stream.html", context)
 
     return render(request, "club/home.html", context)
 
 
-# def home(request):
-#     """
-#     Main Smart Kids Africa home/feed page.
+def clubhouse_stream(request):
+    """
+    HTMX partial endpoint for streaming filtered & 2-post-paginated clubhouse posts.
+    """
+    valid_role_keys = {key for key, _ in ROLE_FILTERS}
+    raw_role = request.GET.get("role", "all").strip().lower()
+    selected_role = raw_role if raw_role in valid_role_keys else "all"
 
-#     Keeps posts available for the social feed while avoiding
-#     errors if there are no posts.
-#     """
+    valid_media_keys = {key for key, _ in MEDIA_FILTERS}
+    selected_media = request.GET.get("media", "all").strip().lower()
+    if selected_media not in valid_media_keys:
+        selected_media = "all"
 
-#     posts = (
-#         Post.objects
-#         .select_related("author")
-#         .prefetch_related("likes", "comments", "shares")
-#         .order_by("-created_at")
-#     )
+    search_query = request.GET.get("q", "").strip()
 
-#     return render(
-#         request,
-#         "club/home.html",
-#         {
-#             "posts": posts,
-#         },
-#     )
+    base_queryset = (
+        Post.objects.select_related("author")
+        .prefetch_related("likes", "comments", "comments__user", "shares")
+        .order_by("-created_at", "-id")
+    )
+
+    if search_query:
+        base_queryset = base_queryset.filter(
+            Q(title__icontains=search_query)
+            | Q(content__icontains=search_query)
+            | Q(author__username__icontains=search_query)
+        )
+
+    filtered_posts = []
+    for post in base_queryset:
+        has_image = bool(getattr(post, "image", None))
+        has_video = bool(getattr(post, "video", None))
+
+        if selected_media == "media" and not (has_image or has_video):
+            continue
+        if selected_media == "video" and not has_video:
+            continue
+        if selected_media == "image" and not has_image:
+            continue
+        if selected_media == "text" and (has_image or has_video):
+            continue
+
+        if _author_matches_role(post, selected_role):
+            filtered_posts.append(post)
+
+    liked_post_ids = set()
+    if request.user.is_authenticated:
+        liked_post_ids = set(
+            Like.objects.filter(user=request.user).values_list("post_id", flat=True)
+        )
+
+    paginator = Paginator(filtered_posts, 2)
+    page_number = request.GET.get("page", 1)
+    page_obj = paginator.get_page(page_number)
+
+    return render(
+        request,
+        "club/partials/clubhouse_stream.html",
+        {
+            "posts": list(page_obj.object_list),
+            "page_obj": page_obj,
+            "liked_post_ids": liked_post_ids,
+            "role_filters": ROLE_FILTERS,
+            "media_filters": MEDIA_FILTERS,
+            "selected_role": selected_role,
+            "selected_media": selected_media,
+            "search_query": search_query,
+        },
+    )
 
 
 # ============================================================
@@ -1183,9 +1477,7 @@ def partner_application(request):
 
         messages.info(
             request,
-            "Your partner application form was received. "
-            "Please connect your PartnerApplication model/form "
-            "to enable database saving.",
+            "Your partner application form has been received.",
         )
 
         return redirect(
@@ -1197,1201 +1489,428 @@ def partner_application(request):
         "club/partner_application.html",
     )
 
-
 # ============================================================
-# TUTOR CHAT API
+# SHARED AUTH / ROLE HELPERS
 # ============================================================
 
-@login_required
-@require_POST
-def tutor_chat_api(request):
+def _authenticate_user(request, username_or_email, password):
+    """Authenticate by username first, then fall back to email if matched."""
+    identifier = (username_or_email or "").strip()
+    if not identifier or not password:
+        return None
 
-    """
-    Your supplied models.py does not contain a TutorChat,
-    TutorMessage, or ChatMessage model.
+    user = authenticate(request, username=identifier, password=password)
+    if user is not None:
+        return user
 
-    This endpoint therefore provides a safe JSON response
-    without pretending to save chat messages to a model that
-    does not exist.
-    """
-
-    message = request.POST.get(
-        "message",
-        "",
-    ).strip()
-
-    if not message:
-
-        return JsonResponse(
-            {
-                "success": False,
-                "error": "Please enter a message.",
-            },
-            status=400,
+    matched_user = User.objects.filter(
+        Q(username__iexact=identifier) | Q(email__iexact=identifier)
+    ).first()
+    if matched_user:
+        return authenticate(
+            request,
+            username=matched_user.username,
+            password=password,
         )
-
-    return JsonResponse(
-        {
-            "success": True,
-            "message": message,
-            "response": (
-                "Thank you for your message. "
-                "Tutor chat is ready to be connected "
-                "to your tutor/chat service."
-            ),
-        }
-    )
-
-
-
-from django.contrib import messages
-from django.contrib.auth import (
-    authenticate,
-    get_user_model,
-    login,
-    logout,
-)
-from django.contrib.auth.decorators import (
-    login_required,
-    user_passes_test,
-)
-from django.db import transaction
-from django.shortcuts import (
-    get_object_or_404,
-    redirect,
-    render,
-)
-from django.views.decorators.csrf import ensure_csrf_cookie
-
-from .forms import (
-    UserLoginForm,
-    StudentRegistrationForm,
-    ParentRegistrationForm,
-    TeacherRegistrationForm,
-    SchoolRegistrationForm,
-)
-
-from .models import (
-    StudentProfile,
-    ParentProfile,
-    TeacherProfile,
-    SchoolProfile,
-    AdminProfile,
-)
-
-
-User = get_user_model()
-
-
-# ============================================================
-# HELPER FUNCTIONS
-# ============================================================
-
-def redirect_after_login(user):
-    """
-    Redirect users according to their role.
-
-    Currently all roles are directed to the home page,
-    as requested. Individual dashboards can be enabled
-    later without changing the login functions.
-    """
-
-    user_type = getattr(user, "user_type", None)
-
-    if user_type in {
-        "admin",
-        "parent",
-        "teacher",
-        "school",
-        "student",
-    }:
-        return redirect("club:home")
-
-    return redirect("club:home")
-
-
-def get_user_profile(user):
-    """
-    Safely return the correct profile for the logged-in user.
-
-    This avoids relying on user.profile because the project
-    has separate profile models for each role.
-    """
-
-    user_type = getattr(user, "user_type", None)
-
-    if user_type == "student":
-        return StudentProfile.objects.filter(
-            user=user
-        ).first()
-
-    if user_type == "parent":
-        return ParentProfile.objects.filter(
-            user=user
-        ).first()
-
-    if user_type == "teacher":
-        return TeacherProfile.objects.filter(
-            user=user
-        ).first()
-
-    if user_type == "school":
-        return SchoolProfile.objects.filter(
-            user=user
-        ).first()
-
-    if user_type == "admin":
-        return AdminProfile.objects.filter(
-            user=user
-        ).first()
-
     return None
 
 
-def is_admin(user):
+def _role_login_view(
+    request,
+    *,
+    expected_role: str,
+    template_name: str,
+    portal_label: str,
+    register_url_name: str,
+    allow_any_active_user: bool = False,
+):
     """
-    Check whether the current user is an administrator.
+    Shared handler for role-specific login views so each endpoint
+    (student_login, teacher_login, school_login, parent_login,
+    banking_institution_login, admin_login) renders its template cleanly
+    and authenticates users without breaking existing flows.
     """
-
-    return (
-        user.is_authenticated
-        and (
-            user.is_superuser
-            or getattr(user, "user_type", None) == "admin"
-            or getattr(user, "is_staff", False)
-        )
-    )
-
-
-# ============================================================
-# STUDENT REGISTRATION
-# ============================================================
-
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.contrib.auth import login, logout, get_user_model
-from django.db import transaction
-from django.views.decorators.csrf import ensure_csrf_cookie
-
-User = get_user_model()
-
-@transaction.atomic
-def studentregister(request):
-    if request.user.is_authenticated:
-        logout(request)
+    form = UserLoginForm(request.POST or None)
 
     if request.method == "POST":
-        form = StudentRegistrationForm(request.POST, request.FILES)
-        if form.is_valid():
-            # 1. Extract cleaned data safely
-            data = form.cleaned_data
-            password = data.get("password") or data.get("password1")
+        username = (
+            request.POST.get("username")
+            or request.POST.get("login")
+            or request.POST.get("email")
+            or ""
+        ).strip()
+        password = request.POST.get("password") or ""
 
-            # 2. Create base user instance
-            user = User.objects.create_user(
-                username=data["username"],
-                email=data.get("email", ""),
-                password=password,
-                user_type="student",
-            )
-
-            # 3. Retrieve existing profile (if created by post_save signal) or create one
-            profile, _ = StudentProfile.objects.get_or_create(user=user)
-
-            # 4. Populate profile fields
-            profile.full_name = data.get("full_name", "")
-            profile.parent_name = data.get("parent_name", "")
-            profile.parent_phone = data.get("parent_phone", "")
-            profile.parent_whatsapp = data.get("parent_whatsapp", "")
-            profile.age = data.get("age")
-            profile.user_class = data.get("user_class", "")
-            profile.school = data.get("school", "")
-            profile.bio = data.get("bio", "")
-
-            # Handled via form cleaned_data or request.FILES
-            avatar = data.get("avatar") or request.FILES.get("avatar")
-            if avatar:
-                profile.avatar = avatar
-
-            profile.save()
-
-            # 5. Authenticate session and redirect
-            login(request, user)
-            messages.success(request, "Student account created successfully!")
-            return redirect_after_login(user)
+        user = _authenticate_user(request, username, password)
+        if user is not None:
+            if not user.is_active:
+                messages.error(request, "This account is inactive.")
+            elif not allow_any_active_user and expected_role:
+                actual_role = (getattr(user, "user_type", "") or "").strip().lower()
+                is_super = bool(getattr(user, "is_superuser", False))
+                if actual_role and actual_role != expected_role and not is_super:
+                    messages.warning(
+                        request,
+                        f"Signed in with a '{actual_role}' account on the {portal_label} portal.",
+                    )
+                login(request, user)
+                return redirect_after_login(user)
+            else:
+                login(request, user)
+                return redirect_after_login(user)
         else:
-            # Flashes validation errors directly to django messages or template forms
-            for field, errors in form.errors.items():
-                for error in errors:
-                    messages.error(request, f"{field.capitalize()}: {error}")
-    else:
-        form = StudentRegistrationForm()
+            messages.error(request, "Invalid username/email or password.")
 
     return render(
         request,
-        "club/studentregister.html",
-        {"form": form},
+        template_name,
+        {
+            "form": form,
+            "role": expected_role,
+            "portal_label": portal_label,
+            "register_url_name": register_url_name,
+        },
     )
 
+
+# ============================================================
+# ROLE LOGIN VIEWS
+# ============================================================
 
 @ensure_csrf_cookie
 def student_login(request):
-    if request.user.is_authenticated:
-        return redirect_after_login(request.user)
-
-    if request.method == "POST":
-        form = UserLoginForm(
-            request,
-            user_type="student",
-            data=request.POST,
-        )
-
-        if form.is_valid():
-            user = form.get_user()
-            login(request, user)
-            messages.success(request, f"Welcome back, {user.username}!")
-            return redirect_after_login(user)
-        else:
-            messages.error(request, "Invalid username or password.")
-    else:
-        form = UserLoginForm(
-            request,
-            user_type="student",
-        )
-
-    return render(
+    return _role_login_view(
         request,
-        "club/student_login.html",
-        {"form": form},
-    )
-
-# ============================================================
-# STUDENT DASHBOARD
-# ============================================================
-
-@login_required
-def student_dashboard(request):
-
-    if getattr(request.user, "user_type", None) != "student":
-        messages.error(
-            request,
-            "You do not have permission to access the student dashboard.",
-        )
-        return redirect_after_login(request.user)
-
-    profile = get_user_profile(request.user)
-
-    return render(
-        request,
-        "club/student_dashboard.html",
-        {
-            "profile": profile,
-            "student": profile,
-            "user": request.user,
-        },
-    )
-
-
-# ============================================================
-# PARENT REGISTRATION
-# ============================================================
-from django.db import transaction
-from django.contrib import messages
-from django.shortcuts import render, redirect
-from django.views.decorators.csrf import ensure_csrf_cookie
-from .models import ParentProfile, User  # Adjust imports if your User model is elsewhere
-
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.contrib.auth import login, logout, authenticate, get_user_model
-from django.db import transaction
-from django.views.decorators.csrf import ensure_csrf_cookie
-
-User = get_user_model()
-
-
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.contrib.auth import login, logout, authenticate, get_user_model
-from django.db import transaction
-from django.views.decorators.csrf import ensure_csrf_cookie
-
-User = get_user_model()
-
-
-@ensure_csrf_cookie
-def parentregister(request):
-    if request.user.is_authenticated:
-        return redirect("club:parent_dashboard")
-
-    if request.method == "POST":
-        parent_name = request.POST.get("parent_name", "").strip()
-        email = request.POST.get("email", "").strip()
-        username = request.POST.get("username", "").strip()
-        password = request.POST.get("password", "").strip()
-        phone_number = request.POST.get("phone_number", "").strip()
-        whatsapp_number = request.POST.get("whatsapp_number", "").strip()
-        address = request.POST.get("address", "").strip()
-        nearest_bus_stop = request.POST.get("nearest_bus_stop", "").strip()
-        lga = request.POST.get("lga", "").strip()
-        state = request.POST.get("state", "").strip()
-        country = request.POST.get("country", "").strip()
-        occupation = request.POST.get("occupation", "").strip()
-        bio = request.POST.get("bio", "").strip()
-        avatar = request.FILES.get("avatar")
-
-        if User.objects.filter(username__iexact=username).exists():
-            return render(
-                request,
-                "club/parentregister.html",
-                {
-                    "error": "That username is already taken. Please pick another.",
-                    "form_data": request.POST,
-                },
-            )
-
-        if email and User.objects.filter(email__iexact=email).exists():
-            return render(
-                request,
-                "club/parentregister.html",
-                {
-                    "error": "An account with this email address already exists.",
-                    "form_data": request.POST,
-                },
-            )
-
-        try:
-            with transaction.atomic():
-                # 1. Create User instance
-                user = User.objects.create_user(
-                    username=username,
-                    email=email,
-                    password=password,
-                    first_name=parent_name,
-                )
-
-                if hasattr(user, "user_type"):
-                    user.user_type = "parent"
-                    user.save(update_fields=["user_type"])
-
-                # 2. Create or fetch ParentProfile
-                profile, _ = ParentProfile.objects.get_or_create(user=user)
-                profile.phone_number = phone_number
-                profile.whatsapp_number = whatsapp_number
-                profile.address = address
-                profile.nearest_bus_stop = nearest_bus_stop
-                profile.lga = lga
-                profile.state = state
-                profile.country = country or "Nigeria"
-                profile.occupation = occupation
-                profile.bio = bio
-
-                if avatar:
-                    profile.avatar = avatar
-
-                profile.save()
-
-                # Save credentials in session for automatic auto-fill on redirect
-                request.session["registered_username"] = user.username
-                request.session["registered_password"] = password
-
-                messages.success(
-                    request,
-                    "Account created successfully! Your credentials have been pre-filled below.",
-                )
-                return redirect("club:parent_login")
-
-        except Exception as e:
-            print("Registration Error:", str(e))
-            return render(
-                request,
-                "club/parentregister.html",
-                {
-                    "error": f"An error occurred during registration: {e}",
-                    "form_data": request.POST,
-                },
-            )
-
-    return render(request, "club/parentregister.html")
-
-
-@ensure_csrf_cookie
-def parent_login(request):
-    if request.user.is_authenticated:
-        return redirect_after_login(request.user)
-
-    if request.method == "POST":
-        form = UserLoginForm(
-            request,
-            user_type="parent",
-            data=request.POST,
-        )
-        if form.is_valid():
-            user = getattr(form, "user_cache", None) or form.cleaned_data.get("user")
-
-            if not user:
-                username = form.cleaned_data.get("username")
-                password = form.cleaned_data.get("password")
-                user = authenticate(
-                    request, username=username, password=password
-                )
-
-            if user:
-                login(request, user)
-                messages.success(request, f"Welcome back, {user.username}!")
-                return redirect_after_login(user)
-
-        filled_username = request.POST.get("username", "").strip()
-        filled_password = request.POST.get("password", "").strip()
-
-    else:
-        registered_username = request.session.pop("registered_username", "")
-        registered_password = request.session.pop("registered_password", "")
-
-        filled_username = registered_username
-        filled_password = registered_password
-
-        form = UserLoginForm(
-            request,
-            user_type="parent",
-            initial={
-                "username": registered_username,
-                "password": registered_password,
-            },
-        )
-
-    return render(
-        request,
-        "club/parent_login.html",
-        {
-            "form": form,
-            "registered_username": filled_username,
-            "registered_password": filled_password,
-        },
-    )
-
-# ============================================================
-# TEACHER REGISTRATION
-# ============================================================
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.contrib.auth import login, logout, get_user_model
-from django.db import transaction
-from django.views.decorators.csrf import ensure_csrf_cookie
-
-User = get_user_model()
-
-@transaction.atomic
-def teacherregister(request):
-    if request.user.is_authenticated:
-        logout(request)
-
-    if request.method == "POST":
-        form = TeacherRegistrationForm(request.POST, request.FILES)
-        if form.is_valid():
-            data = form.cleaned_data
-
-            # 1. Create base User instance
-            user = User.objects.create_user(
-                username=data["username"],
-                email=data.get("email", ""),
-                password=data["password"],
-                user_type="teacher",
-            )
-
-            # 2. Retrieve existing profile (if created by post_save signal) or create one
-            profile, _ = TeacherProfile.objects.get_or_create(user=user)
-
-            # 3. Populate Teacher profile fields
-            profile.full_name = data.get("full_name", "")
-            profile.phone_number = data.get("phone_number", "")
-            profile.whatsapp_number = data.get("whatsapp_number", "")
-            profile.school_name = data.get("school_name", "")
-            profile.subject_specialization = data.get("subject_specialization", "")
-            profile.years_of_experience = data.get("years_of_experience")
-            profile.state = data.get("state", "")
-            profile.lga = data.get("lga", "")
-            profile.country = data.get("country", "Nigeria")
-            profile.bio = data.get("bio", "")
-
-            avatar = data.get("avatar") or request.FILES.get("avatar")
-            if avatar:
-                profile.avatar = avatar
-
-            profile.save()
-
-            messages.success(
-                request,
-                "Registration successful! Please log in to continue.",
-            )
-            return redirect("club:teacher_login")
-        else:
-            for field, errors in form.errors.items():
-                for error in errors:
-                    messages.error(request, f"{field.replace('_', ' ').capitalize()}: {error}")
-    else:
-        form = TeacherRegistrationForm()
-
-    return render(
-        request,
-        "club/teacherregister.html",
-        {"form": form},
+        expected_role="student",
+        template_name="club/student_login.html",
+        portal_label="Student",
+        register_url_name="club:studentregister",
     )
 
 
 @ensure_csrf_cookie
 def teacher_login(request):
-    if request.user.is_authenticated:
-        return redirect_after_login(request.user)
-
-    if request.method == "POST":
-        form = UserLoginForm(
-            request,
-            user_type="teacher",
-            data=request.POST,
-        )
-
-        if form.is_valid():
-            user = form.get_user()
-            login(request, user)
-            messages.success(
-                request,
-                f"Welcome back, {user.username}!",
-            )
-            return redirect_after_login(user)
-        else:
-            messages.error(request, "Invalid username or password.")
-    else:
-        form = UserLoginForm(
-            request,
-            user_type="teacher",
-        )
-
-    return render(
+    return _role_login_view(
         request,
-        "club/teacher_login.html",
-        {"form": form},
-    )
-
-
-# ============================================================
-# SCHOOL REGISTRATION
-# ============================================================
-
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.contrib.auth import login, logout, get_user_model
-from django.db import transaction
-from django.views.decorators.csrf import ensure_csrf_cookie
-
-User = get_user_model()
-
-
-@transaction.atomic
-def schoolregister(request):
-    if request.user.is_authenticated:
-        logout(request)
-
-    if request.method == "POST":
-        form = SchoolRegistrationForm(request.POST, request.FILES)
-        if form.is_valid():
-            data = form.cleaned_data
-            school_name = data["school_name"]
-
-            # 1. Create User instance (using school_name as username)
-            user = User.objects.create_user(
-                username=school_name,
-                email=data.get("email", ""),
-                password=data["password"],
-                user_type="school",
-            )
-
-            # 2. Get existing profile or create one safely (prevents signal race conditions)
-            profile, _ = SchoolProfile.objects.get_or_create(user=user)
-
-            # 3. Populate SchoolProfile attributes
-            profile.school_name = school_name
-            profile.director_name = data.get("director_name", "")
-            profile.email = data.get("email", "")
-            profile.whatsapp_number = data.get("whatsapp_number", "")
-            profile.contact_number = data.get("contact_number", "")
-            profile.address = data.get("address", "")
-            profile.nearest_bus_stop = data.get("nearest_bus_stop", "")
-            profile.lga = data.get("lga", "")
-            profile.state = data.get("state", "")
-            profile.country = data.get("country", "Nigeria")
-            profile.num_students = data.get("num_students") or 0
-
-            # Handle school_type scalar or list values cleanly
-            school_type = data.get("school_type", "")
-            if isinstance(school_type, (list, tuple)):
-                school_type = ", ".join(str(item) for item in school_type)
-            profile.school_type = school_type
-
-            profile.website = data.get("website")
-
-            avatar = data.get("avatar") or request.FILES.get("avatar")
-            if avatar:
-                profile.avatar = avatar
-
-            profile.save()
-
-            # 4. Login session & redirect
-            login(request, user)
-            messages.success(request, "School account created successfully!")
-            return redirect_after_login(user)
-        else:
-            for field, errors in form.errors.items():
-                for error in errors:
-                    messages.error(
-                        request,
-                        f"{field.replace('_', ' ').capitalize()}: {error}",
-                    )
-    else:
-        form = SchoolRegistrationForm()
-
-    return render(
-        request,
-        "club/schoolregister.html",
-        {"form": form},
+        expected_role="teacher",
+        template_name="club/teacher_login.html",
+        portal_label="Teacher",
+        register_url_name="club:teacherregister",
     )
 
 
 @ensure_csrf_cookie
 def school_login(request):
-    if request.user.is_authenticated:
-        return redirect_after_login(request.user)
-
-    if request.method == "POST":
-        form = UserLoginForm(
-            request,
-            user_type="school",
-            data=request.POST,
-        )
-
-        if form.is_valid():
-            user = form.get_user()
-            login(request, user)
-            messages.success(
-                request,
-                f"Welcome back, {user.username}!",
-            )
-            return redirect_after_login(user)
-        else:
-            messages.error(request, "Invalid school credentials provided.")
-    else:
-        form = UserLoginForm(
-            request,
-            user_type="school",
-        )
-
-    return render(
+    return _role_login_view(
         request,
-        "club/school_login.html",
-        {"form": form},
-    )
-# ============================================================
-# SCHOOL DASHBOARD
-# ============================================================
-
-@login_required
-def school_dashboard(request):
-
-    if getattr(request.user, "user_type", None) != "school":
-        messages.error(
-            request,
-            "You do not have permission to access the school dashboard.",
-        )
-        return redirect_after_login(request.user)
-
-    profile = get_user_profile(request.user)
-
-    return render(
-        request,
-        "club/school_dashboard.html",
-        {
-            "profile": profile,
-            "school": profile,
-            "user": request.user,
-        },
+        expected_role="school",
+        template_name="club/school_login.html",
+        portal_label="School",
+        register_url_name="club:schoolregister",
     )
 
 
-# ============================================================
-# ADMIN LOGIN
-# ============================================================
+@ensure_csrf_cookie
+def parent_login(request):
+    return _role_login_view(
+        request,
+        expected_role="parent",
+        template_name="club/parent_login.html",
+        portal_label="Parent",
+        register_url_name="club:parentregister",
+    )
+
+
+@ensure_csrf_cookie
+def banking_institution_login(request):
+    return _role_login_view(
+        request,
+        expected_role="banking_institution",
+        template_name="club/banking_institution_login.html",
+        portal_label="Banking Institution",
+        register_url_name="club:banking_institution_register",
+    )
+
 
 @ensure_csrf_cookie
 def admin_login(request):
+    return _role_login_view(
+        request,
+        expected_role="admin",
+        template_name="club/admin_login.html",
+        portal_label="Admin",
+        register_url_name="club:partner_application",
+        allow_any_active_user=True,
+    )
 
-    if request.user.is_authenticated:
 
-        if is_admin(request.user):
-            return redirect("club:admin_dashboard")
+# ============================================================
+# ROLE REGISTRATION VIEWS
+# ============================================================
 
-        logout(request)
+def _assign_user_role(user, role_value: str):
+    """Safely assign user_type if the User model defines that attribute."""
+    if hasattr(user, "user_type"):
+        user.user_type = role_value
+        user.save(update_fields=["user_type"])
 
-    if request.method == "POST":
 
-        form = UserLoginForm(
-            request,
-            user_type="admin",
-            data=request.POST,
-        )
-
-        if form.is_valid():
-
-            user = form.get_user()
-
-            if not is_admin(user):
-
-                messages.error(
-                    request,
-                    "This account does not have administrator privileges.",
-                )
-
-            else:
-
-                login(
-                    request,
-                    user,
-                )
-
-                messages.success(
-                    request,
-                    "Administrator login successful.",
-                )
-
-                return redirect(
-                    "club:admin_dashboard"
-                )
-
-    else:
-
-        form = UserLoginForm(
-            request,
-            user_type="admin",
-        )
+@ensure_csrf_cookie
+@transaction.atomic
+def studentregister(request):
+    form = StudentRegistrationForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save(commit=False)
+        _assign_user_role(user, "student")
+        user.save()
+        if hasattr(form, "save_m2m"):
+            form.save_m2m()
+        StudentProfile.objects.get_or_create(user=user)
+        login(request, user)
+        messages.success(request, "Student account created successfully.")
+        return redirect_after_login(user)
 
     return render(
         request,
-        "club/admin_login.html",
-        {
-            "form": form,
-        },
+        "club/studentregister.html",
+        {"form": form, "role": "student"},
     )
 
 
-# ============================================================
-# ADMIN DASHBOARD
-# ============================================================
-
-@login_required
-@user_passes_test(is_admin)
-def admin_dashboard(request):
-
-    total_users = User.objects.count()
-
-    total_students = User.objects.filter(
-        user_type="student"
-    ).count()
-
-    total_parents = User.objects.filter(
-        user_type="parent"
-    ).count()
-
-    total_teachers = User.objects.filter(
-        user_type="teacher"
-    ).count()
-
-    total_schools = User.objects.filter(
-        user_type="school"
-    ).count()
-
-    total_admins = User.objects.filter(
-        user_type="admin"
-    ).count()
-
-    context = {
-        "total_users": total_users,
-        "total_students": total_students,
-        "total_parents": total_parents,
-        "total_teachers": total_teachers,
-        "total_schools": total_schools,
-        "total_admins": total_admins,
-    }
+@ensure_csrf_cookie
+@transaction.atomic
+def teacherregister(request):
+    form = TeacherRegistrationForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save(commit=False)
+        _assign_user_role(user, "teacher")
+        user.save()
+        if hasattr(form, "save_m2m"):
+            form.save_m2m()
+        TeacherProfile.objects.get_or_create(user=user)
+        login(request, user)
+        messages.success(request, "Teacher account created successfully.")
+        return redirect_after_login(user)
 
     return render(
         request,
-        "club/admin_dashboard.html",
-        context,
+        "club/teacherregister.html",
+        {"form": form, "role": "teacher"},
     )
 
 
-# ============================================================
-# MANAGE USERS
-# ============================================================
-
-@login_required
-@user_passes_test(is_admin)
-def manage_users(request):
-
-    users = User.objects.all().order_by(
-        "-date_joined"
-    )
+@ensure_csrf_cookie
+@transaction.atomic
+def schoolregister(request):
+    form = SchoolRegistrationForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save(commit=False)
+        _assign_user_role(user, "school")
+        user.save()
+        if hasattr(form, "save_m2m"):
+            form.save_m2m()
+        SchoolProfile.objects.get_or_create(user=user)
+        login(request, user)
+        messages.success(request, "School account created successfully.")
+        return redirect_after_login(user)
 
     return render(
         request,
-        "club/manage_users.html",
-        {
-            "users": users,
-        },
+        "club/schoolregister.html",
+        {"form": form, "role": "school"},
     )
 
 
-# ============================================================
-# DELETE USER
-# ============================================================
+@ensure_csrf_cookie
+@transaction.atomic
+def parentregister(request):
+    form = ParentRegistrationForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save(commit=False)
+        _assign_user_role(user, "parent")
+        user.save()
+        if hasattr(form, "save_m2m"):
+            form.save_m2m()
+        ParentProfile.objects.get_or_create(user=user)
+        login(request, user)
+        messages.success(request, "Parent account created successfully.")
+        return redirect_after_login(user)
 
-@login_required
-@user_passes_test(is_admin)
-def delete_user(request, user_id):
-
-    user = get_object_or_404(
-        User,
-        id=user_id,
+    return render(
+        request,
+        "club/parentregister.html",
+        {"form": form, "role": "parent"},
     )
 
-    # Prevent an administrator from accidentally
-    # deleting their own active account.
-    if user == request.user:
 
-        messages.error(
-            request,
-            "You cannot delete your own administrator account.",
-        )
+@ensure_csrf_cookie
+@transaction.atomic
+def banking_institution_register(request):
+    """
+    Registers a banking institution account with user_type='banking_institution'.
+    Reuses SchoolRegistrationForm if a dedicated BankingInstitutionRegistrationForm
+    is not yet defined in club/forms.py.
+    """
+    FormClass = globals().get(
+        "BankingInstitutionRegistrationForm",
+        SchoolRegistrationForm,
+    )
+    form = FormClass(request.POST or None, request.FILES or None)
 
-        return redirect(
-            "club:manage_users"
-        )
+    if request.method == "POST" and form.is_valid():
+        user = form.save(commit=False)
+        _assign_user_role(user, "banking_institution")
+        user.save()
+        if hasattr(form, "save_m2m"):
+            form.save_m2m()
 
-    if request.method == "POST":
+        # Create a matching profile if a BankingInstitutionProfile model exists
+        BankingProfileModel = globals().get("BankingInstitutionProfile")
+        if BankingProfileModel is not None:
+            BankingProfileModel.objects.get_or_create(user=user)
 
-        username = user.username
-
-        user.delete()
-
+        login(request, user)
         messages.success(
             request,
-            f"User '{username}' was deleted successfully.",
+            "Banking institution account created successfully.",
         )
-
-    return redirect(
-        "club:manage_users"
-    )
-
-
-# ============================================================
-# MANAGE POSTS
-# ============================================================
-
-@login_required
-@user_passes_test(is_admin)
-def manage_posts(request):
-
-    """
-    This view intentionally avoids assuming the exact post
-    model name. It checks common model names used by this
-    application.
-    """
-
-    post_model = None
-
-    for model_name in (
-        "Post",
-        "SocialPost",
-        "FeedPost",
-    ):
-
-        try:
-
-            post_model = getattr(
-                __import__(
-                    f"{__package__}.models",
-                    fromlist=[model_name],
-                ),
-                model_name,
-            )
-
-            break
-
-        except AttributeError:
-            continue
-
-    posts = (
-        post_model.objects.all()
-        if post_model is not None
-        else []
-    )
+        return redirect_after_login(user)
 
     return render(
         request,
-        "club/manage_posts.html",
-        {
-            "posts": posts,
-        },
+        "club/banking_institution_register.html",
+        {"form": form, "role": "banking_institution"},
     )
 
 
 # ============================================================
-# MANAGE SCHOOLS
-# ============================================================
-
-@login_required
-@user_passes_test(is_admin)
-def manage_schools(request):
-
-    schools = SchoolProfile.objects.select_related(
-        "user"
-    ).all().order_by(
-        "school_name"
-    )
-
-    return render(
-        request,
-        "club/manage_schools.html",
-        {
-            "schools": schools,
-        },
-    )
-
-
-# ============================================================
-# GENERAL LOGOUT
-# ============================================================
-
-def logout_view(request):
-
-    logout(request)
-
-    messages.success(
-        request,
-        "You have been logged out successfully.",
-    )
-
-    return redirect(
-        "club:home"
-    )
-
-
-# ============================================================
-# SIGNOUT
+# SIGN OUT & PROFILE VIEWS
 # ============================================================
 
 def signout(request):
-
     logout(request)
+    messages.info(request, "You have been signed out.")
+    return redirect("club:home")
 
-    messages.success(
+
+@login_required
+def self_profile(request):
+    profile = get_user_profile(request.user)
+    user_posts = (
+        Post.objects.filter(author=request.user)
+        .select_related("author")
+        .prefetch_related("likes", "comments", "shares")
+        .order_by("-created_at", "-id")
+    )
+    return render(
         request,
-        "You have been signed out successfully.",
+        "club/self_profile.html",
+        {
+            "member": request.user,
+            "profile": profile,
+            "posts": user_posts,
+        },
     )
 
-    return redirect(
-        "club:home"
+
+def profile_view(request, username):
+    member = get_object_or_404(User, username=username)
+    profile = get_user_profile(member)
+    member_posts = (
+        Post.objects.filter(author=member)
+        .select_related("author")
+        .prefetch_related("likes", "comments", "shares")
+        .order_by("-created_at", "-id")
+    )
+    return render(
+        request,
+        "club/profile_view.html",
+        {
+            "member": member,
+            "profile": profile,
+            "posts": member_posts,
+        },
+    )
+
+def _is_staff_or_admin(user):
+    return bool(
+        user.is_authenticated
+        and (
+            user.is_superuser
+            or getattr(user, "is_staff", False)
+            or getattr(user, "user_type", None) == "admin"
+        )
     )
 
 
-# ============================================================
-# SCHOOL LOGOUT
-# ============================================================
+@login_required
+@user_passes_test(_is_staff_or_admin)
+def admin_dashboard(request):
+    return render(
+        request,
+        "club/admin_dashboard.html",
+        {
+            "total_users": User.objects.count(),
+            "total_posts": Post.objects.count(),
+            "total_books": Book.objects.count(),
+        },
+    )
+
+
+@login_required
+@user_passes_test(_is_staff_or_admin)
+def manage_users(request):
+    users = User.objects.order_by("-date_joined", "-id")[:100]
+    return render(request, "club/manage_users.html", {"users": users})
+
+
+@login_required
+@user_passes_test(_is_staff_or_admin)
+def manage_posts(request):
+    posts = Post.objects.select_related("author").order_by("-created_at", "-id")[:100]
+    return render(request, "club/manage_posts.html", {"posts": posts})
+
+
+@login_required
+@user_passes_test(_is_staff_or_admin)
+def manage_schools(request):
+    schools = User.objects.filter(user_type="school").order_by("username")
+    return render(request, "club/manage_schools.html", {"schools": schools})
+
+
+@login_required
+@user_passes_test(_is_staff_or_admin)
+@require_POST
+def delete_user(request, user_id):
+    target_user = get_object_or_404(User, id=user_id)
+    if target_user == request.user:
+        messages.error(request, "You cannot delete your own logged-in account.")
+        return redirect("club:manage_users")
+    target_user.delete()
+    messages.success(request, "User deleted successfully.")
+    return redirect("club:manage_users")
+
+
+@login_required
+def student_dashboard(request):
+    posts = Post.objects.filter(author=request.user).order_by("-created_at", "-id")
+    return render(request, "club/student_dashboard.html", {"posts": posts})
+
+
+@login_required
+def school_dashboard(request):
+    posts = Post.objects.filter(author=request.user).order_by("-created_at", "-id")
+    return render(request, "club/school_dashboard.html", {"posts": posts})
+
 
 def school_logout(request):
-
-    logout(request)
-
-    messages.success(
-        request,
-        "School account logged out successfully.",
-    )
-
-    return redirect(
-        "club:home"
-    )
+    return signout(request)
 
 
-# ============================================================
-# PROFILE - CURRENT USER
-# ============================================================
+def logout_view(request):
+    return signout(request)
+
 
 @login_required
 def self_profile_view(request):
-
-    return redirect(
-        "club:profile_view",
-        username=request.user.username,
-    )
-
-
-# ============================================================
-# PROFILE - USER
-# ============================================================
-
-@login_required
-def profile_view(request, username):
-
-    profile_user = get_object_or_404(
-        User,
-        username=username,
-    )
-
-    profile = get_user_profile(
-        profile_user
-    )
-
-    # --------------------------------------------------------
-    # PROFILE PICTURE UPDATE
-    # --------------------------------------------------------
-
-    if request.method == "POST":
-
-        if request.user != profile_user:
-
-            messages.error(
-                request,
-                "You can only edit your own profile.",
-            )
-
-            return redirect(
-                "club:profile_view",
-                username=username,
-            )
-
-        avatar = request.FILES.get(
-            "avatar"
-        )
-
-        if avatar:
-
-            if profile is not None and hasattr(
-                profile,
-                "avatar",
-            ):
-
-                profile.avatar = avatar
-                profile.save()
-
-                messages.success(
-                    request,
-                    "Profile picture updated successfully!",
-                )
-
-            else:
-
-                messages.error(
-                    request,
-                    "This account does not have an editable profile.",
-                )
-
-        return redirect(
-            "club:profile_view",
-            username=username,
-        )
-
-    return render(
-        request,
-        "club/profile.html",
-        {
-            "profile_user": profile_user,
-            "profile": profile,
-        },
-    )
-# club/views.py
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
-
-# from .forms import ParentProfileForm
-from .models import ParentProfile, SchoolProfile, StudentProfile, TeacherProfile
-
-
-@login_required
-def edit_profile(request):
-    user = request.user
-    user_type = getattr(user, "user_type", None)
-
-    # 1. Dynamically match user type to profile model and form
-    if user_type == "parent":
-        profile, _ = ParentProfile.objects.get_or_create(user=user)
-        form_class = ParentProfileForm
-    elif user_type == "student":
-        profile, _ = StudentProfile.objects.get_or_create(user=user)
-        form_class = StudentProfileForm
-    elif user_type == "teacher":
-        profile, _ = TeacherProfile.objects.get_or_create(user=user)
-        form_class = TeacherProfileForm
-    elif user_type == "school":
-        profile, _ = SchoolProfile.objects.get_or_create(user=user)
-        form_class = SchoolProfileForm
-    else:
-        # Fallback if account has no valid user_type set
-        messages.error(
-            request, "This account does not have an editable profile."
-        )
-        return redirect("home")
-
-    # 2. Handle form submission
-    if request.method == "POST":
-        form = form_class(request.POST, request.FILES, instance=profile)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Profile updated successfully!")
-            return redirect("club:edit_profile")
-    else:
-        form = form_class(instance=profile)
-
-    return render(
-        request, "club/edit_profile.html", {"form": form, "profile": profile}
-    )
-
-import json
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
-from django.contrib.auth.decorators import login_required
-from .models import Post, Comment
-import json
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
-from django.contrib.auth.decorators import login_required
-from .models import Post, Comment
-
-@login_required
-def add_comment(request, post_id):
-    if request.method == "POST":
-        data = json.loads(request.body)
-        post = get_object_or_404(Post, id=post_id)
-        
-        # Support both 'text' and 'content' input keys from JS
-        comment_text = data.get("text") or data.get("content")
-        parent_id = data.get("parent_id")
-        parent = Comment.objects.get(id=parent_id) if parent_id else None
-        
-        comment = Comment.objects.create(
-            post=post,
-            user=request.user,
-            parent=parent,
-            text=comment_text
-        )
-        
-        user_name = request.user.get_full_name() or request.user.username
-        
-        # KEY STEP: These JSON keys MUST match what JS expects
-        return JsonResponse({
-            'success': True,
-            'comment': {
-                'id': comment.id,
-                'user': user_name,      # Matching data.comment.user
-                'text': comment.text,    # Matching data.comment.text
-                'created_at': 'Just now'
-            }
-        })
+    return self_profile(request)

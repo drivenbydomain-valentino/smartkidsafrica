@@ -2,390 +2,436 @@
 {% load static %}
 
 {% block content %}
-
 <style>
-  :root {
-    --smart-blue-dark: #123c8c;
-    --smart-blue: #1976d2;
-    --smart-blue-light: #eaf5ff;
-    --smart-pink: #e91e63;
-    --smart-pink-dark: #c2185b;
-    --smart-pink-light: #fff0f6;
-    --smart-yellow: #ffd21f;
-    --smart-bg: #f7fbff;
-    --smart-card: #ffffff;
-    --smart-border: #d8e7f5;
-    --smart-text: #172554;
-    --smart-muted: #5c6b82;
-    --smart-shadow: rgba(25, 118, 210, 0.10);
+  .ska-reg-wrap {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    color: var(--text-main, #0f172a);
+  }
+  .ska-reg-wrap *,
+  .ska-reg-wrap *::before,
+  .ska-reg-wrap *::after {
+    box-sizing: border-box;
+    min-width: 0;
   }
 
-  body {
-    background: linear-gradient(135deg, #f7fbff 0%, #ffffff 50%, #fff4f8 100%);
-    color: var(--smart-text);
-    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  .ska-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: start;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 992px) {
+    .ska-hero-grid {
+      grid-template-columns: 22% 56% 22%;
+      gap: 12px;
+      width: calc(100% - 24px);
+    }
   }
 
-  .oracle-contact-hero {
-    border-bottom: 3px solid var(--smart-pink);
-    padding: 2.5rem 0 1.5rem;
-    margin-bottom: 2rem;
-    position: relative;
+  .ska-side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
   }
 
-  .oracle-contact-hero::after {
-    content: "";
-    display: block;
-    width: 80px;
-    height: 5px;
-    background: var(--smart-blue);
-    margin-top: 12px;
+  .ska-widget {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #dbeafe);
+    border-top: 3px solid #1d4ed8;
     border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .ska-widget--pink {
+    background: linear-gradient(180deg, #ffffff 0%, #fff1f7 100%);
+    border-top-color: #e91e63;
+  }
+  .ska-widget--green {
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    border-top-color: #16a34a;
+  }
+  .ska-widget--gold {
+    background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    border-top-color: #eab308;
   }
 
-  .oracle-contact-hero h1 {
-    font-size: 2.3rem;
+  .ska-title-center {
+    text-align: center;
     font-weight: 800;
-    color: var(--smart-blue-dark);
-    letter-spacing: -0.5px;
-    margin-bottom: 0.5rem;
-  }
-
-  .oracle-contact-hero p {
-    color: var(--smart-muted);
-    font-size: 1rem;
-  }
-
-  .oracle-contact-card {
-    background: var(--smart-card);
-    border: 1px solid var(--smart-border);
-    border-top: 5px solid var(--smart-pink);
-    border-radius: 12px;
-    padding: 2.5rem;
-    box-shadow: 0 8px 25px var(--smart-shadow);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .oracle-contact-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 110px;
-    height: 110px;
-    background: var(--smart-blue-light);
-    border-radius: 0 0 0 100%;
-    z-index: 0;
-  }
-
-  .oracle-contact-card > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .oracle-info-card {
-    background: linear-gradient(145deg, var(--smart-blue-dark), var(--smart-blue));
-    color: #ffffff;
-    border: none;
-    border-radius: 12px;
-    padding: 2rem;
-    height: 100%;
-    box-shadow: 0 8px 25px rgba(18, 60, 140, 0.18);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .oracle-info-card::before {
-    content: "";
-    position: absolute;
-    width: 150px;
-    height: 150px;
-    background: rgba(233, 30, 99, 0.25);
-    border-radius: 50%;
-    top: -60px;
-    right: -50px;
-  }
-
-  .oracle-info-card::after {
-    content: "";
-    position: absolute;
-    width: 100px;
-    height: 100px;
-    background: rgba(255, 210, 31, 0.20);
-    border-radius: 50%;
-    bottom: -40px;
-    left: -30px;
-  }
-
-  .oracle-info-card > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .oracle-info-item {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(255,255,255,0.18);
-  }
-
-  .oracle-info-item:last-child {
-    border-bottom: none;
-  }
-
-  .oracle-info-label {
-    font-size: 0.75rem;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.04em;
+    margin: 0 0 8px 0;
+    font-size: 0.82rem;
+    color: #0f294a;
+  }
+  .ska-section-heading {
+    text-align: center;
     font-weight: 800;
-    color: var(--smart-yellow);
-    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 12px 0;
+    font-size: 1.05rem;
+    color: #0f294a;
   }
 
-  .oracle-info-value {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: #ffffff;
-    line-height: 1.6;
-  }
-
-  .oracle-form .form-label {
-    font-weight: 700;
-    font-size: 0.875rem;
-    color: var(--smart-blue-dark);
-    margin-bottom: 0.45rem;
-  }
-
-  .oracle-form .form-control,
-  .oracle-form .form-select {
-    border: 1px solid #c5d9ec;
+  .ska-portal-link {
+    display: block;
+    padding: 6px 10px;
+    margin-bottom: 5px;
     border-radius: 7px;
-    padding: 0.7rem 0.9rem;
-    font-size: 0.95rem;
-    background-color: #fbfdff;
-    color: var(--smart-text);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #0f294a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+  }
+  .ska-portal-link:last-child { margin-bottom: 0; }
+  .ska-portal-link:hover {
+    background: #1d4ed8;
+    color: #ffffff;
   }
 
-  .oracle-form .form-control:hover,
-  .oracle-form .form-select:hover {
-    border-color: var(--smart-blue);
+  .ska-dir-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .ska-dir-btn {
+    display: block;
+    padding: 6px;
+    border-radius: 7px;
+    background: #fce7f3;
+    border: 1px solid #f9a8d4;
+    color: #9d174d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .ska-dir-btn:hover {
+    background: #e91e63;
+    color: #ffffff;
   }
 
-  .oracle-form .form-control:focus,
-  .oracle-form .form-select:focus {
-    border-color: var(--smart-pink);
-    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.12);
-    background-color: #ffffff;
-    outline: none;
-  }
-
-  .oracle-form textarea {
-    resize: vertical;
+  .ska-center-card {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #cbd5e1);
+    border-top: 4px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
   }
 
   .school-register-logo {
     display: block;
-    width: 105px;
-    height: 105px;
+    width: 96px;
+    height: 96px;
     object-fit: contain;
-    margin: 0 auto 1.5rem;
-    border: 4px solid var(--smart-pink);
+    margin: 0 auto 10px auto;
+    border: 3px solid #e91e63;
     border-radius: 50%;
     background: #ffffff;
-    padding: 8px;
-    box-shadow: 0 5px 15px rgba(233, 30, 99, 0.15);
+    padding: 6px;
+    box-shadow: 0 4px 12px rgba(233, 30, 99, 0.14);
   }
 
   .student-info-box {
-    background: linear-gradient(135deg, var(--smart-blue-light), var(--smart-pink-light));
-    border: 1px solid var(--smart-border);
+    background: linear-gradient(135deg, #eaf5ff, #fff0f6);
+    border: 1px solid #d8e7f5;
     border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1.5rem;
-    color: var(--smart-text);
-    font-size: 0.9rem;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    color: #172554;
+    font-size: 0.84rem;
+    text-align: center;
   }
 
-  .btn-oracle {
-    background: linear-gradient(90deg, var(--smart-pink), var(--smart-pink-dark));
+  .ska-form-group {
+    margin-bottom: 12px;
+  }
+  .ska-form-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #0f294a;
+    margin-bottom: 4px;
+  }
+  .ska-form-control {
+    width: 100%;
+    padding: 8px 11px;
+    font-size: 0.88rem;
+    color: #0f172a;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .ska-form-control:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  }
+  textarea.ska-form-control {
+    resize: vertical;
+  }
+
+  .ska-cols-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 768px) {
+    .ska-cols-2 { grid-template-columns: 1fr 1fr; }
+  }
+
+  .ska-submit-btn {
+    width: 100%;
+    background: linear-gradient(90deg, #1d4ed8 0%, #e91e63 100%);
     color: #ffffff;
-    font-weight: 700;
-    border-radius: 7px;
-    padding: 0.8rem 2rem;
     border: none;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    box-shadow: 0 5px 12px rgba(233, 30, 99, 0.20);
-  }
-
-  .btn-oracle:hover {
-    background: linear-gradient(90deg, var(--smart-blue), var(--smart-blue-dark));
-    color: #ffffff;
-    transform: translateY(-2px);
-    box-shadow: 0 7px 16px rgba(25, 118, 210, 0.25);
-  }
-
-  .oracle-login-link {
-    color: var(--smart-pink);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .oracle-login-link:hover {
-    color: var(--smart-blue);
-    text-decoration: underline;
-  }
-
-  .oracle-alert {
-    border-radius: 7px;
-    border: 1px solid #f0a8bd;
-    background-color: #fff0f5;
-    color: #a31545;
+    border-radius: 8px;
+    padding: 10px 18px;
     font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.22);
+  }
+  .ska-submit-btn:hover {
+    opacity: 0.95;
   }
 
-  @media (max-width: 768px) {
-    .oracle-contact-hero {
-      padding: 1.5rem 0 1rem;
-    }
-    .oracle-contact-hero h1 {
-      font-size: 1.8rem;
-    }
-    .oracle-contact-card, .oracle-info-card {
-      padding: 1.5rem;
-    }
-    .school-register-logo {
-      width: 90px;
-      height: 90px;
-    }
+  .ska-section-card {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .ska-subbox {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #1d4ed8;
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .ska-subbox h3 {
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #1d4ed8;
+    margin: 0 0 6px 0;
+  }
+
+  .ska-cta-box {
+    background: linear-gradient(120deg, #0f294a 0%, #1d4ed8 60%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
   }
 </style>
 
-<div class="container my-5" style="max-width: 1100px;">
-  <div class="oracle-contact-hero">
-    <h1>Student Registration</h1>
-    <p class="mb-0">Create your student account and join the Smartkids Africa network.</p>
-  </div>
+<div class="ska-reg-wrap">
 
-  <div class="row g-4">
-    <div class="col-lg-7">
-      <div class="oracle-contact-card">
-        <img src="{% static 'image/logo.png' %}" alt="Smartkids Africa" class="school-register-logo">
-        <h3 class="h4 mb-4 fw-bold">Student Registration</h3>
+  <!-- TOP 3-COLUMN ROW: LEFT WIDGETS | CENTER STUDENT REGISTRATION FORM | RIGHT WIDGETS -->
+  <div class="ska-hero-grid">
 
-        {% if error %}
-          <div class="alert oracle-alert text-center mb-4" role="alert">
-            {{ error }}
-          </div>
-        {% endif %}
-
-        <div class="student-info-box">
-          <strong>Welcome to Smartkids Africa!</strong><br>
-          Please provide your details below to create your student account.
-        </div>
-
-        <form class="oracle-form" method="post" enctype="multipart/form-data" action="{% url 'club:studentregister' %}">
-          {% csrf_token %}
-
-          <div class="mb-3">
-            <label for="username" class="form-label">Username</label>
-            <input type="text" id="username" class="form-control" name="username" placeholder="Choose a username" autocomplete="username" required>
-          </div>
-
-          <div class="mb-3">
-            <label for="password1" class="form-label">Password</label>
-            <input type="password" id="password1" class="form-control" name="password1" placeholder="Create a password" autocomplete="new-password" required>
-          </div>
-
-          <div class="mb-3">
-            <label for="password2" class="form-label">Confirm Password</label>
-            <input type="password" id="password2" class="form-control" name="password2" placeholder="Confirm your password" autocomplete="new-password" required>
-          </div>
-
-          <div class="mb-3">
-            <label for="age" class="form-label">Age</label>
-            <input type="number" id="age" class="form-control" name="age" placeholder="Enter your age" min="1">
-          </div>
-
-          <div class="mb-3">
-            <label for="user_class" class="form-label">Class</label>
-            <input type="text" id="user_class" class="form-control" name="user_class" placeholder="e.g. JSS2, SS1">
-          </div>
-
-          <div class="mb-3">
-            <label for="school" class="form-label">School Name</label>
-            <input type="text" id="school" class="form-control" name="school" placeholder="Enter your school name">
-          </div>
-
-          <div class="mb-3">
-            <label for="parent_name" class="form-label">Parent Name</label>
-            <input type="text" id="parent_name" class="form-control" name="parent_name" placeholder="Enter parent or guardian name">
-          </div>
-
-          <div class="mb-3">
-            <label for="parent_phone" class="form-label">Parent Phone Number</label>
-            <input type="tel" id="parent_phone" class="form-control" name="parent_phone" placeholder="Enter parent phone number">
-          </div>
-
-          <div class="mb-3">
-            <label for="parent_whatsapp" class="form-label">Parent WhatsApp Number</label>
-            <input type="tel" id="parent_whatsapp" class="form-control" name="parent_whatsapp" placeholder="Enter parent WhatsApp number">
-          </div>
-
-          <div class="mb-3">
-            <label for="bio" class="form-label">Short Bio</label>
-            <textarea id="bio" class="form-control" name="bio" rows="3" placeholder="Tell us a little about yourself (optional)"></textarea>
-          </div>
-
-          <div class="mb-4">
-            <label for="avatar" class="form-label">Student Photo / Avatar</label>
-            <input type="file" id="avatar" class="form-control" name="avatar" accept="image/*">
-            <div class="form-text mt-1">Upload a clear photo or avatar.</div>
-          </div>
-
-          <div class="d-grid">
-            <button type="submit" class="btn btn-oracle">Register as Student</button>
-          </div>
-
-          <div class="text-center mt-4">
-            <span class="text-muted">Already have an account?</span>
-            <a href="{% url 'club:student_login' %}" class="oracle-login-link">Login</a>
-          </div>
-        </form>
+    <!-- LEFT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget">
+        <h2 class="ska-title-center">Portals &amp; Access</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Already have an account? Jump straight into your portal.
+        </p>
+        <a href="{% url 'club:home' %}" class="ska-portal-link">Clubhouse Stream</a>
+        <a href="{% url 'club:student_login' %}" class="ska-portal-link">Student Login</a>
+        <a href="{% url 'club:school_login' %}" class="ska-portal-link">School Portal</a>
+        <a href="{% url 'club:teacher_login' %}" class="ska-portal-link">Teacher Portal</a>
+        <a href="{% url 'club:parent_login' %}" class="ska-portal-link">Parent Portal</a>
       </div>
-    </div>
 
-    <div class="col-lg-5">
-      <div class="oracle-info-card">
-        <h4 class="h5 mb-4 fw-bold">Smartkids Student Network</h4>
-
-        <div class="oracle-info-item">
-          <div class="oracle-info-label">Student Account</div>
-          <div class="oracle-info-value">Create your personal Smartkids account to participate in the network.</div>
-        </div>
-
-        <div class="oracle-info-item">
-          <div class="oracle-info-label">School Information</div>
-          <div class="oracle-info-value">Enter your school name and current class information.</div>
-        </div>
-
-        <div class="oracle-info-item">
-          <div class="oracle-info-label">Parent / Guardian</div>
-          <div class="oracle-info-value">Provide your parent or guardian's contact details so they can be reached when necessary.</div>
-        </div>
-
-        <div class="oracle-info-item">
-          <div class="oracle-info-label">Student Profile</div>
-          <div class="oracle-info-value">Add a short bio and upload your photo to personalize your student profile.</div>
-        </div>
-
-        <div class="oracle-info-item mb-0">
-          <div class="oracle-info-label">Need Assistance?</div>
-          <div class="oracle-info-value">If you experience any difficulty during registration, please contact the Smartkids Africa team.</div>
+      <div class="ska-widget ska-widget--pink">
+        <h2 class="ska-title-center" style="color: #be185d;">Quick Directory</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Explore workbooks in Naira (₦), register a school, or contact support.
+        </p>
+        <div class="ska-dir-grid">
+          <a href="{% url 'club:stencilbooks' %}" class="ska-dir-btn">Books (₦)</a>
+          <a href="{% url 'club:student_login' %}" class="ska-dir-btn">Student Login</a>
+          <a href="{% url 'club:schoolregister' %}" class="ska-dir-btn">Enroll School</a>
+          <a href="{% url 'club:contact' %}" class="ska-dir-btn">Contact Us</a>
         </div>
       </div>
-    </div>
+    </aside>
+
+    <!-- CENTER STUDENT REGISTRATION FORM -->
+    <section class="ska-center-card">
+      <img src="{% static 'image/logo.png' %}" alt="Smartkids Africa" class="school-register-logo">
+      <h1 class="ska-section-heading" style="margin-bottom: 4px;">Student Registration</h1>
+      <p style="text-align: center; font-size: 0.84rem; color: #475569; margin: 0 0 12px 0;">
+        Create your student account and join the Smartkids Africa network.
+      </p>
+
+      {% if error %}
+        <div class="alert alert-danger small text-center mb-3" role="alert">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      <div class="student-info-box">
+        <strong>Welcome to Smartkids Africa!</strong><br>
+        Please provide your details below to create your student account.
+      </div>
+
+      <form method="post" enctype="multipart/form-data" action="{% url 'club:studentregister' %}">
+        {% csrf_token %}
+
+        <div class="ska-form-group">
+          <label for="username" class="ska-form-label">Username</label>
+          <input type="text" id="username" class="ska-form-control" name="username" placeholder="Choose a username" autocomplete="username" required>
+        </div>
+
+        <div class="ska-cols-2">
+          <div class="ska-form-group">
+            <label for="password1" class="ska-form-label">Password</label>
+            <input type="password" id="password1" class="ska-form-control" name="password1" placeholder="Create a password" autocomplete="new-password" required>
+          </div>
+
+          <div class="ska-form-group">
+            <label for="password2" class="ska-form-label">Confirm Password</label>
+            <input type="password" id="password2" class="ska-form-control" name="password2" placeholder="Confirm your password" autocomplete="new-password" required>
+          </div>
+        </div>
+
+        <div class="ska-cols-2">
+          <div class="ska-form-group">
+            <label for="age" class="ska-form-label">Age</label>
+            <input type="number" id="age" class="ska-form-control" name="age" placeholder="Enter your age" min="1">
+          </div>
+
+          <div class="ska-form-group">
+            <label for="user_class" class="ska-form-label">Class</label>
+            <input type="text" id="user_class" class="ska-form-control" name="user_class" placeholder="e.g. JSS2, SS1">
+          </div>
+        </div>
+
+        <div class="ska-form-group">
+          <label for="school" class="ska-form-label">School Name</label>
+          <input type="text" id="school" class="ska-form-control" name="school" placeholder="Enter your school name">
+        </div>
+
+        <div class="ska-form-group">
+          <label for="parent_name" class="ska-form-label">Parent Name</label>
+          <input type="text" id="parent_name" class="ska-form-control" name="parent_name" placeholder="Enter parent or guardian name">
+        </div>
+
+        <div class="ska-cols-2">
+          <div class="ska-form-group">
+            <label for="parent_phone" class="ska-form-label">Parent Phone Number</label>
+            <input type="tel" id="parent_phone" class="ska-form-control" name="parent_phone" placeholder="Enter parent phone number">
+          </div>
+
+          <div class="ska-form-group">
+            <label for="parent_whatsapp" class="ska-form-label">Parent WhatsApp Number</label>
+            <input type="tel" id="parent_whatsapp" class="ska-form-control" name="parent_whatsapp" placeholder="Enter parent WhatsApp number">
+          </div>
+        </div>
+
+        <div class="ska-form-group">
+          <label for="bio" class="ska-form-label">Short Bio</label>
+          <textarea id="bio" class="ska-form-control" name="bio" rows="3" placeholder="Tell us a little about yourself (optional)"></textarea>
+        </div>
+
+        <div class="ska-form-group">
+          <label for="avatar" class="ska-form-label">Student Photo / Avatar</label>
+          <input type="file" id="avatar" class="ska-form-control" name="avatar" accept="image/*">
+          <div class="form-text mt-1">Upload a clear photo or avatar.</div>
+        </div>
+
+        <div class="mt-3">
+          <button type="submit" class="ska-submit-btn">Register as Student</button>
+        </div>
+
+        <div class="text-center mt-3 small">
+          <span class="text-muted">Already have an account?</span>
+          <a href="{% url 'club:student_login' %}" style="color:#e91e63; font-weight:800; text-decoration:none;">Login</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- RIGHT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget ska-widget--green">
+        <h2 class="ska-title-center" style="color: #15803d;">WhatsApp Desk · Lagos</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #334155;">
+          Need help signing up or ordering workbooks in Naira (₦)? Chat with our desk.
+        </p>
+        <a href="https://wa.me/2349066386020?text=Hello%20SmartKids%20Africa%2C%20I%20need%20help%20with%20Student%20Registration."
+           target="_blank" rel="noopener noreferrer"
+           style="display:block; text-align:center; padding:8px; border-radius:7px; background:#16a34a; color:#ffffff; font-weight:800; font-size:0.82rem; text-decoration:none;">
+          Chat on WhatsApp
+        </a>
+      </div>
+
+      <div class="ska-widget ska-widget--gold">
+        <h2 class="ska-title-center" style="color: #92400e;">What You Unlock</h2>
+        <div style="font-size: 0.78rem; font-weight: 600; color: #1e293b; line-height: 1.55;">
+          <div>• Personal student club profile</div>
+          <div>• School &amp; class connection</div>
+          <div>• Financial &amp; STEM activities</div>
+        </div>
+      </div>
+    </aside>
+
   </div>
+
+  <!-- SMARTKIDS STUDENT NETWORK DETAILS -->
+  <section class="ska-section-card">
+    <h2 class="ska-section-heading">Smartkids Student Network</h2>
+    <div class="ska-cols-2" style="margin-bottom: 10px;">
+      <div class="ska-subbox">
+        <h3>Student Account</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Create your personal Smartkids account to participate in the network.</p>
+      </div>
+      <div class="ska-subbox">
+        <h3>School Information</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Enter your school name and current class information.</p>
+      </div>
+    </div>
+    <div class="ska-cols-2">
+      <div class="ska-subbox">
+        <h3>Parent / Guardian</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Provide your parent or guardian's contact details so they can be reached when necessary.</p>
+      </div>
+      <div class="ska-subbox">
+        <h3>Student Profile &amp; Assistance</h3>
+        <p style="font-size:0.84rem; margin:0; color:#334155;">Add a short bio and upload your photo to personalize your profile. If you experience any difficulty during registration, please contact the Smartkids Africa team.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="ska-cta-box">
+    <h2 style="margin:0 0 6px 0; font-size:1.1rem; font-weight:800;">Ready to Start Your Smartkids Journey?</h2>
+    <p style="margin:0 0 12px 0; font-size:0.86rem; opacity:0.95;">
+      Already registered? Sign in to your student account or explore our books in Naira (₦).
+    </p>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'club:student_login' %}" style="background:#ffd21f; color:#0f294a; padding:8px 18px; border-radius:8px; font-weight:800; font-size:0.84rem; text-decoration:none;">Student Login</a>
+      <a href="{% url 'club:contact' %}" style="border:1px solid rgba(255,255,255,0.7); color:#ffffff; padding:8px 18px; border-radius:8px; font-weight:700; font-size:0.84rem; text-decoration:none;">Contact Us</a>
+    </div>
+  </section>
+
 </div>
-
 {% endblock %}

@@ -1,600 +1,993 @@
-{% extends 'club/base.html' %}
+{% extends "club/base.html" %}
 {% load static %}
 
 {% block content %}
-<div class="container-fluid feed-layout mt-3">
-    <div class="row">
+<style>
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .sk-shell {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    box-sizing: border-box;
+  }
+  .sk-shell *,
+  .sk-shell *::before,
+  .sk-shell *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .sk-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+    width: 100%;
+    max-width: 100%;
+  }
+  @media (min-width: 1024px) {
+    .sk-grid {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+    }
+  }
+  .sk-rail-left,
+  .sk-rail-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .sk-panel {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-top: 3px solid #1976d2;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(18, 60, 140, 0.05);
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .sk-panel--pink {
+    border-top-color: #e91e63;
+  }
+  .sk-panel--green {
+    border-top-color: #16a34a;
+  }
+  .sk-panel--gold {
+    border-top-color: #eab308;
+  }
+  .sk-banner {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 8px;
+    border-bottom: 2px solid #ffd21f;
+    width: 100%;
+  }
+  .sk-pill-active {
+    background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%) !important;
+    color: #ffffff !important;
+    border-color: #ffd21f !important;
+  }
+  .sk-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #1976d2;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(18, 60, 140, 0.04);
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .sk-card:hover {
+    border-left-color: #e91e63;
+  }
+  .sk-media-box {
+    width: 100%;
+    height: 170px;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    background: #0f172a;
+  }
+  .sk-media-box img,
+  .sk-media-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .sk-event-video-box {
+    width: 100%;
+    height: 132px;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #0f172a;
+    position: relative;
+  }
+  .sk-event-video-box video,
+  .sk-event-video-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .sk-bank-fade-box {
+    position: relative;
+    width: 100%;
+    height: 112px;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid #fde68a;
+    background: #fffbeb;
+  }
+  .sk-bank-fade-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 6px;
+  }
+  .sk-bank-fade-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .sk-contributors-scroll {
+    max-height: 148px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .sk-action-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #123c8c;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sk-action-btn:hover {
+    background: rgba(233, 30, 99, 0.1);
+    border-color: #e91e63;
+    color: #e91e63;
+  }
+  .sk-action-btn.is-liked {
+    background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%);
+    color: #ffffff;
+    border-color: #ffd21f;
+  }
+</style>
 
-        <!-- LEFT SIDEBAR -->
-        <aside class="col-lg-3 col-md-4 order-2 order-md-1">
-            <div class="sticky-top" style="top: 20px;">
-                
-                <!-- Smartkids AI Tutor Widget (Compact & Fixed) -->
-                <!-- <div id="aiTutorWidget" class="card shadow-sm border-0 rounded-4 mb-3" style="background-color: #fffdf5;">
-                    <div class="card-header border-0 text-white p-2 px-3 d-flex justify-content-between align-items-center rounded-top-4" style="background-color: #123c8c;">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-cpu-fill fs-6 text-warning"></i>
-                            <span class="fw-bold small">Smartkids AI Tutor</span>
-                        </div>
-                    </div>
+<div class="sk-shell">
+  <!-- FULL-BLEED GRID (LEFT 3 / CENTER 6 / RIGHT 3) -->
+  <div class="sk-grid w-full">
 
-                    <div class="card-body p-2 d-flex flex-column" style="height: 280px;">
-                        <!-- Controls: Subject & Age Selector -->
-                        <!-- <div class="row g-2 mb-2">
-                            <div class="col-6">
-                                <select id="tutorTypeSelect" class="form-select form-select-sm border-primary fw-bold" style="font-size: 0.75rem;">
-                                    <option value="coding" selected>💻 Coding</option>
-                                    <option value="finance">💰 Finance</option>
-                                </select>
-                            </div>
-                            <div class="col-6">
-                                <select id="ageGroupSelect" class="form-select form-select-sm border-primary fw-bold" style="font-size: 0.75rem;">
-                                    <option value="5-8">Ages 5-8</option>
-                                    <option value="9-12" selected>Ages 9-12</option>
-                                    <option value="13-17">Ages 13-17</option>
-                                    <option value="18+">Ages 18+</option>
-                                </select>
-                            </div>
-                        </div> -->
-
-                        <!-- Chat History -->
-                        <!-- <div id="tutorChatLogs" class="flex-grow-1 overflow-auto p-2 mb-2 rounded-3 bg-white border" style="font-size: 0.8rem;">
-                            <div class="text-muted small text-center my-2">Ask any question to get started!</div>
-                        </div> -->
-
-                        <!-- Input Area -->
-                        <!-- <div class="input-group input-group-sm">
-                            <input type="text" id="tutorUserInput" class="form-control" placeholder="Ask a question..." style="font-size: 0.8rem;">
-                            <button class="btn text-white fw-bold d-flex align-items-center gap-1" id="sendTutorMsg" style="background-color: #123c8c; font-size: 0.8rem;">
-                                <span>Send</span>
-                                <i class="bi bi-send-fill"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div> --> 
-
-                <!-- Financial Freedom Card -->
-                <div class="card p-3 shadow-sm mb-3">
-    <h5 class="fw-bold">Financial Freedom</h5>
-    <p class="text-muted small mb-3" style="line-height: 1.5;">
-        Join to learn finance education and gain financial freedom. Access premium tools, courses, and expert network updates.
-    </p>
-
-    <!-- Carousel Container -->
-    <div id="financialFreedomCarousel" class="carousel slide carousel-fade mt-2" data-bs-ride="carousel" data-bs-interval="3000">
-        <div class="carousel-inner">
-            <div class="carousel-item active">
-                <img src="{% static 'image/promo1.jpg' %}" class="d-block w-100 rounded" alt="Finance Education">
-            </div>
-            <div class="carousel-item">
-                <img src="{% static 'image/promo2.jpg' %}" class="d-block w-100 rounded" alt="Tech Education">
-            </div>
-            <div class="carousel-item">
-                <img src="{% static 'image/promo3.jpg' %}" class="d-block w-100 rounded" alt="Learning Tools">
-            </div>
+    <!-- LEFT SIDE: PORTALS, DIRECTORY, BOOKS, DID YOU KNOW, FINANCE EVENTS, BANK OFFERS & EXTRA FILLERS -->
+    <aside class="sk-rail-left">
+      <div class="sk-panel p-2">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0" style="color: #123c8c;">
+            Portals
+          </h2>
+          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
+            HTMX
+          </span>
         </div>
-    </div>
-</div>
 
-            </div>
-        </aside>
+        <div class="space-y-1">
+          {% for key, label in role_filters %}
+            <a
+              href="{% url 'club:home' %}?role={{ key }}&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-get="{% url 'club:clubhouse_stream' %}?role={{ key }}&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-target="#clubhouse-hypermedia-stream"
+              hx-swap="innerHTML"
+              hx-push-url="{% url 'club:home' %}?role={{ key }}&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == key %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
+            >
+              {{ label }}
+            </a>
+          {% endfor %}
 
-        <!-- CENTER FEED -->
-        <main class="col-lg-6 col-md-8 order-1 order-md-2">
+          {% if not role_filters %}
+            <a
+              href="{% url 'club:home' %}?role=student&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-get="{% url 'club:clubhouse_stream' %}?role=student&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-target="#clubhouse-hypermedia-stream"
+              hx-swap="innerHTML"
+              hx-push-url="{% url 'club:home' %}?role=student&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'student' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
+            >
+              Students
+            </a>
+            <a
+              href="{% url 'club:home' %}?role=parent&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-get="{% url 'club:clubhouse_stream' %}?role=parent&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-target="#clubhouse-hypermedia-stream"
+              hx-swap="innerHTML"
+              hx-push-url="{% url 'club:home' %}?role=parent&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'parent' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
+            >
+              Parents
+            </a>
+            <a
+              href="{% url 'club:home' %}?role=teacher&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-get="{% url 'club:clubhouse_stream' %}?role=teacher&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-target="#clubhouse-hypermedia-stream"
+              hx-swap="innerHTML"
+              hx-push-url="{% url 'club:home' %}?role=teacher&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'teacher' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
+            >
+              Teachers
+            </a>
+            <a
+              href="{% url 'club:home' %}?role=school&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-get="{% url 'club:clubhouse_stream' %}?role=school&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-target="#clubhouse-hypermedia-stream"
+              hx-swap="innerHTML"
+              hx-push-url="{% url 'club:home' %}?role=school&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'school' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
+            >
+              Schools
+            </a>
+            <a
+              href="{% url 'club:home' %}?role=banking_institution&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-get="{% url 'club:clubhouse_stream' %}?role=banking_institution&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              hx-target="#clubhouse-hypermedia-stream"
+              hx-swap="innerHTML"
+              hx-push-url="{% url 'club:home' %}?role=banking_institution&media={{ selected_media }}&q={{ search_query|urlencode }}"
+              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'banking_institution' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
+            >
+              Banking Institutions
+            </a>
+          {% endif %}
+        </div>
+        <div class="mt-1 pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[9px] text-slate-500">
+          <span class="truncate">Banking institution accounts</span>
+          <a href="{% url 'club:partner_application' %}" class="font-bold no-underline shrink-0" style="color: #e91e63;">Create Account →</a>
+        </div>
+      </div>
 
-            <!-- CSS STYLES FOR PROFESSIONAL HEADER & BUTTONS -->
-            <style>
-                .feed-header-card {
-                    border: none;
-                    border-radius: 10px;
-                    background: #ffffff;
-                    border-top: 4px solid #ffd21f;
-                }
-
-                .feed-header-title {
-                    color: #123c8c;
-                    font-size: 1.1rem;
-                    letter-spacing: -0.2px;
-                }
-
-                .feed-actions .btn-action {
-                    height: 36px;
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 0.8rem;
-                    font-weight: 600;
-                    padding: 0 0.85rem;
-                    border-radius: 6px;
-                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-                    transition: all 0.2s ease;
-                    text-decoration: none;
-                    border: none;
-                }
-
-                .btn-action-blue {
-                    background-color: #1976d2 !important;
-                    color: #ffffff !important;
-                }
-                .btn-action-blue:hover {
-                    background-color: #123c8c !important;
-                    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.3);
-                }
-
-                .btn-action-green {
-                    background-color: #2e7d32 !important;
-                    color: #ffffff !important;
-                }
-                .btn-action-green:hover {
-                    background-color: #1b5e20 !important;
-                    box-shadow: 0 4px 8px rgba(46, 125, 50, 0.3);
-                }
-
-                .btn-action-red {
-                    background-color: #d32f2f !important;
-                    color: #ffffff !important;
-                }
-                .btn-action-red:hover {
-                    background-color: #c62828 !important;
-                    box-shadow: 0 4px 8px rgba(211, 47, 47, 0.3);
-                }
-
-                .feed-search-form {
-                    margin: 0;
-                }
-
-                .feed-search-group {
-                    width: 240px;
-                }
-
-                .feed-search-group .form-control {
-                    height: 36px;
-                    font-size: 0.8rem;
-                    border: 1px solid #ced4da;
-                    border-top-left-radius: 6px;
-                    border-bottom-left-radius: 6px;
-                    padding: 0.25rem 0.75rem;
-                    line-height: normal;
-                }
-
-                .feed-search-group .form-control:focus {
-                    border-color: #1976d2;
-                    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.15);
-                }
-
-                .feed-search-group .btn-search {
-                    height: 36px;
-                    font-size: 0.8rem;
-                    font-weight: 600;
-                    background-color: #ffd21f;
-                    color: #123c8c;
-                    border: 1px solid #ffd21f;
-                    border-top-right-radius: 6px;
-                    border-bottom-right-radius: 6px;
-                    padding: 0 0.85rem;
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    line-height: 1;
-                    transition: background 0.2s ease, color 0.2s ease;
-                }
-
-                .feed-search-group .btn-search:hover {
-                    background-color: #123c8c;
-                    border-color: #123c8c;
-                    color: #ffffff;
-                }
-
-                .post-clamp-text {
-                    display: -webkit-box;
-                    -webkit-line-clamp: 4;
-                    -webkit-box-orient: vertical;
-                    overflow: hidden;
-                }
-
-                @media (max-width: 767px) {
-                    .feed-header-wrapper {
-                        flex-direction: column;
-                        align-items: stretch !important;
-                        gap: 0.75rem;
-                    }
-
-                    .feed-header-left {
-                        width: 100%;
-                        justify-content: space-between;
-                    }
-
-                    .feed-search-group {
-                        width: 100%;
-                    }
-
-                    .feed-actions {
-                        flex-wrap: nowrap;
-                    }
-
-                    .feed-actions .btn-action {
-                        padding: 0 0.65rem;
-                    }
-                }
-            </style>
-
-            <!-- HEADER -->
-            <div class="card p-3 shadow-sm mb-4 feed-header-card">
-                <div class="d-flex align-items-center justify-content-between feed-header-wrapper">
-
-                    <!-- Left Side: Title & Colored Action Buttons -->
-                    <div class="feed-header-left d-flex align-items-center gap-2">
-                        <h5 class="mb-0 fw-bold feed-header-title me-1">Social Feed</h5>
-
-                        <div class="feed-actions d-flex align-items-center gap-2">
-                            <a href="{% url 'club:newpost' %}" class="btn-action btn-action-blue">
-                                ➕ Post
-                            </a>
-                            <a href="{% url 'club:mypost' %}" class="btn-action btn-action-green">
-                                📄 My Posts
-                            </a>
-                            <a href="{% url 'club:signout' %}" class="btn-action btn-action-red" title="Logout">
-                                🚪 Logout
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Right Side: Search Input & Button -->
-                    <form method="GET" action="{% url 'club:search_users' %}" class="feed-search-form">
-                        <div class="input-group feed-search-group">
-                            <input 
-                                type="search" 
-                                name="q" 
-                                class="form-control" 
-                                placeholder="Search users..." 
-                                aria-label="Search users"
-                                value="{{ request.GET.q|default:'' }}"
-                            >
-                            <button class="btn btn-search" type="submit">
-                                Search
-                            </button>
-                        </div>
-                    </form>
-
-                </div>
-            </div>
-
-            <!-- POSTS LOOP -->
-            {% for post in posts %}
-            <div class="card shadow-sm mb-4 post-card" id="post-card-{{ post.id }}">
-
-                <!-- AUTHOR INFO & ACTIONS (EDIT & DELETE) -->
-                <div class="card-header bg-white border-bottom-0 d-flex justify-content-between align-items-center pt-3 px-3">
-                    <div class="d-flex align-items-center">
-                        <a href="{% url 'club:profile_view' post.author.username %}" class="text-decoration-none text-dark d-flex align-items-center">
-    
-    <!-- Unified Poster Avatar -->
-    <img src="{{ post.author.avatar_url }}" alt="{{ post.author.username }}" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
-
-    <div>
-        <h6 class="mb-0 fw-bold small">{{ post.author.get_full_name|default:post.author.username }}</h6>
-        <span class="text-muted" style="font-size: 0.75rem;">{{ post.created_at|date:"F d, Y h:i A" }}</span>
-    </div>
-</a>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <!-- EDIT BUTTON (AUTHOR ONLY) -->
-                        {% if request.user == post.author %}
-                        <button type="button" class="btn btn-link btn-sm text-secondary text-decoration-none p-0" onclick="toggleInlineEdit({{ post.id }})">
-                            ✏️ Edit
-                        </button>
-                        {% endif %}
-
-                        <!-- DELETE BUTTON (AUTHOR ONLY) -->
-                        {% if request.user == post.author %}
-                        <form method="post" action="{% url 'club:delete_post' post.id %}" onsubmit="return confirm('Delete this post?');" class="m-0">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">🗑️ Delete</button>
-                        </form>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <!-- POST DISPLAY VIEW -->
-                <div class="px-3 pt-1" id="post-view-{{ post.id }}">
-                    {% if post.title %}<h6 class="fw-bold mb-1">{{ post.title }}</h6>{% endif %}
-                    {% if post.content %}
-                    <div class="text-secondary small mb-2 post-clamp-text" style="line-height: 1.5; white-space: pre-line;">{{ post.content|linebreaksbr }}</div>
-                    {% endif %}
-                    <div class="mb-2">
-                        <a href="{% url 'club:post_detail' post.id %}" class="small text-decoration-none fw-semibold">Read post in detail &rarr;</a>
-                    </div>
-                </div>
-
-                <!-- INLINE EDIT FORM (HIDDEN BY DEFAULT - AUTHOR ONLY) -->
-                {% if request.user == post.author %}
-                <div class="px-3 pt-2" id="post-edit-{{ post.id }}" style="display: none;">
-                    <form method="post" action="{% url 'club:edit_post' post.id %}">
-                        {% csrf_token %}
-                        <div class="mb-2">
-                            <label class="form-label fw-semibold small mb-1">Title</label>
-                            <input type="text" name="title" class="form-control form-control-sm" value="{{ post.title|default:'' }}">
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label fw-semibold small mb-1">Content</label>
-                            <textarea name="content" class="form-control form-control-sm" rows="4">{{ post.content }}</textarea>
-                        </div>
-                        <div class="d-flex justify-content-end gap-2 mb-2">
-                            <button type="button" class="btn btn-light btn-sm" onclick="toggleInlineEdit({{ post.id }})">Cancel</button>
-                            <button type="submit" class="btn btn-primary btn-sm fw-bold">Save Changes</button>
-                        </div>
-                    </form>
-                </div>
-                {% endif %}
-
-                <!-- ATTACHMENTS -->
-                {% if post.image %}
-                <div class="px-3 pb-2">
-                    <img src="{{ post.image.url }}" class="img-fluid rounded border w-100" style="max-height: 200px; object-fit: cover;">
-                </div>
-                {% endif %}
-
-                {% if post.video %}
-                <div class="px-3 pb-2">
-                    <video controls class="w-100 rounded border" style="max-height: 220px; object-fit: cover;">
-                        <source src="{{ post.video.url }}">
-                    </video>
-                </div>
-                {% endif %}
-
-                <!-- STATS INDICATOR -->
-                <div class="px-3 pb-2 text-muted border-bottom" style="font-size: 0.8rem;">
-                    ❤️ <span id="like-count-{{ post.id }}">{{ post.total_likes }}</span> &nbsp;•&nbsp; 
-                    🔗 <span id="share-count-{{ post.id }}">{{ post.total_shares|default:0 }}</span> shares &nbsp;•&nbsp; 
-                    👁 {{ post.views }} views
-                </div>
-
-                <!-- ACTIONS -->
-                <div class="card-footer bg-white d-flex justify-content-around py-2">
-                    <button class="btn btn-link btn-sm text-decoration-none text-secondary {% if request.user in post.likes.all %}text-danger fw-bold{% endif %}" onclick="likePost({{ post.id }}, this)">❤️ Like</button>
-                    <button class="btn btn-link btn-sm text-decoration-none text-secondary" onclick="toggleComments({{ post.id }})">💬 Comment</button>
-                    <button class="btn btn-link btn-sm text-decoration-none text-secondary" onclick="toggleShareBox({{ post.id }})">🔗 Share</button>
-                </div>
-
-                <!-- INLINE SHARE BOX -->
-                <div id="shareBox-{{ post.id }}" class="p-3 bg-light border-top" style="display:none;">
-                    <div class="fw-bold small mb-2">Share this post:</div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button class="btn btn-light btn-sm" onclick="openShareModal({{ post.id }}, '{{ request.scheme }}://{{ request.get_host }}{% url 'club:post_detail' post.id %}')">🔗 Share</button>
-                        <button class="btn btn-primary btn-sm" onclick="shareToPlatform({{ post.id }}, 'facebook', '{{ request.scheme }}://{{ request.get_host }}{% url 'club:post_detail' post.id %}', '{{ post.title|default:post.content|truncatechars:100|escapejs }}')">Facebook</button>
-                        <button class="btn btn-dark btn-sm" onclick="shareToPlatform({{ post.id }}, 'x', '{{ request.scheme }}://{{ request.get_host }}{% url 'club:post_detail' post.id %}', '{{ post.title|default:post.content|truncatechars:100|escapejs }}')">X</button>
-                        <button class="btn btn-primary btn-sm" style="background-color: #0077b5;" onclick="shareToPlatform({{ post.id }}, 'linkedin', '{{ request.scheme }}://{{ request.get_host }}{% url 'club:post_detail' post.id %}', '{{ post.title|default:post.content|truncatechars:100|escapejs }}')">LinkedIn</button>
-                        <button class="btn btn-success btn-sm" onclick="shareToPlatform({{ post.id }}, 'whatsapp', '{{ request.scheme }}://{{ request.get_host }}{% url 'club:post_detail' post.id %}', '{{ post.title|default:post.content|truncatechars:100|escapejs }}')">WhatsApp</button>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="copyPostLink({{ post.id }}, '{{ request.scheme }}://{{ request.get_host }}{% url 'club:post_detail' post.id %}')">📋 Copy Link</button>
-                    </div>
-                </div>
-
-                <!-- COMMENTS SECTION -->
-                <div id="comments-{{ post.id }}" class="p-3 border-top" style="display:none; background-color: #fafbfc;">
-                    <form onsubmit="addComment(event, {{ post.id }})">
-                        <div class="input-group input-group-sm mb-2">
-                            <input type="text" id="comment-input-{{ post.id }}" class="form-control" placeholder="Write a comment..." required>
-                            <button class="btn btn-primary" type="submit">Post</button>
-                        </div>
-                    </form>
-                    <div id="comment-list-{{ post.id }}" class="small">
-                        {% for comment in post.comments.all %}
-                        <div class="bg-white border p-2 rounded mb-1 shadow-sm">
-                            <strong>{{ comment.author.username }}</strong>: {{ comment.content }}
-                        </div>
-                        {% empty %}
-                        <span class="text-muted empty-msg">No comments yet.</span>
-                        {% endfor %}
-                    </div>
-                </div>
-
-            </div>
-            {% empty %}
-            <div class="alert alert-info text-center shadow-sm">
-                No posts available yet.
-            </div>
+      <div class="sk-panel sk-panel--pink p-2">
+        <h2 class="text-[11px] font-extrabold uppercase tracking-wider mb-1 mt-0" style="color: #e91e63;">
+          Wiki Index &amp; Books
+        </h2>
+        <div class="grid grid-cols-2 gap-1 text-[10px] font-semibold mb-1.5">
+          <a href="{% url 'club:careers' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 hover:bg-blue-50 no-underline" style="color: #123c8c;">Careers</a>
+          <a href="{% url 'club:marketer_list' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 hover:bg-blue-50 no-underline" style="color: #123c8c;">Marketers</a>
+          <a href="{% url 'club:stencilbooks' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 hover:bg-pink-50 no-underline" style="color: #e91e63;">Books (₦)</a>
+          <a href="{% url 'club:cart' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 hover:bg-pink-50 no-underline" style="color: #e91e63;">Cart</a>
+        </div>
+        {% if featured_books %}
+          <div class="space-y-1">
+            {% for book in featured_books|slice:":2" %}
+              <a href="{% url 'club:book_detail' pk=book.pk %}" class="flex items-center justify-between px-2 py-1 rounded bg-slate-50 border border-slate-200 text-[10px] no-underline">
+                <span class="font-bold text-slate-800 truncate pr-1">{{ book.title }}</span>
+                <span class="font-extrabold shrink-0" style="color: #123c8c;">₦{{ book.rrp_price }}</span>
+              </a>
             {% endfor %}
+          </div>
+        {% endif %}
+      </div>
 
-        </main>
+      <div class="sk-panel p-2">
+        <span class="inline-block text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded mb-1" style="background: #ffd21f; color: #123c8c;">
+          {{ money_of_day.tag|default_if_none:"Did You Know?"|default:"Did You Know?" }}
+        </span>
+        <div class="text-[11px] font-extrabold text-slate-900">{{ money_of_day.term }}</div>
+        <p class="text-[10px] text-slate-700 leading-snug mt-0.5 mb-0">
+          {{ money_of_day.summary }}
+        </p>
+      </div>
 
-        <!-- RIGHT SIDEBAR -->
-        <aside class="col-lg-3 col-md-12 order-3">
-            <div class="sticky-top" style="top: 20px;">
+      <!-- 1. FINANCE EVENTS REEL: LIVE CLICKABLE IMAGES OPENING FINANCIAL EVENTS WITH KIDS & YOUTHS (LEFT) -->
+      <div class="sk-panel p-2">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
+            Finance Events Reel
+          </h2>
+          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">
+            Live Events
+          </span>
+        </div>
 
-                <!-- CUSTOM CSS FOR RIGHT SIDEBAR STYLING -->
-                <style>
-                    .sidebar-card {
-                        background: #ffffff;
-                        border: 1px solid rgba(226, 232, 240, 0.8);
-                        border-radius: 16px;
-                        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-                        transition: transform 0.25s ease, box-shadow 0.25s ease;
-                    }
-                    .sidebar-card:hover {
-                        transform: translateY(-2px);
-                        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
-                    }
+        <a
+          id="skFinanceEventLink"
+          href="https://www.globalmoneyweek.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block sk-event-video-box mb-1.5 no-underline"
+        >
+          <img
+            id="skFinanceEventImg"
+            src="{% static 'image/smartkids_logo.png' %}"
+            alt="Global Money Week & Youth Finance Events"
+          >
+        </a>
 
-                    .portal-card {
-                        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-                        border-top: 4px solid #123c8c;
-                    }
+        <a
+          id="skFinanceEventCaption"
+          href="https://www.globalmoneyweek.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block text-[10px] font-bold text-slate-800 truncate mb-0.5 no-underline hover:underline"
+        >
+          Global Money Week — Kids &amp; Youth Finance Events
+        </a>
+        <div class="flex items-center justify-between gap-1 text-[10px] text-slate-500">
+          <span id="skFinanceEventMeta" class="truncate">Click image for youth finance events</span>
+          <a href="{% url 'club:financeliteracy' %}" class="font-bold no-underline shrink-0" style="color: #1976d2;">
+            Finance →
+          </a>
+        </div>
+      </div>
 
-                    .btn-portal-common {
-                        border-radius: 10px;
-                        padding: 0.55rem 1rem;
-                        font-size: 0.825rem;
-                        transition: all 0.2s ease;
-                    }
+      <!-- 2. BANKS PROMOTIONAL OFFERS WIDGET: NIGERIAN BANKS, MICROFINANCE & FINTECH FADE IN/OUT (LEFT) -->
+      <div class="sk-panel sk-panel--gold p-2">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
+            Bank Promos &amp; Offers
+          </h2>
+          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
+            NG Banks &amp; Fintech
+          </span>
+        </div>
 
-                    .btn-portal-student {
-                        background-color: #123c8c;
-                        color: #ffffff;
-                        border: none;
-                    }
-                    .btn-portal-student:hover {
-                        background-color: #0b2559;
-                        color: #ffffff;
-                        box-shadow: 0 4px 12px rgba(18, 60, 140, 0.25);
-                    }
-
-                    .btn-portal-teacher {
-                        background-color: #0284c7;
-                        color: #ffffff;
-                        border: none;
-                    }
-                    .btn-portal-teacher:hover {
-                        background-color: #0369a1;
-                        color: #ffffff;
-                        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
-                    }
-
-                    .btn-portal-parent {
-                        background-color: #059669;
-                        color: #ffffff;
-                        border: none;
-                    }
-                    .btn-portal-parent:hover {
-                        background-color: #047857;
-                        color: #ffffff;
-                        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
-                    }
-
-                    .btn-portal-school {
-                        background-color: #ffffff;
-                        color: #1e293b;
-                        border: 1px solid #cbd5e1;
-                    }
-                    .btn-portal-school:hover {
-                        background-color: #f1f5f9;
-                        color: #0f172a;
-                        border-color: #94a3b8;
-                    }
-
-                    .contributor-item {
-                        border-radius: 10px;
-                        padding: 6px 8px;
-                        transition: background-color 0.2s ease;
-                    }
-                    .contributor-item:hover {
-                        background-color: #f8fafc;
-                    }
-                    .avatar-ring {
-                        box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #e2e8f0;
-                        transition: box-shadow 0.2s ease;
-                    }
-                    .contributor-item:hover .avatar-ring {
-                        box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #ffd21f;
-                    }
-                    .post-badge {
-                        background-color: #e2e8f0;
-                        color: #334155;
-                        font-weight: 600;
-                    }
-
-                    .whatsapp-card {
-                        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-                        border: 1px solid #bbf7d0;
-                    }
-                    .btn-whatsapp-custom {
-                        background: linear-gradient(135deg, #25D366 0%, #1da851 100%);
-                        color: #ffffff;
-                        border: none;
-                        border-radius: 10px;
-                        padding: 0.6rem 1rem;
-                        font-size: 0.85rem;
-                        box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
-                        transition: all 0.2s ease;
-                    }
-                    .btn-whatsapp-custom:hover {
-                        background: linear-gradient(135deg, #1da851 0%, #178540 100%);
-                        color: #ffffff;
-                        box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
-                    }
-                </style>
-
-                <!-- 1. PORTAL ACCESS WIDGET -->
-                <div class="card p-3 mb-3 sidebar-card portal-card">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2" style="letter-spacing: -0.3px;">
-                            <span class="p-1 rounded-2 bg-light text-primary fs-6">🔑</span> Portal Access
-                        </h6>
-                        <span class="badge rounded-pill bg-primary-subtle text-primary fw-normal" style="font-size: 0.65rem;">Quick Links</span>
-                    </div>
-                    <div class="d-grid gap-2">
-                        <a href="{% url 'club:student_login' %}" class="btn btn-portal-student btn-portal-common fw-bold d-flex align-items-center justify-content-center gap-2">
-                            🎓 Student Login
-                        </a>
-                        <a href="{% url 'club:teacher_login' %}" class="btn btn-portal-student btn-portal-common fw-bold d-flex align-items-center justify-content-center gap-2">
-                            👨‍🏫 Teacher Login
-                        </a>
-                        
-                        <a href="{% url 'club:school_login' %}" class="btn btn-portal-student btn-portal-common fw-bold d-flex align-items-center justify-content-center gap-2">
-                            🏫 School Login
-                        </a>
-                        <a href="{% url 'club:parent_login' %}" class="btn btn-portal-student btn-portal-common fw-bold d-flex align-items-center justify-content-center gap-2">
-                            👨‍👩‍👧 Parent Login
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 2. CONTRIBUTORS WIDGET -->
-                <div class="card p-3 mb-3 sidebar-card">
-                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
-                        <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2" style="letter-spacing: -0.3px;">
-                            <span class="p-1 rounded-2 bg-light text-warning fs-6">✍️</span> Contributors
-                        </h6>
-                        <span class="badge bg-light text-muted border fw-normal" style="font-size: 0.68rem;">Active Authors</span>
-                    </div>
-                    
-                    <div class="contributors-list">
-                        {% regroup posts by author as author_list %}
-                        {% for group in author_list %}
-                            <div class="d-flex align-items-center justify-content-between contributor-item mb-1">
-                                <a href="{% url 'club:profile_view' group.grouper.username %}" class="text-decoration-none text-dark d-flex align-items-center gap-2 text-truncate me-2">
-                                    {% if group.grouper.studentprofile.avatar %}
-                                        <img src="{{ group.grouper.studentprofile.avatar.url }}" alt="{{ group.grouper.username }}" class="rounded-circle avatar-ring" style="width: 34px; height: 34px; object-fit: cover;">
-                                    {% elif group.grouper.school_profile.avatar %}
-                                        <img src="{{ group.grouper.school_profile.avatar.url }}" alt="{{ group.grouper.username }}" class="rounded-circle avatar-ring" style="width: 34px; height: 34px; object-fit: cover;">
-                                    {% elif group.grouper.teacher_profile.avatar %}
-                                        <img src="{{ group.grouper.teacher_profile.avatar.url }}" alt="{{ group.grouper.username }}" class="rounded-circle avatar-ring" style="width: 34px; height: 34px; object-fit: cover;">
-                                    {% elif group.grouper.parent_profile.avatar %}
-                                        <img src="{{ group.grouper.parent_profile.avatar.url }}" alt="{{ group.grouper.username }}" class="rounded-circle avatar-ring" style="width: 34px; height: 34px; object-fit: cover;">
-                                    {% else %}
-                                        <img src="{% static 'image/default_avatar.png' %}" alt="Default Avatar" class="rounded-circle avatar-ring" style="width: 34px; height: 34px; object-fit: cover;">
-                                    {% endif %}
-                                    <span class="fw-semibold small text-truncate" style="color: #1e293b; font-size: 0.825rem;">
-                                        {{ group.grouper.get_full_name|default:group.grouper.username }}
-                                    </span>
-                                </a>
-                                <span class="badge rounded-pill post-badge" style="font-size: 0.68rem;">
-                                    {{ group.list|length }} post{% if group.list|length > 1 %}s{% endif %}
-                                </span>
-                            </div>
-                        {% empty %}
-                            <div class="text-muted small text-center py-3">No contributors yet.</div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <!-- 3. WHATSAPP DIRECT CHAT WIDGET -->
-                <div class="card p-3 mb-3 sidebar-card whatsapp-card">
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <div class="bg-white p-1 rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 32px; height: 32px;">
-                            <i class="bi bi-whatsapp text-success fs-5"></i>
-                        </div>
-                        <h6 class="fw-bold mb-0 text-dark">Need Help?</h6>
-                    </div>
-                    <p class="text-muted small mb-3">Chat directly with our team on WhatsApp for instant assistance.</p>
-                    <a href="https://wa.me/2348000000000" target="_blank" class="btn btn-whatsapp-custom fw-semibold d-flex align-items-center justify-content-center gap-2 w-100">
-                        <i class="bi bi-whatsapp"></i> Contact Support
-                    </a>
-                </div>
-
+        <div id="skBankPromoFadeBox" class="sk-bank-fade-box mb-1">
+          <div class="sk-bank-fade-slide is-active">
+            <div class="flex items-center gap-2">
+              <img src="{% static 'image/smartkids_logo.png' %}" alt="GTBank / Access / Zenith Junior Saver" style="width:34px;height:34px;border-radius:6px;object-fit:contain;background:#ffffff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;">
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold text-slate-900 truncate">GTBank • Access • Zenith Junior Saver</div>
+                <div class="text-[9px] font-bold truncate" style="color: #1976d2;">Commercial Banks (₦)</div>
+              </div>
             </div>
-        </aside>
+            <div class="text-[10px] text-slate-700 leading-snug">Youth &amp; kiddies savings accounts with zero opening fees and school money workshops.</div>
+          </div>
+          <div class="sk-bank-fade-slide">
+            <div class="flex items-center gap-2">
+              <img src="{% static 'image/smartkids_logo.png' %}" alt="LAPO / AB Microfinance" style="width:34px;height:34px;border-radius:6px;object-fit:contain;background:#ffffff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;">
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold text-slate-900 truncate">LAPO &amp; AB Microfinance Banks</div>
+                <div class="text-[9px] font-bold truncate" style="color: #e91e63;">Microfinance Banks (MFB)</div>
+              </div>
+            </div>
+            <div class="text-[10px] text-slate-700 leading-snug">Community savings targets, parent-backed micro-savers, and small enterprise literacy.</div>
+          </div>
+          <div class="sk-bank-fade-slide">
+            <div class="flex items-center gap-2">
+              <img src="{% static 'image/smartkids_logo.jpeg' %}" alt="Kuda / PiggyVest / Cowrywise" style="width:34px;height:34px;border-radius:6px;object-fit:contain;background:#ffffff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;">
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold text-slate-900 truncate">Kuda • PiggyVest • Cowrywise</div>
+                <div class="text-[9px] font-bold truncate" style="color: #15803d;">Nigerian Fintech Apps</div>
+              </div>
+            </div>
+            <div class="text-[10px] text-slate-700 leading-snug">Automated goal vaults, pocket-money tracking, and early compound-interest habits.</div>
+          </div>
+        </div>
 
-    </div>
+        <div class="mt-1 pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px]">
+          <span class="text-slate-500 truncate">Fading bank &amp; fintech offers</span>
+          <a href="{% url 'club:partner_application' %}" class="font-extrabold no-underline shrink-0" style="color: #e91e63;">
+            Sponsor Offer →
+          </a>
+        </div>
+      </div>
+
+      <!-- EXTRA LEFT WIDGETS (SAVINGS CHALLENGE & STENCIL BOOK CLUB) TO MAINTAIN ZERO SPACE -->
+      <div class="sk-panel p-2">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
+            Savings &amp; Money Habits
+          </h2>
+          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-900 shrink-0">₦</span>
+        </div>
+        <p class="text-[10px] text-slate-700 leading-snug mb-1.5">
+          Track weekly allowance goals, needs vs. wants, and school club savings milestones.
+        </p>
+        <div class="flex items-center justify-between gap-1 text-[10px]">
+          <a href="{% url 'club:savings' %}" class="font-bold no-underline truncate" style="color: #1976d2;">Savings Hub →</a>
+          <a href="{% url 'club:investment' %}" class="font-bold no-underline truncate" style="color: #e91e63;">Investing →</a>
+        </div>
+      </div>
+
+      <div class="sk-panel sk-panel--pink p-2">
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
+              Clubhouse Quick Actions
+            </h2>
+            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">Hub</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1 text-[10px] font-semibold mb-1.5">
+            <a href="{% url 'club:financeliteracy' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 no-underline" style="color: #123c8c;">Finance Club</a>
+            <a href="{% url 'club:digitalentrepreneurship' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 no-underline" style="color: #123c8c;">SmartTech</a>
+            <a href="{% url 'club:characterbuilding' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 no-underline" style="color: #e91e63;">TeensTVAfrique</a>
+            <a href="{% url 'club:contact' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 no-underline" style="color: #e91e63;">Help Desk</a>
+          </div>
+        </div>
+        <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px]">
+          <span class="text-slate-500 truncate">All club portals</span>
+          <a href="{% url 'club:about' %}" class="font-bold no-underline shrink-0" style="color: #123c8c;">About →</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STREAM: COMPACT PAGINATED FEED -->
+    <section id="clubhouse-hypermedia-stream" class="space-y-1.5 w-full">
+      {% include "club/partials/clubhouse_stream.html" %}
+    </section>
+
+    <!-- RIGHT SIDE: SIGN IN, CONTRIBUTORS, WHATSAPP, SCHOOLS ADS, GLOBAL KIDS INNOVATIONS & EXTRA FILLERS -->
+    <aside class="sk-rail-right">
+
+      <!-- 1. SIGN IN WIDGET (STUDENT, TEACHER, SCHOOL, PARENT -> *_login + REGISTER LINK) -->
+      <div class="sk-panel p-2">
+        <h2 class="text-[11px] font-extrabold uppercase tracking-wider mb-1 mt-0" style="color: #123c8c;">
+          Sign In
+        </h2>
+
+        {% if request.user.is_authenticated %}
+          <div class="p-1.5 rounded bg-blue-50 border border-blue-200 text-[11px] mb-1.5">
+            <div class="font-bold text-slate-900 truncate">{{ request.user.username }}</div>
+            <div class="text-[10px] text-slate-600 capitalize truncate">{{ request.user.user_type|default_if_none:"member"|default:"member" }}</div>
+          </div>
+          <div class="flex gap-1">
+            <a href="{% url 'club:self_profile' %}" class="flex-1 text-center px-2 py-1 rounded text-[10px] font-bold text-white no-underline truncate" style="background: #1976d2;">
+              Profile
+            </a>
+            <a href="{% url 'club:signout' %}" class="flex-1 text-center px-2 py-1 rounded text-[10px] font-bold no-underline border border-slate-300 text-slate-700 truncate">
+              Sign Out
+            </a>
+          </div>
+        {% else %}
+          <div class="grid grid-cols-2 gap-1 mb-1.5">
+            <a
+              href="{% url 'club:student_login' %}"
+              onclick="skSwitchRoleLogin('student', this, false)"
+              class="sk-role-tab sk-pill-active block truncate text-center px-1.5 py-1 rounded text-[10px] font-bold border no-underline cursor-pointer"
+            >
+              Student
+            </a>
+            <a
+              href="{% url 'club:teacher_login' %}"
+              onclick="skSwitchRoleLogin('teacher', this, false)"
+              class="sk-role-tab block truncate text-center px-1.5 py-1 rounded text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-700 no-underline cursor-pointer"
+            >
+              Teacher
+            </a>
+            <a
+              href="{% url 'club:school_login' %}"
+              onclick="skSwitchRoleLogin('school', this, false)"
+              class="sk-role-tab block truncate text-center px-1.5 py-1 rounded text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-700 no-underline cursor-pointer"
+            >
+              School
+            </a>
+            <a
+              href="{% url 'club:parent_login' %}"
+              onclick="skSwitchRoleLogin('parent', this, false)"
+              class="sk-role-tab block truncate text-center px-1.5 py-1 rounded text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-700 no-underline cursor-pointer"
+            >
+              Parent
+            </a>
+          </div>
+
+          <form id="sk-role-login-form" method="post" action="{% url 'club:student_login' %}" class="space-y-1">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" required class="w-full px-2 py-1 rounded border border-slate-300 text-[11px] text-slate-800">
+            <input type="password" name="password" placeholder="Password" required class="w-full px-2 py-1 rounded border border-slate-300 text-[11px] text-slate-800">
+            <button type="submit" id="sk-role-login-submit" class="w-full py-1 rounded text-[11px] font-extrabold text-white border-0 cursor-pointer" style="background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%);">
+              Sign In
+            </button>
+          </form>
+
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] mt-1 pt-1 border-t border-slate-100">
+            <a id="sk-role-register-link" href="{% url 'club:studentregister' %}" class="font-bold no-underline truncate" style="color: #e91e63;">
+              Create Student Account
+            </a>
+            <a href="{% url 'club:admin_login' %}" class="font-semibold no-underline shrink-0" style="color: #123c8c;">
+              Admin
+            </a>
+          </div>
+        {% endif %}
+      </div>
+<div class="sk-panel p-2" id="skSchoolsSpotlightWidget">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
+            Schools Spotlight &amp; Ads
+          </h2>
+          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(25, 118, 210, 0.12); color: #1976d2;">
+            Live Showcase
+          </span>
+        </div>
+
+        <style>
+          #skSchoolsSpotlightWidget .sk-facility-stage {
+            position: relative;
+            width: 100%;
+            height: 118px;
+            border-radius: 7px;
+            overflow: hidden;
+            background: #0f294a;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 6px;
+          }
+          #skSchoolsSpotlightWidget .sk-facility-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: scale(1.03);
+            transition: opacity 0.9s ease-in-out, transform 4.5s ease-out;
+            pointer-events: none;
+          }
+          #skSchoolsSpotlightWidget .sk-facility-slide.is-active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+            z-index: 1;
+          }
+          #skSchoolsSpotlightWidget .sk-facility-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+          }
+          #skSchoolsSpotlightWidget .sk-facility-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 14px 7px 5px;
+            background: linear-gradient(0deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0) 100%);
+            color: #ffffff;
+          }
+          #skSchoolsSpotlightWidget .sk-facility-tag {
+            display: inline-block;
+            font-size: 8.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #ffd21f;
+            line-height: 1.1;
+          }
+          #skSchoolsSpotlightWidget .sk-facility-name {
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        </style>
+
+        <!-- REAL-TIME FADING TOP SCHOOLS & FACILITIES SHOWCASE -->
+        <div class="sk-facility-stage" aria-live="polite" aria-label="Top schools and facilities showcase">
+          <div class="sk-facility-slide is-active">
+            <img src="{% static 'image/finliteracy1.jpg' %}" alt="Smart Finance & Leadership Hub">
+            <div class="sk-facility-caption">
+              <span class="sk-facility-tag">Finance &amp; Leadership Hub</span>
+              <div class="sk-facility-name">Student Investment Club Lab</div>
+            </div>
+          </div>
+
+          <div class="sk-facility-slide">
+            <img src="{% static 'image/digital02.jpeg' %}" alt="Modern STEM & ICT Laboratory">
+            <div class="sk-facility-caption">
+              <span class="sk-facility-tag">STEM &amp; ICT Facility</span>
+              <div class="sk-facility-name">Digital Coding &amp; Innovation Studio</div>
+            </div>
+          </div>
+
+          <div class="sk-facility-slide">
+            <img src="{% static 'image/digital03.jpeg' %}" alt="Interactive Learning & Seminar Hall">
+            <div class="sk-facility-caption">
+              <span class="sk-facility-tag">Campus Seminar Hall</span>
+              <div class="sk-facility-name">Mentorship &amp; Youth Pitch Arena</div>
+            </div>
+          </div>
+
+          <div class="sk-facility-slide">
+            <img src="{% static 'image/digital04.jpeg' %}" alt="Stencil & Resource Library">
+            <div class="sk-facility-caption">
+              <span class="sk-facility-tag">Workbook &amp; Reading Room</span>
+              <div class="sk-facility-name">Classroom Stencil Library (₦)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 text-[10px]">
+          <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
+            <div class="font-extrabold text-slate-900">Admissions &amp; Finance Clubs Open</div>
+            <div class="text-slate-700 leading-snug">Spotlight your school's admissions, financial literacy club, and student leadership programs.</div>
+          </div>
+          <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
+            <div class="font-extrabold text-slate-900">Classroom Stencil Packs (₦)</div>
+            <div class="text-slate-700 leading-snug">Equip pupils with practical money &amp; character workbooks across terms.</div>
+          </div>
+        </div>
+
+        <div class="mt-1.5 pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px]">
+          <a href="{% url 'club:schoolregister' %}" class="font-bold no-underline truncate" style="color: #1976d2;">
+            Enroll School
+          </a>
+          <a href="{% url 'club:partner_application' %}" class="font-extrabold no-underline shrink-0" style="color: #e91e63;">
+            Advertise School →
+          </a>
+        </div>
+
+        <script>
+          (function () {
+            const root = document.getElementById('skSchoolsSpotlightWidget');
+            if (!root) return;
+            const slides = Array.from(root.querySelectorAll('.sk-facility-slide'));
+            if (slides.length < 2) return;
+
+            let current = 0;
+            const fadeMs = 900;
+            const holdMs = 3600;
+
+            setInterval(function () {
+              const outgoing = slides[current];
+              current = (current + 1) % slides.length;
+              const incoming = slides[current];
+
+              outgoing.classList.remove('is-active');
+              setTimeout(function () {
+                if (!incoming.classList.contains('is-active')) {
+                  incoming.classList.add('is-active');
+                }
+              }, Math.round(fadeMs * 0.45));
+            }, holdMs);
+          })();
+        </script>
+      </div>
+
+      <!-- 2. CONTRIBUTORS WIDGET (AUTO-ADJUSTABLE HEIGHT SO IT DOES NOT GROW UNNECESSARILY LONG) -->
+      <div class="sk-panel sk-panel--pink p-2">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
+            Contributors
+          </h2>
+          <a href="{% url 'club:search_users' %}" class="text-[10px] font-bold no-underline shrink-0" style="color: #123c8c;">
+            All
+          </a>
+        </div>
+
+        {% if recent_members %}
+          <div class="sk-contributors-scroll space-y-1">
+            {% for member in recent_members|slice:":6" %}
+              <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded bg-slate-50 border border-slate-200 text-[11px]">
+                <a href="{% url 'club:profile_view' username=member.username %}" class="font-bold no-underline truncate" style="color: #123c8c;">
+                  {{ member.username }}
+                </a>
+                <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded shrink-0" style="background: rgba(233, 30, 99, 0.1); color: #e91e63;">
+                  {{ member.user_type|default_if_none:"member"|default:"member" }}
+                </span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-[10px] text-slate-600 m-0">
+            Active students, teachers, parents, and schools.
+          </p>
+        {% endif %}
+      </div>
+
+      <!-- 3. WHATSAPP WIDGET -->
+      <div class="sk-panel sk-panel--green p-2">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
+            WhatsApp Desk
+          </h2>
+          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-green-100 text-green-800 shrink-0">
+            Lagos
+          </span>
+        </div>
+        <p class="text-[10px] text-slate-700 leading-snug mb-1.5">
+          Clubs, book orders (₦), and school onboarding.
+        </p>
+        <a
+          href="https://wa.me/2349066386020?text=Hello%20SmartKids%20Africa%2C%20I%20would%20like%20assistance%20from%20the%20Clubhouse."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block w-full text-center py-1 rounded text-[11px] font-extrabold text-white no-underline truncate"
+          style="background: #16a34a;"
+        >
+          Chat on WhatsApp
+        </a>
+      </div>
+      
+
+      <!-- 5. CLICKABLE LIVE FEED ON CHILDREN'S INNOVATIONS, ENTREPRENEURSHIP & GLOBAL EVENTS (RIGHT) -->
+      <div class="sk-panel sk-panel--pink p-2" id="skGlobalKidsWidget">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
+            Global Kids Innovations &amp; Events
+          </h2>
+          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
+            Live Feed
+          </span>
+        </div>
+
+        <style>
+          #skGlobalKidsWidget .sk-kids-stage {
+            position: relative;
+            width: 100%;
+            height: 118px;
+            border-radius: 7px;
+            overflow: hidden;
+            background: #172554;
+            border: 1px solid #f9a8d4;
+            margin-bottom: 6px;
+            display: block;
+          }
+          #skGlobalKidsWidget .sk-kids-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: scale(1.03);
+            transition: opacity 0.9s ease-in-out, transform 4.5s ease-out;
+            pointer-events: none;
+          }
+          #skGlobalKidsWidget .sk-kids-slide.is-active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+            z-index: 1;
+          }
+          #skGlobalKidsWidget .sk-kids-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+          }
+          #skGlobalKidsWidget .sk-kids-badge {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: rgba(18, 60, 140, 0.88);
+            color: #ffd21f;
+            font-size: 8.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 2px 6px;
+            border-radius: 999px;
+          }
+          #skGlobalKidsWidget .sk-feed-sync {
+            transition: opacity 0.45s ease-in-out;
+          }
+          #skGlobalKidsWidget .sk-feed-sync.is-fading {
+            opacity: 0;
+          }
+        </style>
+
+        <!-- REAL-TIME FADING KID INNOVATIONS & REAL EVENTS -->
+        <a
+          id="skGlobalKidsFeedLink"
+          href="https://aiforgood.itu.int/event/robotics-for-good-youth-challenge-nigeria-lagos-state-2026/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="sk-kids-stage no-underline"
+          aria-live="polite"
+        >
+          <div class="sk-kids-slide is-active"
+               data-title="Robotics for Good &amp; ENJOY AI Youth Challenge"
+               data-meta="ITU AI for Good &amp; ENJOY AI robotics championships"
+               data-url="https://aiforgood.itu.int/event/robotics-for-good-youth-challenge-nigeria-lagos-state-2026/">
+            <img src="{% static 'image/digital02.jpeg' %}"
+                 onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.png' %}';"
+                 alt="Robotics for Good &amp; ENJOY AI Youth Challenge">
+            <span class="sk-kids-badge">Robotics &amp; AI</span>
+          </div>
+
+          <div class="sk-kids-slide"
+               data-title="Kids Innovation Challenge — Smartfarm &amp; AI"
+               data-meta="Student STEM &amp; IP showcase in Nigeria"
+               data-url="https://www.wipo.int/en/web/office-nigeria/w/news/2026/kids-innovation-challenge-2026-spotlights-young-innovators-with-wipo-support">
+            <img src="{% static 'image/finliteracy1.jpg' %}"
+                 onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.png' %}';"
+                 alt="Kids Innovation Challenge — Smartfarm &amp; AI">
+            <span class="sk-kids-badge">STEM Expo</span>
+          </div>
+
+          <div class="sk-kids-slide"
+               data-title="InnovateX &amp; Student Venture Pitch Challenge"
+               data-meta="Young innovators pitching fintech, edtech &amp; commerce"
+               data-url="https://nerdzfactory.org/opportunities/innovatex-2026-challenge-for-young-nigerian-innovators">
+            <img src="{% static 'image/digital03.jpeg' %}"
+                 onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.png' %}';"
+                 alt="InnovateX &amp; Student Venture Pitch Challenge">
+            <span class="sk-kids-badge">Youth Pitch</span>
+          </div>
+
+          <div class="sk-kids-slide"
+               data-title="World STEM Festival &amp; Youth Showcase"
+               data-meta="Hands-on engineering, maker &amp; cultural stages"
+               data-url="https://www.stemfestival.org/competitions/season-2026/">
+            <img src="{% static 'image/digital04.jpeg' %}"
+                 onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.png' %}';"
+                 alt="World STEM Festival &amp; Youth Showcase">
+            <span class="sk-kids-badge">Youth Stage</span>
+          </div>
+        </a>
+
+        <a
+          id="skGlobalKidsFeedTitle"
+          href="https://aiforgood.itu.int/event/robotics-for-good-youth-challenge-nigeria-lagos-state-2026/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="sk-feed-sync block text-[10px] font-bold text-slate-800 truncate mb-0.5 no-underline hover:underline"
+        >
+          Robotics for Good &amp; ENJOY AI Youth Challenge
+        </a>
+        <div class="flex items-center justify-between gap-1 text-[10px] text-slate-500">
+          <span id="skGlobalKidsFeedMeta" class="sk-feed-sync truncate">ITU AI for Good &amp; ENJOY AI robotics championships</span>
+          <a href="{% url 'club:digitalentrepreneurship' %}" class="font-bold no-underline shrink-0" style="color: #e91e63;">
+            SmartTech →
+          </a>
+        </div>
+
+        <script>
+          (function () {
+            const root = document.getElementById('skGlobalKidsWidget');
+            if (!root) return;
+            const slides = Array.from(root.querySelectorAll('.sk-kids-slide'));
+            const linkEl = document.getElementById('skGlobalKidsFeedLink');
+            const titleEl = document.getElementById('skGlobalKidsFeedTitle');
+            const metaEl = document.getElementById('skGlobalKidsFeedMeta');
+            if (slides.length < 2) return;
+
+            let current = 0;
+            const fadeMs = 900;
+            const holdMs = 3800;
+
+            function syncDetails(slide) {
+              const title = slide.getAttribute('data-title') || '';
+              const meta = slide.getAttribute('data-meta') || '';
+              const url = slide.getAttribute('data-url') || 'https://aiforgood.itu.int/event/robotics-for-good-youth-challenge-nigeria-lagos-state-2026/';
+
+              if (titleEl) titleEl.classList.add('is-fading');
+              if (metaEl) metaEl.classList.add('is-fading');
+
+              setTimeout(function () {
+                if (linkEl) linkEl.href = url;
+                if (titleEl) {
+                  titleEl.href = url;
+                  titleEl.textContent = title;
+                  titleEl.classList.remove('is-fading');
+                }
+                if (metaEl) {
+                  metaEl.textContent = meta;
+                  metaEl.classList.remove('is-fading');
+                }
+              }, 220);
+            }
+
+            setInterval(function () {
+              const outgoing = slides[current];
+              current = (current + 1) % slides.length;
+              const incoming = slides[current];
+
+              outgoing.classList.remove('is-active');
+              syncDetails(incoming);
+
+              setTimeout(function () {
+                if (!incoming.classList.contains('is-active')) {
+                  incoming.classList.add('is-active');
+                }
+              }, Math.round(fadeMs * 0.45));
+            }, holdMs);
+          })();
+        </script>
+      </div>
+
+      <!-- EXTRA RIGHT WIDGETS TO BALANCE COLUMN HEIGHT & ELIMINATE BOTTOM GAP -->
+      <div class="sk-panel p-2">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
+            Marketers &amp; Book Store (₦)
+          </h2>
+          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">₦</span>
+        </div>
+        <p class="text-[10px] text-slate-700 leading-snug mb-1.5">
+          Order SmartKids stencil books in Naira (₦) or connect with regional marketers.
+        </p>
+        <div class="flex items-center justify-between gap-1 text-[10px]">
+          <a href="{% url 'club:stencilbooks' %}" class="font-bold no-underline truncate" style="color: #1976d2;">Browse Books →</a>
+          <a href="{% url 'club:marketer_list' %}" class="font-bold no-underline truncate" style="color: #e91e63;">Marketers →</a>
+        </div>
+      </div>
+
+      <div class="sk-panel sk-panel--green p-2">
+        <div>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
+              Community &amp; Careers
+            </h2>
+            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-green-100 text-green-800 shrink-0">Active</span>
+          </div>
+          <p class="text-[10px] text-slate-700 leading-snug mb-1.5">
+            Explore future career tracks and connect with members across portals.
+          </p>
+        </div>
+        <div class="flex items-center justify-between gap-1 text-[10px] pt-1 border-t border-slate-100">
+          <a href="{% url 'club:careers' %}" class="font-bold no-underline truncate" style="color: #15803d;">Career Paths →</a>
+          <a href="{% url 'club:about' %}" class="font-bold no-underline truncate" style="color: #123c8c;">About Club →</a>
+        </div>
+      </div>
+    </aside>
+
+  </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // 1. Role Login Tab Switcher (Right Sidebar Sign In Widget)
+  function skSwitchRoleLogin(role, el, shouldSubmit) {
+    const roleConfig = {
+      student: {
+        loginUrl: "{% url 'club:student_login' %}",
+        registerUrl: "{% url 'club:studentregister' %}",
+        registerLabel: "Create Student Account"
+      },
+      teacher: {
+        loginUrl: "{% url 'club:teacher_login' %}",
+        registerUrl: "{% url 'club:teacherregister' %}",
+        registerLabel: "Create Teacher Account"
+      },
+      school: {
+        loginUrl: "{% url 'club:school_login' %}",
+        registerUrl: "{% url 'club:schoolregister' %}",
+        registerLabel: "Create School Account"
+      },
+      parent: {
+        loginUrl: "{% url 'club:parent_login' %}",
+        registerUrl: "{% url 'club:parentregister' %}",
+        registerLabel: "Create Parent Account"
+      }
+    };
+
+    const config = roleConfig[role];
+    if (!config) return;
+
+    if (window.event) {
+      window.event.preventDefault();
+    }
+
+    document.querySelectorAll(".sk-role-tab").forEach((tab) => {
+      tab.classList.remove("sk-pill-active");
+      tab.classList.add("bg-slate-50", "text-slate-700", "border-slate-200");
+    });
+
+    if (el) {
+      el.classList.remove("bg-slate-50", "text-slate-700", "border-slate-200");
+      el.classList.add("sk-pill-active");
+    }
+
+    const form = document.getElementById("sk-role-login-form");
+    const regLink = document.getElementById("sk-role-register-link");
+    if (form) form.action = config.loginUrl;
+    if (regLink) {
+      regLink.href = config.registerUrl;
+      regLink.textContent = config.registerLabel;
+    }
+    if (shouldSubmit && form) {
+      form.submit();
+    }
+  }
+</script>
 {% endblock %}

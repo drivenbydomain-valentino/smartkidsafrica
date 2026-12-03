@@ -56,761 +56,390 @@
 {% endblock %}
 
 {% block content %}
-
 <style>
+  .ska-contact-wrap {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    color: var(--text-main, #0f172a);
+  }
+  .ska-contact-wrap *,
+  .ska-contact-wrap *::before,
+  .ska-contact-wrap *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
 
-    :root {
-
-        /* =========================================
-           SMARTKIDS PINK + BLUE + YELLOW THEME
-        ========================================== */
-
-        --smart-blue-dark: #123c8c;
-        --smart-blue: #1976d2;
-        --smart-blue-light: #eaf5ff;
-
-        --smart-pink: #e91e63;
-        --smart-pink-dark: #c2185b;
-        --smart-pink-light: #fff0f6;
-
-        --smart-yellow: #ffd21f;
-
-        --smart-bg: #f7fbff;
-        --smart-card: #ffffff;
-        --smart-border: #d8e7f5;
-
-        --smart-text: #172554;
-        --smart-muted: #5c6b82;
-
-        --smart-shadow: rgba(25, 118, 210, 0.10);
+  /* 3-COLUMN HERO ROW: LEFT WIDGETS | CENTER CONTACT DESK | RIGHT WIDGETS */
+  .ska-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: stretch;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 992px) {
+    .ska-hero-grid {
+      grid-template-columns: 22% 56% 22%;
+      gap: 12px;
+      width: calc(100% - 24px);
     }
-
-
-    /* =========================================
-       PAGE
-    ========================================== */
-
-    body {
-
-        background:
-            linear-gradient(
-                135deg,
-                #f7fbff 0%,
-                #ffffff 50%,
-                #fff4f8 100%
-            );
-
-        color: var(--smart-text);
-
-        font-family:
-            "Segoe UI",
-            Roboto,
-            Helvetica,
-            Arial,
-            sans-serif;
-    }
-
-
-    /* =========================================
-       CONTACT PAGE CONTAINER
-
-       Reduced top spacing so the Contact
-       header sits closer to Trusted Partners.
-    ========================================== */
-
-    .contact-page-container {
-
-        margin-top: 0.5rem !important;
-
-        margin-bottom: 2rem;
-
-    }
-
-
-    /* =========================================
-       CONTACT PAGE HEADER
-    ========================================== */
-
-    .oracle-contact-hero {
-
-        margin-top: 0 !important;
-
-        margin-bottom: 1rem !important;
-
-        border-bottom: 3px solid var(--smart-pink);
-
-        padding:
-            0.8rem 0 1rem;
-
-        position: relative;
-    }
-
-
-    .oracle-contact-hero::after {
-
-        content: "";
-
-        display: block;
-
-        width: 80px;
-
-        height: 5px;
-
-        background: var(--smart-blue);
-
-        margin-top: 10px;
-
-        border-radius: 10px;
-    }
-
-
-    .oracle-contact-hero h1 {
-
-        font-size: 2.3rem;
-
-        font-weight: 800;
-
-        color: var(--smart-blue-dark);
-
-        letter-spacing: -0.5px;
-
-        margin-bottom: 0.4rem;
-    }
-
-
-    .oracle-contact-hero p {
-
-        color: var(--smart-muted);
-
-        font-size: 1rem;
-    }
-
-
-    /* =========================================
-       CONTACT FORM CARD
-    ========================================== */
-
-    .oracle-contact-card {
-
-        background: var(--smart-card);
-
-        border: 1px solid var(--smart-border);
-
-        border-top: 5px solid var(--smart-pink);
-
-        border-radius: 12px;
-
-        padding: 2.5rem;
-
-        box-shadow:
-            0 8px 25px var(--smart-shadow);
-
-        position: relative;
-
-        overflow: hidden;
-    }
-
-
-    /* Decorative blue corner */
-
-    .oracle-contact-card::before {
-
-        content: "";
-
-        position: absolute;
-
-        top: 0;
-
-        right: 0;
-
-        width: 110px;
-
-        height: 110px;
-
-        background: var(--smart-blue-light);
-
-        border-radius: 0 0 0 100%;
-
-        z-index: 0;
-    }
-
-
-    .oracle-contact-card > * {
-
-        position: relative;
-
-        z-index: 1;
-    }
-
-
-    /* =========================================
-       CONTACT INFORMATION CARD
-    ========================================== */
-
-    .oracle-info-card {
-
-        background:
-            linear-gradient(
-                145deg,
-                var(--smart-blue-dark),
-                var(--smart-blue)
-            );
-
-        color: #ffffff;
-
-        border: none;
-
-        border-radius: 12px;
-
-        padding: 2rem;
-
-        height: 100%;
-
-        box-shadow:
-            0 8px 25px rgba(18, 60, 140, 0.18);
-
-        position: relative;
-
-        overflow: hidden;
-    }
-
-
-    /* Pink decorative circle */
-
-    .oracle-info-card::before {
-
-        content: "";
-
-        position: absolute;
-
-        width: 150px;
-
-        height: 150px;
-
-        background: rgba(233, 30, 99, 0.25);
-
-        border-radius: 50%;
-
-        top: -60px;
-
-        right: -50px;
-    }
-
-
-    /* Yellow decorative circle */
-
-    .oracle-info-card::after {
-
-        content: "";
-
-        position: absolute;
-
-        width: 100px;
-
-        height: 100px;
-
-        background: rgba(255, 210, 31, 0.20);
-
-        border-radius: 50%;
-
-        bottom: -40px;
-
-        left: -30px;
-    }
-
-
-    .oracle-info-card > * {
-
-        position: relative;
-
-        z-index: 1;
-    }
-
-
-    /* =========================================
-       INFORMATION ITEMS
-    ========================================== */
-
-    .oracle-info-item {
-
-        margin-bottom: 1.5rem;
-
-        padding-bottom: 1rem;
-
-        border-bottom:
-            1px solid
-            rgba(255, 255, 255, 0.18);
-    }
-
-
-    .oracle-info-item:last-child {
-
-        border-bottom: none;
-    }
-
-
-    .oracle-info-label {
-
-        font-size: 0.75rem;
-
-        text-transform: uppercase;
-
-        letter-spacing: 1px;
-
-        font-weight: 800;
-
-        color: var(--smart-yellow);
-
-        margin-bottom: 0.3rem;
-    }
-
-
-    .oracle-info-value {
-
-        font-size: 0.95rem;
-
-        font-weight: 500;
-
-        color: #ffffff;
-
-        line-height: 1.6;
-    }
-
-    .oracle-info-value address {
-
-        font-style: normal;
-
-        margin-bottom: 0;
-    }
-
-
-    .oracle-info-value a {
-
-        color: #ffffff;
-
-        text-decoration: none;
-
-        font-weight: 600;
-
-        transition:
-            color 0.2s ease;
-    }
-
-
-    .oracle-info-value a:hover {
-
-        color: var(--smart-yellow);
-
-        text-decoration: underline;
-    }
-
-
-    /* =========================================
-       FORM
-    ========================================== */
-
-    .oracle-form .form-label {
-
-        font-weight: 700;
-
-        font-size: 0.875rem;
-
-        color: var(--smart-blue-dark);
-
-        margin-bottom: 0.45rem;
-    }
-
-
-    .oracle-form .form-control {
-
-        border:
-            1px solid
-            #c5d9ec;
-
-        border-radius: 7px;
-
-        padding:
-            0.7rem 0.9rem;
-
-        font-size: 0.95rem;
-
-        background-color: #fbfdff;
-
-        color: var(--smart-text);
-
-        transition:
-            border-color 0.2s ease,
-            box-shadow 0.2s ease,
-            background-color 0.2s ease;
-    }
-
-
-    .oracle-form .form-control:hover {
-
-        border-color:
-            var(--smart-blue);
-    }
-
-
-    .oracle-form .form-control:focus {
-
-        border-color:
-            var(--smart-pink);
-
-        box-shadow:
-            0 0 0 3px
-            rgba(233, 30, 99, 0.12);
-
-        background-color:
-            #ffffff;
-
-        outline: none;
-    }
-
-
-    .oracle-form textarea {
-
-        resize: vertical;
-    }
-
-
-    /* =========================================
-       SUBMIT BUTTON
-    ========================================== */
-
-    .btn-oracle {
-
-        background:
-            linear-gradient(
-                90deg,
-                var(--smart-pink),
-                var(--smart-pink-dark)
-            );
-
-        color: #ffffff;
-
-        font-weight: 700;
-
-        border-radius: 7px;
-
-        padding:
-            0.8rem 2rem;
-
-        border: none;
-
-        transition:
-            transform 0.2s ease,
-            box-shadow 0.2s ease,
-            background 0.2s ease;
-
-        box-shadow:
-            0 5px 12px
-            rgba(233, 30, 99, 0.20);
-    }
-
-
-    .btn-oracle:hover {
-
-        background:
-            linear-gradient(
-                90deg,
-                var(--smart-blue),
-                var(--smart-blue-dark)
-            );
-
-        color: #ffffff;
-
-        transform:
-            translateY(-2px);
-
-        box-shadow:
-            0 7px 16px
-            rgba(25, 118, 210, 0.25);
-    }
-
-
-    /* =========================================
-       SECTION TITLES
-    ========================================== */
-
-    .oracle-contact-card h2,
-    .oracle-contact-card h3 {
-
-        color:
-            var(--smart-blue-dark) !important;
-    }
-
-
-    .oracle-info-card h2,
-    .oracle-info-card h4 {
-
-        color:
-            #ffffff !important;
-    }
-
-
-    /* =========================================
-       RESPONSIVE
-    ========================================== */
-
-    @media (max-width: 768px) {
-
-        .contact-page-container {
-
-            margin-top: 0.25rem !important;
-
-        }
-
-
-        .oracle-contact-hero {
-
-            padding:
-                0.6rem 0 0.8rem;
-
-            margin-bottom:
-                0.8rem !important;
-        }
-
-
-        .oracle-contact-hero h1 {
-
-            font-size:
-                1.8rem;
-        }
-
-
-        .oracle-contact-card {
-
-            padding:
-                1.5rem;
-        }
-
-
-        .oracle-info-card {
-
-            padding:
-                1.5rem;
-        }
-
-    }
-
+  }
+
+  .ska-side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .ska-widget {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #dbeafe);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .ska-widget--pink {
+    background: linear-gradient(180deg, #ffffff 0%, #fff1f7 100%);
+    border-top-color: #e91e63;
+  }
+  .ska-widget--green {
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    border-top-color: #16a34a;
+  }
+  .ska-widget--gold {
+    background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    border-top-color: #eab308;
+  }
+
+  .ska-title-center {
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 8px 0;
+    font-size: 0.82rem;
+    color: #0f294a;
+  }
+  .ska-section-heading {
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 12px 0;
+    font-size: 1.05rem;
+    color: #0f294a;
+  }
+
+  .ska-portal-link {
+    display: block;
+    padding: 6px 10px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #0f294a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+  }
+  .ska-portal-link:last-child { margin-bottom: 0; }
+  .ska-portal-link:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .ska-dir-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .ska-dir-btn {
+    display: block;
+    padding: 6px;
+    border-radius: 7px;
+    background: #fce7f3;
+    border: 1px solid #f9a8d4;
+    color: #9d174d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .ska-dir-btn:hover {
+    background: #e91e63;
+    color: #ffffff;
+  }
+
+  /* CENTER CONTACT PANEL */
+  .ska-center-box {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #cbd5e1);
+    border-top: 4px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .ska-form-group {
+    margin-bottom: 12px;
+  }
+  .ska-form-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #0f294a;
+    margin-bottom: 4px;
+  }
+  .ska-form-control {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    color: #0f172a;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ska-form-control:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  }
+  textarea.ska-form-control {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .ska-submit-btn {
+    background: linear-gradient(90deg, #1d4ed8 0%, #e91e63 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 20px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.2);
+  }
+  .ska-submit-btn:hover {
+    opacity: 0.94;
+  }
+
+  /* LOWER SECTIONS */
+  .ska-section-card {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-top: 3px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  .ska-cols-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 768px) {
+    .ska-cols-2 { grid-template-columns: 1fr 1fr; }
+  }
+
+  .ska-cols-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 992px) {
+    .ska-cols-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .ska-subbox {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #1d4ed8;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .ska-subbox h3 {
+    text-align: center;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #1d4ed8;
+    margin: 0 0 6px 0;
+  }
+  .ska-subbox a {
+    color: #0f294a;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+  }
+  .ska-subbox a:hover {
+    color: #e91e63;
+    text-decoration: underline;
+  }
+
+  .ska-cta-box {
+    background: linear-gradient(120deg, #0f294a 0%, #1d4ed8 60%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
 </style>
 
+<div class="ska-contact-wrap">
 
-<!-- =====================================================
-     CONTACT PAGE MAIN
-====================================================== -->
+  <!-- TOP 3-COLUMN ROW: LEFT WIDGETS | CENTER CONTACT FORM | RIGHT WIDGETS -->
+  <div class="ska-hero-grid">
 
-<main class="container contact-page-container" style="max-width: 1100px;">
-
-
-    <!-- ================================================
-         CONTACT PAGE HEADER
-    ================================================= -->
-
-    <header class="oracle-contact-hero">
-
-        <h1>
-            Contact Smartkids Africa
-        </h1>
-
-        <p class="mb-0">
-
-            Have a question or need assistance?
-            Reach out to our team directly.
-
+    <!-- LEFT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget">
+        <h2 class="ska-title-center">Portals &amp; Access</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Jump straight to your Smart Kids Africa account or club workspace.
         </p>
+        <a href="{% url 'club:home' %}" class="ska-portal-link">Clubhouse Stream</a>
+        <a href="{% url 'club:student_login' %}" class="ska-portal-link">Student Portal</a>
+        <a href="{% url 'club:school_login' %}" class="ska-portal-link">School Portal</a>
+        <a href="{% url 'club:teacher_login' %}" class="ska-portal-link">Teacher Portal</a>
+        <a href="{% url 'club:parent_login' %}" class="ska-portal-link">Parent Portal</a>
+      </div>
 
-    </header>
+      <div class="ska-widget ska-widget--pink">
+        <h2 class="ska-title-center" style="color: #be185d;">Quick Directory</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #475569;">
+          Order books in Naira (₦), enroll a school club, or apply as a partner.
+        </p>
+        <div class="ska-dir-grid">
+          <a href="{% url 'club:stencilbooks' %}" class="ska-dir-btn">Books (₦)</a>
+          <a href="{% url 'club:schoolregister' %}" class="ska-dir-btn">Enroll School</a>
+          <a href="{% url 'club:partner_application' %}" class="ska-dir-btn">Partners</a>
+          <a href="{% url 'club:contact' %}" class="ska-dir-btn">Contact Us</a>
+        </div>
+      </div>
+    </aside>
 
+    <!-- CENTER CONTACT FORM -->
+    <section class="ska-center-box" aria-labelledby="contact-heading">
+      <h1 id="contact-heading" class="ska-section-heading" style="margin-bottom: 4px;">Contact Smartkids Africa</h1>
+      <p style="text-align: center; font-size: 0.84rem; color: #475569; margin: 0 0 14px 0;">
+        Have a question or need assistance? Send a direct message to our team.
+      </p>
 
-    <!-- ================================================
-         CONTACT CONTENT
-    ================================================= -->
+      <form method="post" action="" aria-label="Contact Form">
+        {% csrf_token %}
 
-    <div class="row g-4">
+        <div class="ska-cols-2">
+          <div class="ska-form-group">
+            <label for="id_name" class="ska-form-label">Full Name</label>
+            <input type="text" id="id_name" class="ska-form-control" name="name" placeholder="Enter your full name" autocomplete="name" required aria-required="true">
+          </div>
 
-
-        <!-- =========================================
-             CONTACT FORM
-        ========================================== -->
-
-        <div class="col-lg-7">
-
-            <section class="oracle-contact-card" aria-labelledby="contact-heading">
-
-                <h2 id="contact-heading" class="h4 mb-4 fw-bold">
-                    Send a Message
-                </h2>
-
-
-                <form method="post" action="" class="oracle-form" aria-label="Contact Form">
-                    {% csrf_token %}
-
-                    <div class="mb-3">
-                        <label for="id_name" class="form-label">Full Name</label>
-                        <input type="text" id="id_name" class="form-control" name="name" placeholder="Enter your full name" autocomplete="name" required aria-required="true">
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="id_email" class="form-label">Email Address</label>
-                        <input type="email" id="id_email" class="form-control" name="email" placeholder="name@example.com" autocomplete="email" required aria-required="true">
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="id_message" class="form-label">Message</label>
-                        <textarea id="id_message" class="form-control" name="message" rows="5" placeholder="How can we help you?" required aria-required="true"></textarea>
-                    </div>
-
-                    <div>
-                        <button type="submit" class="btn btn-oracle">Submit Inquiry</button>
-                    </div>
-                </form>
-
-            </section>
-
+          <div class="ska-form-group">
+            <label for="id_email" class="ska-form-label">Email Address</label>
+            <input type="email" id="id_email" class="ska-form-control" name="email" placeholder="name@example.com" autocomplete="email" required aria-required="true">
+          </div>
         </div>
 
-
-        <!-- =========================================
-             CONTACT INFORMATION
-        ========================================== -->
-
-        <div class="col-lg-5">
-
-            <section class="oracle-info-card" aria-labelledby="directory-heading">
-
-                <h2 id="directory-heading" class="h5 mb-4 fw-bold">
-                    Corporate Directory
-                </h2>
-
-
-                <!-- ADDRESS -->
-
-                <div class="oracle-info-item">
-
-                    <div class="oracle-info-label">
-                        Headquarters Address
-                    </div>
-
-                    <div class="oracle-info-value">
-
-                        <address>
-                            3 Dele Osuntuyi Street,
-                            Even Estate,<br>
-
-                            Sunny Villa, Addo-Badore, Ajah,<br>
-
-                            Lagos Island, Nigeria.
-                        </address>
-
-                    </div>
-
-                </div>
-
-
-                <!-- EMAIL -->
-
-                <div class="oracle-info-item">
-
-                    <div class="oracle-info-label">
-                        Email Support
-                    </div>
-
-                    <div class="oracle-info-value">
-
-                        <a href="mailto:mgt@smartkidsafrica.com" aria-label="Email Smartkids Africa Support">
-
-                            mgt@smartkidsafrica.com
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-                <!-- PHONE -->
-
-                <div class="oracle-info-item">
-
-                    <div class="oracle-info-label">
-                        Phone Enquiries
-                    </div>
-
-                    <div class="oracle-info-value">
-
-                        <a href="tel:+2347049000171" aria-label="Call Smartkids Africa Phone Enquiries">
-
-                            +234 704 900 0171
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-                <!-- WHATSAPP -->
-
-                <div class="oracle-info-item">
-
-                    <div class="oracle-info-label">
-                        WhatsApp Channel
-                    </div>
-
-                    <div class="oracle-info-value">
-
-                        <a
-                            href="https://wa.me/2349066386020"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Chat with Smartkids Africa on WhatsApp"
-                        >
-
-                            +234 906 638 6020
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-                <!-- WEBSITE -->
-
-                <div class="oracle-info-item mb-0">
-
-                    <div class="oracle-info-label">
-                        Official Portal
-                    </div>
-
-                    <div class="oracle-info-value">
-
-                        <a
-                            href="https://smartkidsafrica.com"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Visit Smartkids Africa Official Portal"
-                        >
-
-                            smartkidsafrica.com
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-            </section>
-
+        <div class="ska-form-group">
+          <label for="id_message" class="ska-form-label">Message</label>
+          <textarea id="id_message" class="ska-form-control" name="message" placeholder="How can we help your school, child, or organization?" required aria-required="true"></textarea>
         </div>
 
+        <div style="text-align: center;">
+          <button type="submit" class="ska-submit-btn">Submit Inquiry</button>
+        </div>
+      </form>
+    </section>
 
+    <!-- RIGHT WIDGETS -->
+    <aside class="ska-side-stack">
+      <div class="ska-widget ska-widget--green">
+        <h2 class="ska-title-center" style="color: #15803d;">WhatsApp Desk · Lagos</h2>
+        <p style="font-size: 0.78rem; text-align: center; margin: 0 0 8px 0; color: #334155;">
+          Need fast help with school onboarding, workbook orders in Naira (₦), or inquiries? Chat now.
+        </p>
+        <a href="https://wa.me/2349066386020?text=Hello%20SmartKids%20Africa%2C%20I%20would%20like%20assistance%20from%20the%20Clubhouse."
+           target="_blank" rel="noopener noreferrer"
+           style="display:block; text-align:center; padding:8px; border-radius:7px; background:#16a34a; color:#ffffff; font-weight:800; font-size:0.82rem; text-decoration:none;">
+          Chat on WhatsApp
+        </a>
+      </div>
+
+      <div class="ska-widget ska-widget--gold">
+        <h2 class="ska-title-center" style="color: #92400e;">Direct Desk Hours</h2>
+        <div style="font-size: 0.78rem; font-weight: 600; color: #1e293b; line-height: 1.55;">
+          <div>• Lagos Island HQ &amp; Ajah hub</div>
+          <div>• School &amp; parent inquiries</div>
+          <div>• Workbook &amp; partnership support</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- CORPORATE DIRECTORY -->
+  <section class="ska-section-card" aria-labelledby="directory-heading">
+    <h2 id="directory-heading" class="ska-section-heading">Corporate Directory &amp; Contact Channels</h2>
+    <div class="ska-cols-3">
+      <div class="ska-subbox">
+        <h3>Headquarters Address</h3>
+        <address style="font-style: normal; font-size: 0.84rem; color: #334155; line-height: 1.5; margin: 0;">
+          3 Dele Osuntuyi Street, Even Estate,<br>
+          Sunny Villa, Addo-Badore, Ajah,<br>
+          Lagos Island, Nigeria.
+        </address>
+      </div>
+
+      <div class="ska-subbox">
+        <h3>Email &amp; Phone Enquiries</h3>
+        <div style="font-size: 0.84rem; line-height: 1.7;">
+          <div><a href="mailto:mgt@smartkidsafrica.com" aria-label="Email Smartkids Africa Support">mgt@smartkidsafrica.com</a></div>
+          <div><a href="tel:+2347049000171" aria-label="Call Smartkids Africa Phone Enquiries">+234 704 900 0171</a></div>
+        </div>
+      </div>
+
+      <div class="ska-subbox">
+        <h3>WhatsApp &amp; Official Portal</h3>
+        <div style="font-size: 0.84rem; line-height: 1.7;">
+          <div><a href="https://wa.me/2349066386020" target="_blank" rel="noopener noreferrer" aria-label="Chat with Smartkids Africa on WhatsApp">+234 906 638 6020</a></div>
+          <div><a href="https://smartkidsafrica.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Smartkids Africa Official Portal">smartkidsafrica.com</a></div>
+        </div>
+      </div>
     </div>
+  </section>
 
-</main>
+  <!-- CTA -->
+  <section class="ska-cta-box">
+    <h2 style="margin:0 0 6px 0; font-size:1.15rem; font-weight:800;">Ready to Partner With Smartkids Africa?</h2>
+    <p style="margin:0 0 12px 0; font-size:0.88rem; opacity:0.95;">
+      Enroll your school club, order educational books in Naira (₦), or connect with our team in Lagos.
+    </p>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <a href="{% url 'club:schoolregister' %}" style="background:#ffd21f; color:#0f294a; padding:8px 18px; border-radius:8px; font-weight:800; font-size:0.85rem; text-decoration:none;">Register Your School</a>
+      <a href="{% url 'club:stencilbooks' %}" style="border:1px solid rgba(255,255,255,0.7); color:#ffffff; padding:8px 18px; border-radius:8px; font-weight:700; font-size:0.85rem; text-decoration:none;">Browse Books (₦)</a>
+    </div>
+  </section>
 
-
+</div>
 {% endblock %}

@@ -1,175 +1,81 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="{% static 'image/smartkids_logo.jpeg' %}" />
+  <title>{% block title %}SmartKids Africa{% endblock %}</title>
 
-    <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- OPEN GRAPH META TAGS -->
-    {% block og_meta %}
-    {% if post %}
-        <meta property="og:title" content="{{ post.title|default:'Social Feed Post' }}" />
-        <meta property="og:description" content="{{ post.content|truncatewords:30 }}" />
-        <meta property="og:type" content="article" />
-        <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}" />
-        {% if post.image %}
-            <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.image.url }}" />
-        {% else %}
-            <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'image/smartkids_logo.png' %}" />
-        {% endif %}
-    {% else %}
-        <meta property="og:title" content="Smartkids Africa - School Login Portal" />
-        <meta property="og:description" content="Access your personalized learning dashboard, assignments, and school resources on Smartkids Africa." />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}" />
-        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'image/smartkids_logo.png' %}" />
-    {% endif %}
-    {% endblock %}
-
-    <!-- Bootstrap -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-        crossorigin="anonymous"
-    >
-
-    <!-- Main CSS -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{% static 'image/smartkids_logo.png' %}">
-
-    <title>Smartkids Africa</title>
-
-    <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: {
+        preflight: false,
+      },
+      theme: {
+        extend: {
+          colors: {
+            skBlueDeep: '#123c8c',
+            skBlueBright: '#1976d2',
+            skPink: '#e91e63',
+            skGold: '#ffd21f',
+          }
         }
+      }
+    };
+  </script>
 
-        body {
-            padding-top: 90px;
-        }
-
-        .partners-wrapper {
-            margin-top: 20px !important;
-            padding-top: 2px !important;
-            padding-bottom: 2px !important;
-        }
-
-        .partners-title {
-            margin-top: 0 !important;
-            margin-bottom: 8px !important;
-            padding: 0 !important;
-            color: navy;
-            line-height: 1.2;
-        }
-
-        .partners-slider {
-            width: 100%;
-            overflow: hidden;
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        .partners-track {
-            display: flex;
-            align-items: center;
-            width: max-content;
-        }
-
-        .partners-track img {
-            width: auto;
-            max-width: 220px;
-            height: 72px;
-            object-fit: contain;
-            flex-shrink: 0;
-        }
-
-        main.custom-container {
-            margin-top: 0 !important;
-            margin-bottom: 1%;
-            padding-top: 0 !important;
-            padding-bottom: 16px !important;
-        }
-
-        @media (max-width: 991px) {
-            body {
-                padding-top: 84px;
-            }
-
-            .partners-wrapper {
-                margin-top: 20px !important;
-                padding-top: 2px !important;
-            }
-        }
-
-        @media (max-width: 580px) {
-            body {
-                padding-top: 78px;
-            }
-
-            .partners-wrapper {
-                margin-top: 16px !important;
-                padding-top: 2px !important;
-                padding-bottom: 6px !important;
-            }
-
-            .partners-title {
-                font-size: 1.05rem;
-                margin-bottom: 6px !important;
-            }
-
-            .partners-track img {
-                max-width: 160px;
-                height: 54px;
-            }
-        }
-    </style>
-
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <style>
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+    .sk-main-offset {
+      padding-top: 58px;
+      width: 100%;
+      max-width: 100%;
+    }
+    .htmx-indicator {
+      display: none;
+    }
+    .htmx-request .htmx-indicator,
+    .htmx-request.htmx-indicator {
+      display: inline-flex;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
 </head>
+<body
+  class="min-h-screen w-full bg-slate-50 text-slate-900 antialiased"
+  hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+>
+  {% include "club/navbar.html" %}
 
-<body class="theme-light">
+  <div class="sk-main-offset px-2 sm:px-3">
+    {% if messages %}
+      <div class="w-full pt-1.5">
+        {% for message in messages %}
+          <div class="mb-1 rounded-lg border px-3 py-1.5 text-xs font-semibold {% if message.tags == 'error' %}border-pink-400 bg-pink-50 text-pink-900{% else %}border-blue-300 bg-blue-50 text-blue-900{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
 
-    <!-- NAVBAR -->
-    {% include 'club/navbar.html' %}
-
-    <!-- TRUSTED PARTNERS -->
-    <section class="partners-wrapper">
-        <div class="container custom-container">
-            <h4 class="text-center fw-bold partners-title">Our Trusted Brands</h4>
-            <div class="partners-slider">
-                <div class="partners-track">
-                    <img src="{% static 'image/smarttech_logo.png' %}" alt="SmartTech">
-                    <img src="{% static 'image/teenafrique_logo.png' %}" alt="Teen Afrique">
-                    <img src="{% static 'image/stencil_book.png' %}" alt="Stencil Book">
-                    <img src="{% static 'image/smarttech_logo.png' %}" alt="SmartTech">
-                    <img src="{% static 'image/teenafrique_logo.png' %}" alt="Teen Afrique">
-                    <img src="{% static 'image/stencil_book.png' %}" alt="Stencil Book">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- PAGE CONTENT -->
-    <main class="container custom-container">
-        {% block content %}
-        {% endblock %}
+    <main class="w-full max-w-none py-1.5">
+      {% block content %}{% endblock %}
     </main>
+  </div>
 
-    <!-- FOOTER -->
-    {% include 'club/footer.html' %}
+  {% include "club/footer.html" %}
 
-    <!-- JAVASCRIPT -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{% static 'js/main.js' %}"></script>
-
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
 </body>
-
 </html>
