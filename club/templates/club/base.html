@@ -32,14 +32,20 @@
     html, body {
       width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       margin: 0;
       padding: 0;
     }
     .sk-main-offset {
-      padding-top: 58px;
+      padding-top: 72px;
       width: 100%;
       max-width: 100%;
+      box-sizing: border-box;
+    }
+    @media (max-width: 768px) {
+      .sk-main-offset {
+        padding-top: 68px;
+      }
     }
     .htmx-indicator {
       display: none;

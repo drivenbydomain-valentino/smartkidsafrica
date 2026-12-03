@@ -289,9 +289,7 @@
           {{ money_of_day.summary }}
         </p>
       </div>
-
-      <!-- 1. FINANCE EVENTS REEL: LIVE CLICKABLE IMAGES OPENING FINANCIAL EVENTS WITH KIDS & YOUTHS (LEFT) -->
-      <div class="sk-panel p-2">
+<div class="sk-panel p-2" id="skFinanceEventsWidget">
         <div class="flex items-center justify-between gap-1 mb-1">
           <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
             Finance Events Reel
@@ -301,18 +299,121 @@
           </span>
         </div>
 
+        <style>
+          #skFinanceEventsWidget .sk-finance-stage {
+            position: relative;
+            width: 100%;
+            height: 118px;
+            border-radius: 7px;
+            overflow: hidden;
+            background: #123c8c;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 6px;
+            display: block;
+          }
+          #skFinanceEventsWidget .sk-finance-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: scale(1.03);
+            transition: opacity 0.9s ease-in-out, transform 4.5s ease-out;
+            pointer-events: none;
+          }
+          #skFinanceEventsWidget .sk-finance-slide.is-active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+            z-index: 1;
+          }
+          #skFinanceEventsWidget .sk-finance-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+          }
+          #skFinanceEventsWidget .sk-finance-sync {
+            transition: opacity 0.45s ease-in-out;
+          }
+          #skFinanceEventsWidget .sk-finance-sync.is-fading {
+            opacity: 0;
+          }
+        </style>
+
         <a
           id="skFinanceEventLink"
           href="https://www.globalmoneyweek.org/"
           target="_blank"
           rel="noopener noreferrer"
-          class="block sk-event-video-box mb-1.5 no-underline"
+          class="sk-finance-stage no-underline"
+          aria-live="polite"
         >
-          <img
-            id="skFinanceEventImg"
-            src="{% static 'image/smartkids_logo.png' %}"
-            alt="Global Money Week & Youth Finance Events"
-          >
+          <div class="sk-finance-slide is-active"
+               data-caption="Global Money Week — Kids &amp; Youth Finance Events"
+               data-meta="Saving, budgeting &amp; smart money workshops"
+               data-url="https://www.globalmoneyweek.org/">
+            <img
+              id="skFinanceEventImg"
+              src="{% static 'image/finliteracy1.jpg' %}"
+              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
+              alt="Global Money Week & Youth Finance Events"
+            >
+          </div>
+
+          <div class="sk-finance-slide"
+               data-caption="Financial Literacy Labs &amp; Money Habits"
+               data-meta="Practical classroom money skills for pupils"
+               data-url="https://www.globalmoneyweek.org/">
+            <img
+              src="{% static 'image/finliteracy2.jpg' %}"
+              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
+              alt="Financial Literacy Labs & Money Habits"
+            >
+          </div>
+
+          <div class="sk-finance-slide"
+               data-caption="Youth Financial Literacy &amp; Enterprise Forum"
+               data-meta="Building early money confidence &amp; responsibility"
+               data-url="https://www.globalmoneyweek.org/">
+            <img
+              src="{% static 'image/finliteracy3.jpg' %}"
+              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
+              alt="Youth Financial Literacy & Enterprise Forum"
+            >
+          </div>
+
+          <div class="sk-finance-slide"
+               data-caption="Junior Savers &amp; Smart Investment Club"
+               data-meta="Early saving &amp; compounding concepts for kids"
+               data-url="https://www.globalmoneyweek.org/">
+            <img
+              src="{% static 'image/invest1.jpg' %}"
+              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
+              alt="Junior Savers & Smart Investment Club"
+            >
+          </div>
+
+          <div class="sk-finance-slide"
+               data-caption="Student Wealth &amp; Goal Planning Showcase"
+               data-meta="Setting savings targets &amp; smart spending habits"
+               data-url="https://www.globalmoneyweek.org/">
+            <img
+              src="{% static 'image/invest2.jpg' %}"
+              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
+              alt="Student Wealth & Goal Planning Showcase"
+            >
+          </div>
+
+          <div class="sk-finance-slide"
+               data-caption="SmartKids Finance Summit &amp; Youth Highlights"
+               data-meta="Financial literacy drives &amp; school showcases"
+               data-url="https://www.globalmoneyweek.org/">
+            <img
+              src="{% static 'image/finance_banner.jpeg' %}"
+              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
+              alt="SmartKids Finance Summit & Youth Highlights"
+            >
+          </div>
         </a>
 
         <a
@@ -320,18 +421,71 @@
           href="https://www.globalmoneyweek.org/"
           target="_blank"
           rel="noopener noreferrer"
-          class="block text-[10px] font-bold text-slate-800 truncate mb-0.5 no-underline hover:underline"
+          class="sk-finance-sync block text-[10px] font-bold text-slate-800 truncate mb-0.5 no-underline hover:underline"
         >
           Global Money Week — Kids &amp; Youth Finance Events
         </a>
         <div class="flex items-center justify-between gap-1 text-[10px] text-slate-500">
-          <span id="skFinanceEventMeta" class="truncate">Click image for youth finance events</span>
+          <span id="skFinanceEventMeta" class="sk-finance-sync truncate">Saving, budgeting &amp; smart money workshops</span>
           <a href="{% url 'club:financeliteracy' %}" class="font-bold no-underline shrink-0" style="color: #1976d2;">
             Finance →
           </a>
         </div>
-      </div>
 
+        <script>
+          (function () {
+            const root = document.getElementById('skFinanceEventsWidget');
+            if (!root) return;
+            const slides = Array.from(root.querySelectorAll('.sk-finance-slide'));
+            const linkEl = document.getElementById('skFinanceEventLink');
+            const captionEl = document.getElementById('skFinanceEventCaption');
+            const metaEl = document.getElementById('skFinanceEventMeta');
+            if (slides.length < 2) return;
+
+            let current = 0;
+            const fadeMs = 900;
+            const holdMs = 3800;
+
+            function syncFinanceItem(slide) {
+              const caption = slide.getAttribute('data-caption') || '';
+              const meta = slide.getAttribute('data-meta') || '';
+              const url = slide.getAttribute('data-url') || 'https://www.globalmoneyweek.org/';
+
+              if (captionEl) captionEl.classList.add('is-fading');
+              if (metaEl) metaEl.classList.add('is-fading');
+
+              setTimeout(function () {
+                if (linkEl) linkEl.href = url;
+                if (captionEl) {
+                  captionEl.href = url;
+                  captionEl.textContent = caption;
+                  captionEl.classList.remove('is-fading');
+                }
+                if (metaEl) {
+                  metaEl.textContent = meta;
+                  metaEl.classList.remove('is-fading');
+                }
+              }, 220);
+            }
+
+            setInterval(function () {
+              const outgoing = slides[current];
+              current = (current + 1) % slides.length;
+              const incoming = slides[current];
+
+              outgoing.classList.remove('is-active');
+              syncFinanceItem(incoming);
+
+              setTimeout(function () {
+                if (!incoming.classList.contains('is-active')) {
+                  incoming.classList.add('is-active');
+                }
+              }, Math.round(fadeMs * 0.45));
+            }, holdMs);
+          })();
+        </script>
+      </div>
+      
       <!-- 2. BANKS PROMOTIONAL OFFERS WIDGET: NIGERIAN BANKS, MICROFINANCE & FINTECH FADE IN/OUT (LEFT) -->
       <div class="sk-panel sk-panel--gold p-2">
         <div class="flex items-center justify-between gap-1 mb-1">

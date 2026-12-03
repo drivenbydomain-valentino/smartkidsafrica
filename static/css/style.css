@@ -31,16 +31,16 @@ body.theme-dark {
   --border-color: #334155;
 }
 
-html {
+html,
+body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
-  margin: 0;
-  padding: 90px 0 0 0;
-  overflow-x: hidden;
   background-color: var(--bg-page);
   color: var(--text-main);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -49,13 +49,15 @@ body {
 
 .custom-container {
   max-width: 1320px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 main.custom-container {
-  margin-top: 16px;
-  margin-bottom: 32px;
+  margin-top: 12px;
+  margin-bottom: 28px;
   padding-top: 0;
-  padding-bottom: 16px;
+  padding-bottom: 12px;
 }
 
 .card {
@@ -73,10 +75,12 @@ main.custom-container {
 
 /* PARTNERS SLIDER */
 .partners-wrapper {
-  margin-top: 24px;
+  margin-top: 20px;
   margin-bottom: 16px;
   padding-top: 4px;
   padding-bottom: 4px;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .partners-title {
@@ -141,15 +145,17 @@ main.custom-container {
 /* MAIN FEED & SIDEBAR LAYOUT */
 .feed-layout {
   max-width: 1200px;
-  margin: 24px auto;
-  padding: 0 16px;
+  width: 100%;
+  margin: 16px auto;
+  padding: 0 12px;
+  box-sizing: border-box;
 }
 
 .sticky-sidebar {
   position: -webkit-sticky;
   position: sticky;
-  top: 106px;
-  max-height: calc(100vh - 122px);
+  top: 84px;
+  max-height: calc(100vh - 96px);
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -162,9 +168,11 @@ main.custom-container {
   background: var(--bg-surface);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
-  padding: 18px;
-  margin-bottom: 18px;
+  padding: 14px;
+  margin-bottom: 14px;
   box-shadow: var(--shadow-sm);
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .widget-title {
@@ -173,7 +181,7 @@ main.custom-container {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .widget-img {
@@ -189,6 +197,7 @@ main.custom-container {
 .widget-slideshow {
   position: relative;
   width: 100%;
+  min-height: 120px;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border-color);
@@ -197,7 +206,7 @@ main.custom-container {
 .widget-slideshow .slideshow-img {
   width: 100%;
   max-width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   object-fit: cover;
   opacity: 0;
@@ -220,13 +229,13 @@ main.custom-container {
   border: 1px solid var(--border-color);
   color: var(--text-main);
   border-radius: var(--radius-md);
-  padding: 16px 20px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-bottom: 16px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -234,6 +243,8 @@ main.custom-container {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
+  max-width: 100%;
 }
 
 .search-form input {
@@ -244,6 +255,7 @@ main.custom-container {
   color: var(--text-main);
   font-size: 0.9rem;
   min-width: 0;
+  flex: 1 1 160px;
 }
 
 .search-form button {
@@ -255,6 +267,7 @@ main.custom-container {
   border-radius: 8px;
   cursor: pointer;
   transition: opacity 0.2s ease;
+  flex-shrink: 0;
 }
 
 .search-form button:hover {
@@ -265,10 +278,11 @@ main.custom-container {
 .post-card {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   box-shadow: var(--shadow-sm);
   background: var(--bg-surface);
   overflow: hidden;
+  max-width: 100%;
 }
 
 .post-card img {
@@ -300,10 +314,6 @@ main.custom-container {
 
 /* RESPONSIVE ADJUSTMENTS */
 @media (max-width: 991px) {
-  body {
-    padding-top: 84px;
-  }
-
   .sticky-sidebar {
     position: static;
     max-height: none;
@@ -311,24 +321,29 @@ main.custom-container {
   }
 
   .sidebar-widget {
-    margin-top: 16px;
+    margin-top: 12px;
+    padding: 12px;
+  }
+
+  .feed-layout {
+    padding: 0 8px;
   }
 }
 
 @media (max-width: 580px) {
-  body {
-    padding-top: 78px;
-  }
-
   .partners-title {
     font-size: 1.05rem;
     margin-bottom: 8px;
   }
 
   .partners-track img {
-    width: 140px;
-    height: 54px;
+    width: 132px;
+    height: 52px;
     margin: 0 8px;
     padding: 6px 10px;
+  }
+
+  .feed-header {
+    padding: 12px;
   }
 }
