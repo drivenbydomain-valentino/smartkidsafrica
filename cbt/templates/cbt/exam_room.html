@@ -24,13 +24,29 @@
       <span
         class="text-xs font-bold px-2.5 py-1 rounded-full"
         :class="online ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
-        x-text="online ? '● Online (Auto-Sync)' : '● Offline (Saved Locally)'"
+        x-text="online ? '● Online (Auto-Sync)' : '● Offline (IndexedDB)'"
       ></span>
 
       <div class="text-sm font-extrabold px-3 py-1.5 rounded-lg text-white" style="background:#123c8c;">
         ⏱ <span x-text="formattedTime"></span>
       </div>
     </div>
+  </div>
+
+  <!-- Sync & Queue Status Banner -->
+  <div
+    x-show="statusMessage"
+    class="mb-3 px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-between gap-2 bg-amber-50 border-amber-200 text-amber-900"
+  >
+    <span x-text="statusMessage"></span>
+    <button
+      type="button"
+      x-show="online"
+      @click="flushOfflineQueue()"
+      class="underline font-bold shrink-0"
+    >
+      Sync Now
+    </button>
   </div>
 
   <!-- Active Question Card -->
@@ -97,10 +113,11 @@
           <button
             type="button"
             @click="submitExam()"
-            class="px-4 py-2 rounded-lg text-xs font-bold text-white"
+            :disabled="submitting"
+            class="px-4 py-2 rounded-lg text-xs font-bold text-white disabled:opacity-50"
             style="background:#e91e63;"
           >
-            Submit Exam
+            <span x-text="submitting ? 'Submitting...' : 'Submit Exam'"></span>
           </button>
         </div>
       </div>
@@ -129,17 +146,23 @@
   </div>
 </div>
 
+<script src="{% static 'cbt/offline_sync.js' %}"></script>
 <script>
 function cbtEngine() {
   return {
     attemptId: {{ attempt.id }},
+    paperId: "{{ paper.id }}",
     questions: {{ questions_json|safe }},
     answers: {{ saved_answers_json|safe }},
     flagged: {},
     currentIndex: 0,
     secondsLeft: {{ paper.duration_minutes }} * 60,
     online: navigator.onLine,
+    submitting: false,
+    statusMessage: '',
     storageKey: 'sk_cbt_attempt_{{ attempt.id }}',
+    submitUrl: `/cbt/attempt/{{ attempt.id }}/submit/`,
+    csrfToken: '{{ csrf_token }}',
 
     get currentQuestion() {
       return this.questions[this.currentIndex] || null;
@@ -151,7 +174,8 @@ function cbtEngine() {
       return `${m}:${s}`;
     },
 
-    init() {
+    async init() {
+      // 1. Restore from localStorage first, then overlay IndexedDB draft if present
       const cached = localStorage.getItem(this.storageKey);
       if (cached) {
         try {
@@ -161,27 +185,58 @@ function cbtEngine() {
         } catch (e) {}
       }
 
-      window.addEventListener('online', () => { this.online = true; this.syncServer(); });
-      window.addEventListener('offline', () => { this.online = false; });
+      if (window.SmartKidsCBTStore) {
+        try {
+          const dbDraft = await window.SmartKidsCBTStore.loadDraft(this.paperId);
+          if (dbDraft && Object.keys(dbDraft).length > 0) {
+            this.answers = { ...this.answers, ...dbDraft };
+          }
+        } catch (e) {}
+      }
 
+      // 2. Listen for online/offline transitions
+      window.addEventListener('online', async () => {
+        this.online = true;
+        await this.syncServer();
+        await this.flushOfflineQueue();
+      });
+
+      window.addEventListener('offline', () => {
+        this.online = false;
+        this.statusMessage = 'Offline mode active: answers save to IndexedDB and submissions will queue.';
+      });
+
+      // 3. Countdown timer
       setInterval(() => {
         if (this.secondsLeft > 0) {
           this.secondsLeft--;
-        } else {
-          this.submitExam();
+        } else if (!this.submitting) {
+          this.submitExam(true);
         }
       }, 1000);
 
+      // 4. Periodic server sync every 30s when online
       setInterval(() => {
-        if (this.online) this.syncServer();
+        if (this.online && !this.submitting) this.syncServer();
       }, 30000);
+
+      // Flush any leftover offline queue on load if online
+      if (this.online) {
+        await this.flushOfflineQueue();
+      }
     },
 
-    persistLocal() {
+    async persistLocal() {
       localStorage.setItem(this.storageKey, JSON.stringify({
         answers: this.answers,
         flagged: this.flagged
       }));
+
+      if (window.SmartKidsCBTStore) {
+        try {
+          await window.SmartKidsCBTStore.saveDraft(this.paperId, this.answers);
+        } catch (e) {}
+      }
     },
 
     selectOption(qId, opt) {
@@ -212,34 +267,79 @@ function cbtEngine() {
     },
 
     async syncServer() {
+      if (!navigator.onLine) return;
       try {
         await fetch(`/cbt/attempt/${this.attemptId}/sync/`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-CSRFToken': '{{ csrf_token }}'
+            'X-CSRFToken': this.csrfToken
           },
           body: JSON.stringify({ answers: this.answers })
         });
       } catch (e) {}
     },
 
-    async submitExam() {
-      if (!this.online) {
-        alert('You are currently offline. Your answers are saved safely on this device—reconnect briefly and tap Submit again.');
+    async queueSubmissionForSync() {
+      if (window.SmartKidsCBTStore) {
+        const entries = Object.entries(this.answers).map(([k, v]) => [k, v]);
+        entries.push(['answers_json', JSON.stringify(this.answers)]);
+        await window.SmartKidsCBTStore.queueSubmission(this.submitUrl, this.csrfToken, entries);
+      }
+    },
+
+    async flushOfflineQueue() {
+      if (!window.SmartKidsCBTStore || !navigator.onLine) return;
+      try {
+        const syncedCount = await window.SmartKidsCBTStore.syncQueue();
+        if (syncedCount > 0) {
+          this.statusMessage = `Synced ${syncedCount} queued submission(s) to SmartKids cloud.`;
+        }
+      } catch (e) {}
+    },
+
+    async submitExam(isAutoSubmit = false) {
+      if (this.submitting) return;
+      this.submitting = true;
+
+      if (!navigator.onLine) {
+        await this.persistLocal();
+        await this.queueSubmissionForSync();
+        this.submitting = false;
+        this.statusMessage = isAutoSubmit
+          ? 'Time is up and you are offline. Submission queued in IndexedDB for auto-sync.'
+          : 'You are offline. Exam answers are saved and queued in IndexedDB—they will sync automatically when internet returns.';
         return;
       }
-      const res = await fetch(`/cbt/attempt/${this.attemptId}/submit/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': '{{ csrf_token }}'
-        },
-        body: JSON.stringify({ answers: this.answers })
-      });
-      if (res.ok) {
-        localStorage.removeItem(this.storageKey);
-        document.getElementById('cbtApp').innerHTML = await res.text();
+
+      try {
+        const res = await fetch(this.submitUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': this.csrfToken
+          },
+          body: JSON.stringify({ answers: this.answers })
+        });
+
+        if (res.ok) {
+          localStorage.removeItem(this.storageKey);
+          if (window.SmartKidsCBTStore) {
+            await window.SmartKidsCBTStore.saveDraft(this.paperId, {});
+          }
+          document.getElementById('cbtApp').innerHTML = await res.text();
+          return;
+        }
+
+        // Fallback to IndexedDB queue if server returns non-OK status
+        await this.queueSubmissionForSync();
+        this.statusMessage = 'Server busy or unreachable. Submission queued in IndexedDB for retry.';
+      } catch (e) {
+        // Network error mid-submit: queue into IndexedDB instead of losing attempt
+        await this.queueSubmissionForSync();
+        this.statusMessage = 'Connection interrupted during submit. Submission queued in IndexedDB for auto-sync.';
+      } finally {
+        this.submitting = false;
       }
     }
   };

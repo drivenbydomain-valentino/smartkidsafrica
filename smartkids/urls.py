@@ -28,6 +28,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('club.urls')),
     path("cbt/", include("cbt.urls")),
+    path("erp/", include("erp.urls")),
     path('accounts/', include('django.contrib.auth.urls')),
     path("manifest.json", pwa_manifest, name="pwa_manifest"),
     path("sw.js", pwa_sw, name="pwa_sw"),

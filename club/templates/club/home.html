@@ -167,13 +167,83 @@
     color: #ffffff;
     border-color: #ffd21f;
   }
+
+  /* Animated Lab & Portal Widgets */
+  @keyframes skPulseGlow {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+      box-shadow: 0 2px 8px rgba(18, 60, 140, 0.12);
+    }
+    50% {
+      transform: translateY(-1px) scale(1.015);
+      box-shadow: 0 4px 14px rgba(233, 30, 99, 0.22);
+    }
+  }
+  .sk-anim-badge {
+    animation: skPulseGlow 2.8s ease-in-out infinite;
+  }
+  .sk-lab-widget {
+    background: linear-gradient(135deg, #fffdf5 0%, #eff6ff 55%, #fdf2f8 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+    padding: 7px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .sk-lab-widget:hover {
+    transform: translateY(-1px);
+    border-color: #e91e63;
+  }
+  .sk-progress-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  .sk-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #123c8c 0%, #1976d2 55%, #e91e63 100%);
+    animation: skBarSweep 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes skBarSweep {
+    0% { width: 35%; }
+    100% { width: 92%; }
+  }
+  .sk-stencil-fade-stage {
+    position: relative;
+    width: 100%;
+    height: 82px;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid #fbcfe8;
+    background: #fffdf5;
+  }
+  .sk-stencil-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 7px;
+    opacity: 0;
+    transition: opacity 0.85s ease-in-out;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sk-stencil-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+  }
 </style>
 
 <div class="sk-shell">
   <!-- FULL-BLEED GRID (LEFT 3 / CENTER 6 / RIGHT 3) -->
   <div class="sk-grid w-full">
 
-    <!-- LEFT SIDE: PORTALS, DIRECTORY, BOOKS, DID YOU KNOW, FINANCE EVENTS, BANK OFFERS & EXTRA FILLERS -->
+    <!-- LEFT SIDE: PORTALS, STENCIL BOOKS FADER, DID YOU KNOW, FINANCE EVENTS, BANK OFFERS & ANIMATED LAB WIDGETS -->
     <aside class="sk-rail-left">
       <div class="sk-panel p-2">
         <div class="flex items-center justify-between mb-1">
@@ -258,26 +328,66 @@
         </div>
       </div>
 
-      <div class="sk-panel sk-panel--pink p-2">
-        <h2 class="text-[11px] font-extrabold uppercase tracking-wider mb-1 mt-0" style="color: #e91e63;">
-          Wiki Index &amp; Books
-        </h2>
-        <div class="grid grid-cols-2 gap-1 text-[10px] font-semibold mb-1.5">
-          <a href="{% url 'club:careers' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 hover:bg-blue-50 no-underline" style="color: #123c8c;">Careers</a>
-          <a href="{% url 'club:marketer_list' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 hover:bg-blue-50 no-underline" style="color: #123c8c;">Marketers</a>
-          <a href="{% url 'club:stencilbooks' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 hover:bg-pink-50 no-underline" style="color: #e91e63;">Books (₦)</a>
-          <a href="{% url 'club:cart' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 hover:bg-pink-50 no-underline" style="color: #e91e63;">Cart</a>
+      <!-- WIKI INDEX & BOOKS: ALL (AND ONLY) STENCIL BOOKS FADING IN AND FADING OUT -->
+      <div class="sk-panel sk-panel--pink p-2" id="skStencilBooksWidget">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
+            Wiki Index &amp; Books
+          </h2>
+          <a href="{% url 'club:stencilbooks' %}" class="text-[9px] font-bold px-1.5 py-0.2 rounded no-underline shrink-0" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
+            Stencil Books
+          </a>
         </div>
-        {% if featured_books %}
-          <div class="space-y-1">
-            {% for book in featured_books|slice:":2" %}
-              <a href="{% url 'club:book_detail' pk=book.pk %}" class="flex items-center justify-between px-2 py-1 rounded bg-slate-50 border border-slate-200 text-[10px] no-underline">
-                <span class="font-bold text-slate-800 truncate pr-1">{{ book.title }}</span>
-                <span class="font-extrabold shrink-0" style="color: #123c8c;">₦{{ book.rrp_price }}</span>
+
+        <div id="skStencilFadeStage" class="sk-stencil-fade-stage">
+          {% for book in featured_books %}
+            <div class="sk-stencil-slide {% if forloop.first %}is-active{% endif %}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded" style="background: #ffd21f; color: #123c8c;">
+                  Stencil Book {{ forloop.counter }}/{{ featured_books|length }}
+                </span>
+                <span class="text-[10px] font-extrabold shrink-0" style="color: #123c8c;">₦{{ book.rrp_price }}</span>
+              </div>
+              <a href="{% url 'club:book_detail' pk=book.pk %}" class="text-[11px] font-extrabold text-slate-900 truncate no-underline hover:underline">
+                {{ book.title }}
               </a>
-            {% endfor %}
-          </div>
-        {% endif %}
+              <div class="flex items-center justify-between gap-1 text-[9px] text-slate-500">
+                <span class="truncate">Tap to view edition</span>
+                <a href="{% url 'club:book_detail' pk=book.pk %}" class="font-bold no-underline shrink-0" style="color: #e91e63;">Open →</a>
+              </div>
+            </div>
+          {% empty %}
+            <div class="sk-stencil-slide is-active">
+              <div class="text-[10px] font-bold text-slate-700">Stencil Books Catalog</div>
+              <div class="text-[9px] text-slate-500">No stencil books published yet.</div>
+              <a href="{% url 'club:stencilbooks' %}" class="text-[9px] font-bold no-underline" style="color: #e91e63;">Browse Stencil Books →</a>
+            </div>
+          {% endfor %}
+        </div>
+
+        <script>
+          (function () {
+            const stage = document.getElementById('skStencilFadeStage');
+            if (!stage) return;
+            const slides = Array.from(stage.querySelectorAll('.sk-stencil-slide'));
+            if (slides.length < 2) return;
+
+            let idx = 0;
+            const fadeMs = 850;
+            const holdMs = 3400;
+
+            setInterval(function () {
+              const current = slides[idx];
+              idx = (idx + 1) % slides.length;
+              const next = slides[idx];
+
+              current.classList.remove('is-active');
+              setTimeout(function () {
+                next.classList.add('is-active');
+              }, Math.round(fadeMs * 0.45));
+            }, holdMs);
+          })();
+        </script>
       </div>
 
       <div class="sk-panel p-2">
@@ -289,7 +399,8 @@
           {{ money_of_day.summary }}
         </p>
       </div>
-<div class="sk-panel p-2" id="skFinanceEventsWidget">
+
+      <div class="sk-panel p-2" id="skFinanceEventsWidget">
         <div class="flex items-center justify-between gap-1 mb-1">
           <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
             Finance Events Reel
@@ -485,7 +596,7 @@
           })();
         </script>
       </div>
-      
+
       <!-- 2. BANKS PROMOTIONAL OFFERS WIDGET: NIGERIAN BANKS, MICROFINANCE & FINTECH FADE IN/OUT (LEFT) -->
       <div class="sk-panel sk-panel--gold p-2">
         <div class="flex items-center justify-between gap-1 mb-1">
@@ -538,41 +649,67 @@
         </div>
       </div>
 
-      <!-- EXTRA LEFT WIDGETS (SAVINGS CHALLENGE & STENCIL BOOK CLUB) TO MAINTAIN ZERO SPACE -->
+      <!-- ANIMATED FINANCIAL SIMULATOR WIDGET (REPLACES SAVINGS & MONEY HABITS) -->
       <div class="sk-panel p-2">
         <div class="flex items-center justify-between gap-1 mb-1">
           <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
-            Savings &amp; Money Habits
+            Financial Simulator
           </h2>
-          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-900 shrink-0">₦</span>
+          <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">
+            ₦ Offline Lab
+          </span>
         </div>
-        <p class="text-[10px] text-slate-700 leading-snug mb-1.5">
-          Track weekly allowance goals, needs vs. wants, and school club savings milestones.
-        </p>
+        <div class="sk-lab-widget mb-1.5">
+          <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-900 mb-1">
+            <span class="truncate">50/30/20 • Compound • Startup</span>
+            <span style="color: #e91e63;">Live Math</span>
+          </div>
+          <div class="sk-progress-track mb-1">
+            <div class="sk-progress-fill"></div>
+          </div>
+          <p class="text-[10px] text-slate-700 leading-snug mb-0">
+            Test Naira budgets, compound savings, and mini-business profits locally in your browser.
+          </p>
+        </div>
         <div class="flex items-center justify-between gap-1 text-[10px]">
-          <a href="{% url 'club:savings' %}" class="font-bold no-underline truncate" style="color: #1976d2;">Savings Hub →</a>
-          <a href="{% url 'club:investment' %}" class="font-bold no-underline truncate" style="color: #e91e63;">Investing →</a>
+          <a href="{% url 'erp:financial_simulators' %}" class="font-extrabold no-underline truncate" style="color: #1976d2;">
+            Launch Simulator →
+          </a>
+          <a href="{% url 'club:investment' %}" class="font-bold no-underline truncate" style="color: #e91e63;">
+            Investing →
+          </a>
         </div>
       </div>
 
+      <!-- ANIMATED PARENT REPORT CARD WIDGET (REPLACES CLUBHOUSE QUICK ACTIONS) -->
       <div class="sk-panel sk-panel--pink p-2">
-        <div>
-          <div class="flex items-center justify-between gap-1 mb-1">
-            <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
-              Clubhouse Quick Actions
-            </h2>
-            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">Hub</span>
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
+            Parent Report Card
+          </h2>
+          <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(18, 60, 140, 0.12); color: #123c8c;">
+            CA + Exam
+          </span>
+        </div>
+        <div class="sk-lab-widget mb-1.5">
+          <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-900 mb-1">
+            <span class="truncate">Term Grades &amp; SmartCoins</span>
+            <span style="color: #123c8c;">Printable</span>
           </div>
-          <div class="grid grid-cols-2 gap-1 text-[10px] font-semibold mb-1.5">
-            <a href="{% url 'club:financeliteracy' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 no-underline" style="color: #123c8c;">Finance Club</a>
-            <a href="{% url 'club:digitalentrepreneurship' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 no-underline" style="color: #123c8c;">SmartTech</a>
-            <a href="{% url 'club:characterbuilding' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 no-underline" style="color: #e91e63;">TeensTVAfrique</a>
-            <a href="{% url 'club:contact' %}" class="truncate px-1.5 py-1 rounded bg-slate-50 no-underline" style="color: #e91e63;">Help Desk</a>
+          <div class="sk-progress-track mb-1">
+            <div class="sk-progress-fill"></div>
           </div>
+          <p class="text-[10px] text-slate-700 leading-snug mb-0">
+            Inspect CA1, CA2, exam scores, term averages, and live SmartCoin reward balances.
+          </p>
         </div>
         <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px]">
-          <span class="text-slate-500 truncate">All club portals</span>
-          <a href="{% url 'club:about' %}" class="font-bold no-underline shrink-0" style="color: #123c8c;">About →</a>
+          <a href="{% url 'erp:parent_report_card' %}" class="font-extrabold no-underline truncate" style="color: #123c8c;">
+            Open Report Card →
+          </a>
+          <a href="{% url 'erp:bulk_import_students' %}" class="font-bold no-underline shrink-0" style="color: #e91e63;">
+            CSV Import →
+          </a>
         </div>
       </div>
     </aside>
@@ -582,7 +719,7 @@
       {% include "club/partials/clubhouse_stream.html" %}
     </section>
 
-    <!-- RIGHT SIDE: SIGN IN, CONTRIBUTORS, WHATSAPP, SCHOOLS ADS, GLOBAL KIDS INNOVATIONS & EXTRA FILLERS -->
+    <!-- RIGHT SIDE: SIGN IN, SCHOOLS SPOTLIGHT, ANIMATED SMARTTECH SANDBOX, ANIMATED CBT & REMAINING WIDGETS -->
     <aside class="sk-rail-right">
 
       <!-- 1. SIGN IN WIDGET (STUDENT, TEACHER, SCHOOL, PARENT -> *_login + REGISTER LINK) -->
@@ -655,7 +792,72 @@
           </div>
         {% endif %}
       </div>
-<div class="sk-panel p-2" id="skSchoolsSpotlightWidget">
+
+      <!-- ANIMATED SMARTTECH SANDBOX WIDGET (REPLACES GLOBAL KIDS INNOVATIONS & EVENTS) -->
+      <div class="sk-panel sk-panel--pink p-2">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
+            SmartTech Sandbox
+          </h2>
+          <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">
+            JS Runner
+          </span>
+        </div>
+        <div class="sk-lab-widget mb-1.5">
+          <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-900 mb-1">
+            <span class="truncate">Side-by-Side Code &amp; Console</span>
+            <span style="color: #e91e63;">Sandboxed</span>
+          </div>
+          <div class="sk-progress-track mb-1">
+            <div class="sk-progress-fill"></div>
+          </div>
+          <p class="text-[10px] text-slate-700 leading-snug mb-0">
+            Write logic challenges, run instant console output, and save drafts offline.
+          </p>
+        </div>
+        <div class="flex items-center justify-between gap-1 text-[10px]">
+          <a href="{% url 'erp:smarttech_sandbox' %}" class="font-extrabold no-underline truncate" style="color: #e91e63;">
+            Open Sandbox →
+          </a>
+          <a href="{% url 'club:digitalentrepreneurship' %}" class="font-bold no-underline truncate" style="color: #123c8c;">
+            SmartTech Hub →
+          </a>
+        </div>
+      </div>
+
+      <!-- ANIMATED CBT PRACTICE HUB WIDGET (REPLACES INSTITUTIONAL FINANCE) -->
+      <div class="sk-panel sk-panel--green p-2">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
+            CBT Practice Hub
+          </h2>
+          <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(22, 163, 74, 0.14); color: #15803d;">
+            JAMB • WAEC
+          </span>
+        </div>
+        <div class="sk-lab-widget mb-1.5">
+          <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-900 mb-1">
+            <span class="truncate">Offline-First Exam Drills</span>
+            <span style="color: #15803d;">IndexedDB</span>
+          </div>
+          <div class="sk-progress-track mb-1">
+            <div class="sk-progress-fill"></div>
+          </div>
+          <p class="text-[10px] text-slate-700 leading-snug mb-0">
+            Practice regional CBT exams with keyboard shortcuts, auto-save, and offline sync.
+          </p>
+        </div>
+        <div class="flex items-center justify-between gap-1 text-[10px]">
+          <a href="{% url 'cbt:home' %}" class="font-extrabold no-underline truncate" style="color: #15803d;">
+            Start CBT Practice →
+          </a>
+          <a href="{% url 'club:partner_application' %}" class="font-bold no-underline truncate" style="color: #1976d2;">
+            School Partner →
+          </a>
+        </div>
+      </div>
+
+      <div class="sk-panel p-2" id="skSchoolsSpotlightWidget">
         <div class="flex items-center justify-between gap-1 mb-1">
           <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
             Schools Spotlight &amp; Ads
@@ -702,445 +904,136 @@
             left: 0;
             right: 0;
             bottom: 0;
-            padding: 14px 7px 5px;
-            background: linear-gradient(0deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0) 100%);
+            padding: 6px 8px;
+            background: linear-gradient(transparent, rgba(15, 23, 42, 0.85));
             color: #ffffff;
-          }
-          #skSchoolsSpotlightWidget .sk-facility-tag {
-            display: inline-block;
-            font-size: 8.5px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #ffd21f;
-            line-height: 1.1;
-          }
-          #skSchoolsSpotlightWidget .sk-facility-name {
             font-size: 10px;
-            font-weight: 800;
-            line-height: 1.2;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-weight: 700;
+            line-height: 1.25;
           }
         </style>
 
-        <!-- REAL-TIME FADING TOP SCHOOLS & FACILITIES SHOWCASE -->
-        <div class="sk-facility-stage" aria-live="polite" aria-label="Top schools and facilities showcase">
+        <div class="sk-facility-stage">
           <div class="sk-facility-slide is-active">
-            <img src="{% static 'image/finliteracy1.jpg' %}" alt="Smart Finance & Leadership Hub">
-            <div class="sk-facility-caption">
-              <span class="sk-facility-tag">Finance &amp; Leadership Hub</span>
-              <div class="sk-facility-name">Student Investment Club Lab</div>
-            </div>
+            <img src="{% static 'image/smartkids_logo.jpeg' %}" alt="Partner Schools Showcase">
+            <div class="sk-facility-caption">Partner Schools &amp; SmartKids Clubs</div>
           </div>
-
           <div class="sk-facility-slide">
-            <img src="{% static 'image/digital02.jpeg' %}" alt="Modern STEM & ICT Laboratory">
-            <div class="sk-facility-caption">
-              <span class="sk-facility-tag">STEM &amp; ICT Facility</span>
-              <div class="sk-facility-name">Digital Coding &amp; Innovation Studio</div>
-            </div>
+            <img src="{% static 'image/finliteracy1.jpg' %}" alt="Classroom Financial Literacy">
+            <div class="sk-facility-caption">Classroom Financial Literacy &amp; Savings</div>
           </div>
-
           <div class="sk-facility-slide">
-            <img src="{% static 'image/digital03.jpeg' %}" alt="Interactive Learning & Seminar Hall">
-            <div class="sk-facility-caption">
-              <span class="sk-facility-tag">Campus Seminar Hall</span>
-              <div class="sk-facility-name">Mentorship &amp; Youth Pitch Arena</div>
-            </div>
+            <img src="{% static 'image/invest1.jpg' %}" alt="Youth Enterprise & Saving">
+            <div class="sk-facility-caption">Youth Enterprise &amp; Money Habits</div>
           </div>
-
-          <div class="sk-facility-slide">
-            <img src="{% static 'image/digital04.jpeg' %}" alt="Stencil & Resource Library">
-            <div class="sk-facility-caption">
-              <span class="sk-facility-tag">Workbook &amp; Reading Room</span>
-              <div class="sk-facility-name">Classroom Stencil Library (₦)</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-1.5 text-[10px]">
-          <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
-            <div class="font-extrabold text-slate-900">Admissions &amp; Finance Clubs Open</div>
-            <div class="text-slate-700 leading-snug">Spotlight your school's admissions, financial literacy club, and student leadership programs.</div>
-          </div>
-          <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
-            <div class="font-extrabold text-slate-900">Classroom Stencil Packs (₦)</div>
-            <div class="text-slate-700 leading-snug">Equip pupils with practical money &amp; character workbooks across terms.</div>
-          </div>
-        </div>
-
-        <div class="mt-1.5 pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px]">
-          <a href="{% url 'club:schoolregister' %}" class="font-bold no-underline truncate" style="color: #1976d2;">
-            Enroll School
-          </a>
-          <a href="{% url 'club:partner_application' %}" class="font-extrabold no-underline shrink-0" style="color: #e91e63;">
-            Advertise School →
-          </a>
         </div>
 
         <script>
           (function () {
-            const root = document.getElementById('skSchoolsSpotlightWidget');
-            if (!root) return;
-            const slides = Array.from(root.querySelectorAll('.sk-facility-slide'));
+            const box = document.getElementById('skSchoolsSpotlightWidget');
+            if (!box) return;
+            const slides = Array.from(box.querySelectorAll('.sk-facility-slide'));
             if (slides.length < 2) return;
-
             let current = 0;
-            const fadeMs = 900;
-            const holdMs = 3600;
-
             setInterval(function () {
-              const outgoing = slides[current];
+              slides[current].classList.remove('is-active');
               current = (current + 1) % slides.length;
-              const incoming = slides[current];
-
-              outgoing.classList.remove('is-active');
-              setTimeout(function () {
-                if (!incoming.classList.contains('is-active')) {
-                  incoming.classList.add('is-active');
-                }
-              }, Math.round(fadeMs * 0.45));
-            }, holdMs);
+              slides[current].classList.add('is-active');
+            }, 3800);
           })();
         </script>
       </div>
 
-      <!-- 2. CONTRIBUTORS WIDGET (AUTO-ADJUSTABLE HEIGHT SO IT DOES NOT GROW UNNECESSARILY LONG) -->
-      <div class="sk-panel sk-panel--pink p-2">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
-            Contributors
-          </h2>
-          <a href="{% url 'club:search_users' %}" class="text-[10px] font-bold no-underline shrink-0" style="color: #123c8c;">
-            All
-          </a>
-        </div>
-
-        {% if recent_members %}
-          <div class="sk-contributors-scroll space-y-1">
-            {% for member in recent_members|slice:":6" %}
-              <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded bg-slate-50 border border-slate-200 text-[11px]">
-                <a href="{% url 'club:profile_view' username=member.username %}" class="font-bold no-underline truncate" style="color: #123c8c;">
-                  {{ member.username }}
-                </a>
-                <span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded shrink-0" style="background: rgba(233, 30, 99, 0.1); color: #e91e63;">
-                  {{ member.user_type|default_if_none:"member"|default:"member" }}
-                </span>
-              </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <p class="text-[10px] text-slate-600 m-0">
-            Active students, teachers, parents, and schools.
-          </p>
-        {% endif %}
-      </div>
-
-      <!-- 3. WHATSAPP WIDGET -->
-      <div class="sk-panel sk-panel--green p-2">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
-            WhatsApp Desk
-          </h2>
-          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-green-100 text-green-800 shrink-0">
-            Lagos
-          </span>
-        </div>
-        <p class="text-[10px] text-slate-700 leading-snug mb-1.5">
-          Clubs, book orders (₦), and school onboarding.
-        </p>
-        <a
-          href="https://wa.me/2349066386020?text=Hello%20SmartKids%20Africa%2C%20I%20would%20like%20assistance%20from%20the%20Clubhouse."
-          target="_blank"
-          rel="noopener noreferrer"
-          class="block w-full text-center py-1 rounded text-[11px] font-extrabold text-white no-underline truncate"
-          style="background: #16a34a;"
-        >
-          Chat on WhatsApp
-        </a>
-      </div>
-      
-
-      <!-- 5. CLICKABLE LIVE FEED ON CHILDREN'S INNOVATIONS, ENTREPRENEURSHIP & GLOBAL EVENTS (RIGHT) -->
-      <div class="sk-panel sk-panel--pink p-2" id="skGlobalKidsWidget">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
-            Global Kids Innovations &amp; Events
-          </h2>
-          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
-            Live Feed
-          </span>
-        </div>
-
-        <style>
-          #skGlobalKidsWidget .sk-kids-stage {
-            position: relative;
-            width: 100%;
-            height: 118px;
-            border-radius: 7px;
-            overflow: hidden;
-            background: #172554;
-            border: 1px solid #f9a8d4;
-            margin-bottom: 6px;
-            display: block;
-          }
-          #skGlobalKidsWidget .sk-kids-slide {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            transform: scale(1.03);
-            transition: opacity 0.9s ease-in-out, transform 4.5s ease-out;
-            pointer-events: none;
-          }
-          #skGlobalKidsWidget .sk-kids-slide.is-active {
-            opacity: 1;
-            transform: scale(1);
-            pointer-events: auto;
-            z-index: 1;
-          }
-          #skGlobalKidsWidget .sk-kids-slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-            display: block;
-          }
-          #skGlobalKidsWidget .sk-kids-badge {
-            position: absolute;
-            top: 6px;
-            left: 6px;
-            background: rgba(18, 60, 140, 0.88);
-            color: #ffd21f;
-            font-size: 8.5px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            padding: 2px 6px;
-            border-radius: 999px;
-          }
-          #skGlobalKidsWidget .sk-feed-sync {
-            transition: opacity 0.45s ease-in-out;
-          }
-          #skGlobalKidsWidget .sk-feed-sync.is-fading {
-            opacity: 0;
-          }
-        </style>
-
-        <!-- REAL-TIME FADING KID INNOVATIONS & REAL EVENTS -->
-        <a
-          id="skGlobalKidsFeedLink"
-          href="https://aiforgood.itu.int/event/robotics-for-good-youth-challenge-nigeria-lagos-state-2026/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="sk-kids-stage no-underline"
-          aria-live="polite"
-        >
-          <div class="sk-kids-slide is-active"
-               data-title="Robotics for Good &amp; ENJOY AI Youth Challenge"
-               data-meta="ITU AI for Good &amp; ENJOY AI robotics championships"
-               data-url="https://aiforgood.itu.int/event/robotics-for-good-youth-challenge-nigeria-lagos-state-2026/">
-            <img src="{% static 'image/digital02.jpeg' %}"
-                 onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.png' %}';"
-                 alt="Robotics for Good &amp; ENJOY AI Youth Challenge">
-            <span class="sk-kids-badge">Robotics &amp; AI</span>
-          </div>
-
-          <div class="sk-kids-slide"
-               data-title="Kids Innovation Challenge — Smartfarm &amp; AI"
-               data-meta="Student STEM &amp; IP showcase in Nigeria"
-               data-url="https://www.wipo.int/en/web/office-nigeria/w/news/2026/kids-innovation-challenge-2026-spotlights-young-innovators-with-wipo-support">
-            <img src="{% static 'image/finliteracy1.jpg' %}"
-                 onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.png' %}';"
-                 alt="Kids Innovation Challenge — Smartfarm &amp; AI">
-            <span class="sk-kids-badge">STEM Expo</span>
-          </div>
-
-          <div class="sk-kids-slide"
-               data-title="InnovateX &amp; Student Venture Pitch Challenge"
-               data-meta="Young innovators pitching fintech, edtech &amp; commerce"
-               data-url="https://nerdzfactory.org/opportunities/innovatex-2026-challenge-for-young-nigerian-innovators">
-            <img src="{% static 'image/digital03.jpeg' %}"
-                 onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.png' %}';"
-                 alt="InnovateX &amp; Student Venture Pitch Challenge">
-            <span class="sk-kids-badge">Youth Pitch</span>
-          </div>
-
-          <div class="sk-kids-slide"
-               data-title="World STEM Festival &amp; Youth Showcase"
-               data-meta="Hands-on engineering, maker &amp; cultural stages"
-               data-url="https://www.stemfestival.org/competitions/season-2026/">
-            <img src="{% static 'image/digital04.jpeg' %}"
-                 onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.png' %}';"
-                 alt="World STEM Festival &amp; Youth Showcase">
-            <span class="sk-kids-badge">Youth Stage</span>
-          </div>
-        </a>
-
-        <a
-          id="skGlobalKidsFeedTitle"
-          href="https://aiforgood.itu.int/event/robotics-for-good-youth-challenge-nigeria-lagos-state-2026/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="sk-feed-sync block text-[10px] font-bold text-slate-800 truncate mb-0.5 no-underline hover:underline"
-        >
-          Robotics for Good &amp; ENJOY AI Youth Challenge
-        </a>
-        <div class="flex items-center justify-between gap-1 text-[10px] text-slate-500">
-          <span id="skGlobalKidsFeedMeta" class="sk-feed-sync truncate">ITU AI for Good &amp; ENJOY AI robotics championships</span>
-          <a href="{% url 'club:digitalentrepreneurship' %}" class="font-bold no-underline shrink-0" style="color: #e91e63;">
-            SmartTech →
-          </a>
-        </div>
-
-        <script>
-          (function () {
-            const root = document.getElementById('skGlobalKidsWidget');
-            if (!root) return;
-            const slides = Array.from(root.querySelectorAll('.sk-kids-slide'));
-            const linkEl = document.getElementById('skGlobalKidsFeedLink');
-            const titleEl = document.getElementById('skGlobalKidsFeedTitle');
-            const metaEl = document.getElementById('skGlobalKidsFeedMeta');
-            if (slides.length < 2) return;
-
-            let current = 0;
-            const fadeMs = 900;
-            const holdMs = 3800;
-
-            function syncDetails(slide) {
-              const title = slide.getAttribute('data-title') || '';
-              const meta = slide.getAttribute('data-meta') || '';
-              const url = slide.getAttribute('data-url') || 'https://aiforgood.itu.int/event/robotics-for-good-youth-challenge-nigeria-lagos-state-2026/';
-
-              if (titleEl) titleEl.classList.add('is-fading');
-              if (metaEl) metaEl.classList.add('is-fading');
-
-              setTimeout(function () {
-                if (linkEl) linkEl.href = url;
-                if (titleEl) {
-                  titleEl.href = url;
-                  titleEl.textContent = title;
-                  titleEl.classList.remove('is-fading');
-                }
-                if (metaEl) {
-                  metaEl.textContent = meta;
-                  metaEl.classList.remove('is-fading');
-                }
-              }, 220);
-            }
-
-            setInterval(function () {
-              const outgoing = slides[current];
-              current = (current + 1) % slides.length;
-              const incoming = slides[current];
-
-              outgoing.classList.remove('is-active');
-              syncDetails(incoming);
-
-              setTimeout(function () {
-                if (!incoming.classList.contains('is-active')) {
-                  incoming.classList.add('is-active');
-                }
-              }, Math.round(fadeMs * 0.45));
-            }, holdMs);
-          })();
-        </script>
-      </div>
-
-      <!-- EXTRA RIGHT WIDGETS TO BALANCE COLUMN HEIGHT & ELIMINATE BOTTOM GAP -->
+      <!-- TOP CONTRIBUTORS -->
       <div class="sk-panel p-2">
         <div class="flex items-center justify-between gap-1 mb-1">
           <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
-            Marketers &amp; Book Store (₦)
+            Top Contributors
           </h2>
-          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">₦</span>
+          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(25, 118, 210, 0.12); color: #1976d2;">
+            Club
+          </span>
         </div>
-        <p class="text-[10px] text-slate-700 leading-snug mb-1.5">
-          Order SmartKids stencil books in Naira (₦) or connect with regional marketers.
-        </p>
-        <div class="flex items-center justify-between gap-1 text-[10px]">
-          <a href="{% url 'club:stencilbooks' %}" class="font-bold no-underline truncate" style="color: #1976d2;">Browse Books →</a>
-          <a href="{% url 'club:marketer_list' %}" class="font-bold no-underline truncate" style="color: #e91e63;">Marketers →</a>
+        <div class="sk-contributors-scroll space-y-1">
+          {% for c in top_contributors %}
+            <div class="flex items-center justify-between gap-2 px-1.5 py-1 rounded bg-slate-50 border border-slate-100 text-[10px]">
+              <span class="font-bold text-slate-800 truncate">{{ c.username|default:c }}</span>
+              {% if c.post_count is not None %}
+                <span class="font-extrabold shrink-0" style="color: #e91e63;">{{ c.post_count }}</span>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div class="text-[10px] text-slate-500">Active members appear as posts are shared.</div>
+          {% endfor %}
         </div>
       </div>
 
-      <div class="sk-panel sk-panel--green p-2">
-        <div>
-          <div class="flex items-center justify-between gap-1 mb-1">
-            <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
-              Community &amp; Careers
-            </h2>
-            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-green-100 text-green-800 shrink-0">Active</span>
-          </div>
-          <p class="text-[10px] text-slate-700 leading-snug mb-1.5">
-            Explore future career tracks and connect with members across portals.
-          </p>
-        </div>
-        <div class="flex items-center justify-between gap-1 text-[10px] pt-1 border-t border-slate-100">
-          <a href="{% url 'club:careers' %}" class="font-bold no-underline truncate" style="color: #15803d;">Career Paths →</a>
-          <a href="{% url 'club:about' %}" class="font-bold no-underline truncate" style="color: #123c8c;">About Club →</a>
-        </div>
-      </div>
     </aside>
 
   </div>
 </div>
-{% endblock %}
 
-{% block extra_scripts %}
 <script>
-  // 1. Role Login Tab Switcher (Right Sidebar Sign In Widget)
-  function skSwitchRoleLogin(role, el, shouldSubmit) {
-    const roleConfig = {
-      student: {
-        loginUrl: "{% url 'club:student_login' %}",
-        registerUrl: "{% url 'club:studentregister' %}",
-        registerLabel: "Create Student Account"
-      },
-      teacher: {
-        loginUrl: "{% url 'club:teacher_login' %}",
-        registerUrl: "{% url 'club:teacherregister' %}",
-        registerLabel: "Create Teacher Account"
-      },
-      school: {
-        loginUrl: "{% url 'club:school_login' %}",
-        registerUrl: "{% url 'club:schoolregister' %}",
-        registerLabel: "Create School Account"
-      },
-      parent: {
-        loginUrl: "{% url 'club:parent_login' %}",
-        registerUrl: "{% url 'club:parentregister' %}",
-        registerLabel: "Create Parent Account"
+  (function () {
+    const promoBox = document.getElementById('skBankPromoFadeBox');
+    if (promoBox) {
+      const promoSlides = Array.from(promoBox.querySelectorAll('.sk-bank-fade-slide'));
+      if (promoSlides.length > 1) {
+        let pIdx = 0;
+        setInterval(function () {
+          promoSlides[pIdx].classList.remove('is-active');
+          pIdx = (pIdx + 1) % promoSlides.length;
+          setTimeout(function () {
+            promoSlides[pIdx].classList.add('is-active');
+          }, 360);
+        }, 3800);
       }
-    };
+    }
+  })();
 
-    const config = roleConfig[role];
-    if (!config) return;
-
-    if (window.event) {
+  function skSwitchRoleLogin(role, el, preventNav) {
+    if (preventNav && window.event) {
       window.event.preventDefault();
     }
-
-    document.querySelectorAll(".sk-role-tab").forEach((tab) => {
-      tab.classList.remove("sk-pill-active");
-      tab.classList.add("bg-slate-50", "text-slate-700", "border-slate-200");
+    const tabs = document.querySelectorAll('.sk-role-tab');
+    tabs.forEach(function (t) {
+      t.classList.remove('sk-pill-active');
+      t.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-700');
     });
-
     if (el) {
-      el.classList.remove("bg-slate-50", "text-slate-700", "border-slate-200");
-      el.classList.add("sk-pill-active");
+      el.classList.add('sk-pill-active');
+      el.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-700');
     }
-
-    const form = document.getElementById("sk-role-login-form");
-    const regLink = document.getElementById("sk-role-register-link");
-    if (form) form.action = config.loginUrl;
-    if (regLink) {
-      regLink.href = config.registerUrl;
-      regLink.textContent = config.registerLabel;
-    }
-    if (shouldSubmit && form) {
-      form.submit();
+    const form = document.getElementById('sk-role-login-form');
+    const regLink = document.getElementById('sk-role-register-link');
+    const map = {
+      student: {
+        action: "{% url 'club:student_login' %}",
+        regHref: "{% url 'club:studentregister' %}",
+        regText: "Create Student Account"
+      },
+      teacher: {
+        action: "{% url 'club:teacher_login' %}",
+        regHref: "{% url 'club:teacherregister' %}",
+        regText: "Create Teacher Account"
+      },
+      school: {
+        action: "{% url 'club:school_login' %}",
+        regHref: "{% url 'club:schoolregister' %}",
+        regText: "Create School Account"
+      },
+      parent: {
+        action: "{% url 'club:parent_login' %}",
+        regHref: "{% url 'club:parentregister' %}",
+        regText: "Create Parent Account"
+      }
+    };
+    if (map[role]) {
+      if (form) form.action = map[role].action;
+      if (regLink) {
+        regLink.href = map[role].regHref;
+        regLink.textContent = map[role].regText;
+      }
     }
   }
 </script>

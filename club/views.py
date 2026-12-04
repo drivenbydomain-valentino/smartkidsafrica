@@ -76,33 +76,33 @@ def redirect_after_login(user):
 
 def get_user_profile(user):
     """
-    Safely return the correct profile for the logged-in user.
-
-    This avoids relying on user.profile because the project
-    has separate profile models for each role.
+    Safely return the correct profile for the user.
+    Checks normalized user_type first, then prioritizes SchoolProfile
+    in the fallback chain before student/parent/teacher/admin profiles.
     """
+    if not user or not getattr(user, "is_authenticated", False):
+        return None
 
-    user_type = getattr(user, "user_type", None)
+    user_type = (getattr(user, "user_type", "") or "").strip().lower()
 
+    if user_type == "school":
+        return SchoolProfile.objects.filter(user=user).first()
     if user_type == "student":
         return StudentProfile.objects.filter(user=user).first()
     if user_type == "parent":
         return ParentProfile.objects.filter(user=user).first()
     if user_type == "teacher":
         return TeacherProfile.objects.filter(user=user).first()
-    if user_type == "school":
-        return SchoolProfile.objects.filter(user=user).first()
     if user_type == "admin":
         return AdminProfile.objects.filter(user=user).first()
 
     return (
-        StudentProfile.objects.filter(user=user).first()
-        or ParentProfile.objects.filter(user=user).first()
+        SchoolProfile.objects.filter(user=user).first()
         or TeacherProfile.objects.filter(user=user).first()
-        or SchoolProfile.objects.filter(user=user).first()
+        or ParentProfile.objects.filter(user=user).first()
+        or StudentProfile.objects.filter(user=user).first()
         or AdminProfile.objects.filter(user=user).first()
     )
-
 
 # ============================================================
 # SMART KIDS AFRICA

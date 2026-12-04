@@ -1,4 +1,5 @@
 {% extends "club/base.html" %}
+{% load static %}
 
 {% block content %}
 <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3">
@@ -11,7 +12,7 @@
         SmartKids Africa CBT Practice Hub
       </h1>
       <p class="text-sm text-slate-600 m-0 mt-1">
-        Take JAMB, WAEC, and NECO mocks with keyboard shortcuts (A/B/C/D/N/P/F) and auto-saved answers.
+        Take JAMB, WAEC, NECO, and Pan-African mocks with keyboard shortcuts (A/B/C/D/N/P/F) and auto-saved answers.
       </p>
     </div>
 
@@ -30,15 +31,24 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-blue-50 text-blue-800">
-              {{ paper.exam_body }}
-            </span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-blue-50 text-blue-800">
+                {{ paper.exam_body }}
+              </span>
+              {% if paper.country_code %}
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800">
+                  {{ paper.country_code }}
+                </span>
+              {% endif %}
+            </div>
             <span class="text-xs font-semibold text-slate-500">
               {{ paper.duration_minutes }} mins · {{ paper.questions.count }} Qs
             </span>
           </div>
           <h2 class="text-base font-extrabold text-slate-900 m-0">{{ paper.title }}</h2>
-          <p class="text-xs text-slate-600 mt-1 mb-4">Subject: {{ paper.subject }}</p>
+          <p class="text-xs text-slate-600 mt-1 mb-4">
+            Subject: {{ paper.subject }}{% if paper.syllabus_tag %} · {{ paper.syllabus_tag }}{% endif %}
+          </p>
         </div>
 
         <a
@@ -80,4 +90,5 @@
   });
 })();
 </script>
+<script src="{% static 'cbt/offline_sync.js' %}"></script>
 {% endblock %}

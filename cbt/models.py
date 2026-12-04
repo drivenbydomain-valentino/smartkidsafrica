@@ -1,19 +1,48 @@
-# cbt/models.py
 from django.conf import settings
 from django.db import models
 
+COUNTRY_CHOICES = [
+    ("NG", "Nigeria (JAMB / WAEC / NECO)"),
+    ("GH", "Ghana (WASSCE / BECE)"),
+    ("KE", "Kenya (KCSE)"),
+    ("ZA", "South Africa (Matric)"),
+    ("PAN", "Pan-African / General"),
+]
+
+EXAM_CHOICES = [
+    ("JAMB", "JAMB"),
+    ("WAEC", "WAEC"),
+    ("NECO", "NECO"),
+    ("WASSCE", "WASSCE"),
+    ("BECE", "BECE"),
+    ("KCSE", "KCSE"),
+    ("MATRIC", "Matric"),
+    ("MOCK", "Mock / General"),
+]
+
 
 class ExamPaper(models.Model):
-    EXAM_CHOICES = [("JAMB", "JAMB"), ("WAEC", "WAEC"), ("NECO", "NECO")]
     title = models.CharField(max_length=150)  # e.g., "JAMB Use of English & Math Mock 1"
-    exam_body = models.CharField(max_length=10, choices=EXAM_CHOICES, default="JAMB")
+    country_code = models.CharField(
+        max_length=5,
+        choices=COUNTRY_CHOICES,
+        default="NG",
+        db_index=True,
+    )
+    syllabus_tag = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+        help_text="e.g. JAMB-2026, WASSCE-GH, KCSE",
+    )
+    exam_body = models.CharField(max_length=12, choices=EXAM_CHOICES, default="JAMB")
     subject = models.CharField(max_length=80)
     duration_minutes = models.PositiveIntegerField(default=60)
     is_published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.exam_body} - {self.title}"
+        return f"[{self.country_code}] {self.exam_body} - {self.title}"
 
 
 class Question(models.Model):
@@ -33,6 +62,9 @@ class Question(models.Model):
     class Meta:
         ordering = ["order", "id"]
 
+    def __str__(self):
+        return f"Q{self.order}: {self.prompt[:60]}"
+
 
 class ExamAttempt(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -43,3 +75,6 @@ class ExamAttempt(models.Model):
     is_submitted = models.BooleanField(default=False)
     ai_study_plan = models.TextField(blank=True)  # Cached LangGraph diagnostic
     updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user} - {self.paper} ({self.score}/{self.total_questions})"

@@ -1,0 +1,236 @@
+{% extends "club/base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+  .sk-profile-shell {
+    background-color: #fffdf5;
+    border: 1.5px solid rgba(18, 60, 140, 0.12);
+    border-radius: 1.35rem !important;
+    overflow: hidden;
+  }
+
+  .sk-profile-banner {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 68%, #e91e63 100%);
+    border-bottom: 3px solid #ffd21f;
+    padding: 1.35rem 1.5rem;
+    color: #ffffff;
+  }
+
+  .sk-profile-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 999px;
+    background-color: #fffdf5;
+    color: #123c8c;
+    border: 2.5px solid #ffd21f;
+    font-size: 1.35rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sk-profile-card {
+    background-color: #ffffff;
+    border: 1.5px solid rgba(233, 30, 99, 0.24);
+    border-radius: 0.95rem;
+    padding: 1rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .sk-profile-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0.3rem 0.75rem rgba(18, 60, 140, 0.08);
+  }
+
+  .sk-post-item {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #123c8c;
+    border-radius: 0.85rem;
+    padding: 0.9rem 1rem;
+    transition: border-left-color 0.15s ease;
+  }
+
+  .sk-post-item:hover {
+    border-left-color: #e91e63;
+  }
+
+  .sk-btn-back {
+    background-color: rgba(255, 253, 245, 0.14);
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    color: #ffffff;
+    border-radius: 0.65rem;
+    padding: 0.4rem 0.85rem;
+  }
+
+  .sk-btn-back:hover,
+  .sk-btn-back:focus {
+    background-color: #fffdf5;
+    border-color: #fffdf5;
+    color: #123c8c;
+  }
+
+  .sk-btn-blue {
+    background-color: #123c8c;
+    border: 1.5px solid #123c8c;
+    color: #ffffff;
+    border-radius: 0.65rem;
+    padding: 0.45rem 0.9rem;
+  }
+
+  .sk-btn-blue:hover,
+  .sk-btn-blue:focus {
+    background-color: #0d2c68;
+    border-color: #0d2c68;
+    color: #ffffff;
+  }
+
+  .sk-btn-pink {
+    background-color: #e91e63;
+    border: 1.5px solid #e91e63;
+    color: #ffffff;
+    border-radius: 0.65rem;
+    padding: 0.45rem 0.9rem;
+  }
+
+  .sk-btn-pink:hover,
+  .sk-btn-pink:focus {
+    background-color: #c2185b;
+    border-color: #c2185b;
+    color: #ffffff;
+  }
+
+  .sk-btn-gold {
+    background-color: #ffd21f;
+    border: 1.5px solid #ffd21f;
+    color: #123c8c;
+    border-radius: 0.65rem;
+    padding: 0.45rem 0.9rem;
+  }
+
+  .sk-btn-gold:hover,
+  .sk-btn-gold:focus {
+    background-color: #f4c400;
+    border-color: #f4c400;
+    color: #123c8c;
+  }
+</style>
+
+<div class="container py-3 py-md-4 px-2 px-sm-3">
+  <div class="card shadow-lg sk-profile-shell mx-auto" style="max-width: 840px;">
+
+    <!-- Top Brand Banner -->
+    <div class="sk-profile-banner">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          <div class="sk-profile-avatar shadow-sm">
+            {{ member.username|default:"S"|first|upper }}
+          </div>
+          <div class="min-w-0">
+            <span class="badge rounded-pill mb-1" style="background-color: rgba(255, 210, 31, 0.2); color: #ffd21f; font-size: 0.7rem; letter-spacing: 0.04em;">
+              SMARTKIDS MEMBER PROFILE
+            </span>
+            <h2 class="h4 fw-bold mb-0 text-truncate text-white">
+              {{ member.get_full_name|default:member.username }}
+            </h2>
+            <div class="small text-truncate" style="color: rgba(255, 255, 255, 0.88);">
+              @{{ member.username }}{% if member.user_type %} &bull; {{ member.user_type|title }}{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <a href="{% url 'club:home' %}"
+           class="btn sk-btn-back btn-sm fw-bold text-nowrap">
+          <i class="bi bi-arrow-left me-1"></i>
+          Back to Clubhouse
+        </a>
+      </div>
+    </div>
+
+    <div class="card-body p-3 p-sm-4 p-lg-5">
+
+      <!-- Profile & Account Summary -->
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-sm-6">
+          <div class="sk-profile-card h-100">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="small fw-bold text-uppercase" style="color: #e91e63;">
+                <i class="bi bi-person-badge-fill me-1"></i>
+                Member / School
+              </span>
+            </div>
+            <div class="fw-bold text-dark fs-6">{{ member.username }}</div>
+            {% if profile %}
+              <div class="small text-muted mt-1">{{ profile }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="sk-profile-card h-100">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="small fw-bold text-uppercase" style="color: #123c8c;">
+                <i class="bi bi-journal-text me-1"></i>
+                Published Posts
+              </span>
+            </div>
+            <div class="h4 fw-bold mb-0" style="color: #123c8c;">{{ posts|length }}</div>
+            <div class="small text-muted mt-1">Shared across SmartKids Clubhouse</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation -->
+      <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom" style="border-color: rgba(18, 60, 140, 0.12) !important;">
+        <a href="{% url 'erp:parent_report_card' %}"
+           class="btn sk-btn-blue btn-sm fw-bold text-nowrap">
+          <i class="bi bi-card-checklist me-1"></i>
+          Report Card
+        </a>
+        <a href="{% url 'erp:financial_simulators' %}"
+           class="btn sk-btn-pink btn-sm fw-bold text-nowrap">
+          <i class="bi bi-piggy-bank-fill me-1"></i>
+          Financial Simulators
+        </a>
+        <a href="{% url 'cbt:home' %}"
+           class="btn sk-btn-gold btn-sm fw-bold text-nowrap">
+          <i class="bi bi-pencil-square me-1"></i>
+          CBT Hub
+        </a>
+      </div>
+
+      <!-- Member Posts -->
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="h6 fw-bold mb-0" style="color: #123c8c;">
+          <i class="bi bi-chat-square-quote-fill me-1" style="color: #e91e63;"></i>
+          Posts by {{ member.username }}
+        </h3>
+        <span class="badge rounded-pill" style="background-color: rgba(18, 60, 140, 0.1); color: #123c8c;">
+          {{ posts|length }} total
+        </span>
+      </div>
+
+      <div class="d-flex flex-column gap-2">
+        {% for post in posts %}
+          <div class="sk-post-item">
+            <div class="fw-bold text-dark">{{ post }}</div>
+            {% if post.content %}
+              <div class="small text-muted mt-1">{{ post.content }}</div>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="sk-post-item small text-muted">
+            No posts available yet.
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

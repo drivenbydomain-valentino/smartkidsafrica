@@ -1,0 +1,217 @@
+{% extends "club/base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    .smartkids-erp-card {
+        background-color: #fffdf5;
+        border-radius: 1.5rem !important;
+        border: none !important;
+    }
+
+    .smartkids-blue {
+        color: #123c8c;
+    }
+
+    .smartkids-pink {
+        color: #e91e63;
+    }
+
+    .smartkids-accent-box {
+        border: 1.5px solid rgba(233, 30, 99, 0.45);
+        background-color: #ffffff;
+        border-radius: 1rem;
+    }
+
+    .btn-smartkids-primary {
+        background-color: #123c8c;
+        border: 1.5px solid #123c8c;
+        color: #ffffff;
+        border-radius: 0.65rem;
+        padding: 0.45rem 0.9rem;
+    }
+
+    .btn-smartkids-primary:hover,
+    .btn-smartkids-primary:focus {
+        background-color: #0d2c68;
+        border-color: #0d2c68;
+        color: #ffffff;
+    }
+
+    .btn-smartkids-outline {
+        border: 1.5px solid #123c8c;
+        color: #123c8c;
+        background-color: #ffffff;
+        border-radius: 0.65rem;
+        padding: 0.45rem 0.9rem;
+    }
+
+    .btn-smartkids-outline:hover,
+    .btn-smartkids-outline:focus {
+        background-color: #123c8c;
+        border-color: #123c8c;
+        color: #ffffff;
+    }
+
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        .smartkids-erp-card {
+            box-shadow: none !important;
+            background-color: #ffffff !important;
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row g-4 align-items-start">
+
+        <!-- Main Report Card Column -->
+        <div class="col-lg-8">
+            <div class="card shadow-lg smartkids-erp-card">
+                <div class="card-body p-4 p-lg-5">
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="{% static 'image/logo.png' %}"
+                                 alt="SmartKids Logo"
+                                 class="rounded-circle shadow-sm"
+                                 width="56"
+                                 height="56">
+                            <div>
+                                <h2 class="h4 fw-bold mb-0 smartkids-blue">
+                                    <i class="bi bi-journal-text me-1"></i>
+                                    Academic Report Card
+                                </h2>
+                                <p class="text-muted small mb-0">
+                                    CA1 + CA2 + Exam compilation • Term Average:
+                                    <strong class="smartkids-blue">{{ average_score }}%</strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                            <form method="get" class="d-flex align-items-center gap-2">
+                                <select name="term"
+                                        class="form-select form-select-sm"
+                                        style="border-radius: 0.65rem; border: 1.5px solid #cbd5e1;"
+                                        onchange="this.form.submit()">
+                                    <option value="">All Terms</option>
+                                    <option value="TERM_1" {% if selected_term == "TERM_1" %}selected{% endif %}>First Term</option>
+                                    <option value="TERM_2" {% if selected_term == "TERM_2" %}selected{% endif %}>Second Term</option>
+                                    <option value="TERM_3" {% if selected_term == "TERM_3" %}selected{% endif %}>Third Term</option>
+                                </select>
+                            </form>
+                            <button type="button"
+                                    onclick="window.print()"
+                                    class="btn btn-smartkids-outline btn-sm fw-semibold text-nowrap">
+                                <i class="bi bi-printer-fill me-1"></i>
+                                Print
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="smartkids-accent-box p-3 shadow-sm">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle small mb-0">
+                                <thead style="background-color: #fffdf5;">
+                                    <tr class="smartkids-blue">
+                                        <th>Student</th>
+                                        <th>Subject</th>
+                                        <th class="text-center">CA1</th>
+                                        <th class="text-center">CA2</th>
+                                        <th class="text-center">Exam</th>
+                                        <th class="text-center">Total</th>
+                                        <th class="text-center">Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for rec in records %}
+                                        <tr>
+                                            <td>{{ rec.student.get_full_name|default:rec.student.username }}</td>
+                                            <td class="fw-semibold">{{ rec.subject }}</td>
+                                            <td class="text-center">{{ rec.ca1_score }}</td>
+                                            <td class="text-center">{{ rec.ca2_score }}</td>
+                                            <td class="text-center">{{ rec.exam_score }}</td>
+                                            <td class="text-center fw-bold smartkids-blue">{{ rec.total_score }}</td>
+                                            <td class="text-center">
+                                                <span class="badge rounded-pill"
+                                                      style="background-color: #123c8c;">
+                                                    {{ rec.grade_letter }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted py-4">
+                                                No continuous assessment or exam records found for this filter.
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Wallet Card Column -->
+        <div class="col-lg-4">
+            <div class="card shadow-lg smartkids-erp-card">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold smartkids-blue mb-1">
+                        <i class="bi bi-coin me-1 smartkids-pink"></i>
+                        SmartCoins Wallet
+                    </h5>
+                    <p class="text-muted small mb-2">
+                        Rewards earned from CBT drills, streaks, and school achievements.
+                    </p>
+
+                    <div class="smartkids-accent-box p-3 text-center mb-3 shadow-sm">
+                        <div class="text-uppercase small fw-bold text-muted">Available Balance</div>
+                        <div class="display-6 fw-bold smartkids-pink my-1">{{ wallet.balance }}</div>
+                        <div class="small text-muted">SmartCoins</div>
+                    </div>
+
+                    <div class="small fw-bold text-uppercase text-muted mb-2">Recent Ledger</div>
+                    <ul class="list-group list-group-flush small mb-3">
+                        {% for tx in recent_txs %}
+                            <li class="list-group-item px-0 bg-transparent d-flex justify-content-between align-items-center gap-2">
+                                <span class="text-truncate">{{ tx.reason }}</span>
+                                <span class="fw-bold text-nowrap {% if tx.tx_type == 'EARN' %}text-success{% else %}text-danger{% endif %}">
+                                    {% if tx.tx_type == 'EARN' %}+{% else %}-{% endif %}{{ tx.amount }}
+                                </span>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item px-0 bg-transparent text-muted">
+                                No SmartCoin activity yet.
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="d-flex flex-wrap gap-2 no-print">
+                        <a href="{% url 'cbt:home' %}"
+                           class="btn btn-smartkids-primary btn-sm fw-semibold flex-fill text-nowrap">
+                            <i class="bi bi-cpu-fill me-1"></i>
+                            Practice CBT
+                        </a>
+                        <a href="{% url 'erp:bulk_import_students' %}"
+                           class="btn btn-smartkids-outline btn-sm fw-semibold flex-fill text-nowrap">
+                            <i class="bi bi-upload me-1"></i>
+                            CSV Import
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

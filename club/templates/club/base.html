@@ -38,18 +38,16 @@
       overflow-x: clip;
       margin: 0;
       padding: 0;
+      background-color: #fffdf5;
     }
+
     .sk-main-offset {
-      padding-top: 72px;
+      padding-top: 76px;
       width: 100%;
       max-width: 100%;
       box-sizing: border-box;
     }
-    @media (max-width: 768px) {
-      .sk-main-offset {
-        padding-top: 68px;
-      }
-    }
+
     .htmx-indicator {
       display: none;
     }
@@ -68,7 +66,7 @@
 
   <div class="sk-main-offset flex-1 px-2 sm:px-3">
     {% if messages %}
-      <div class="w-full pt-1.5">
+      <div class="w-full pt-1">
         {% for message in messages %}
           <div class="mb-1 rounded-lg border px-3 py-1.5 text-xs font-semibold {% if message.tags == 'error' %}border-pink-400 bg-pink-50 text-pink-900{% else %}border-blue-300 bg-blue-50 text-blue-900{% endif %}">
             {{ message }}
@@ -77,7 +75,7 @@
       </div>
     {% endif %}
 
-    <main class="w-full max-w-none py-1.5">
+    <main class="w-full max-w-none py-1">
       {% block content %}{% endblock %}
     </main>
   </div>

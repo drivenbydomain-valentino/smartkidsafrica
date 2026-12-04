@@ -88,6 +88,7 @@ INSTALLED_APPS = [
     # 4. Local apps
     'club.apps.ClubConfig',
     'cbt',
+    'erp',
 ]
 
 if importlib.util.find_spec('django_extensions') and 'django_extensions' not in INSTALLED_APPS:
