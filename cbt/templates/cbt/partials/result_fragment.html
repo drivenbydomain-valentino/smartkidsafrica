@@ -1,0 +1,69 @@
+<div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+    <div>
+      <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded" style="background:#ffd21f;color:#123c8c;">
+        {{ attempt.paper.exam_body }} Result
+      </span>
+      <h2 class="text-xl font-extrabold text-slate-900 m-0 mt-1">{{ attempt.paper.title }}</h2>
+    </div>
+
+    <div class="text-right">
+      <div class="text-2xl font-extrabold" style="color:#123c8c;">
+        {{ attempt.score }} / {{ attempt.total_questions }}
+      </div>
+      <div class="text-xs text-slate-500">
+        {% widthratio attempt.score attempt.total_questions 100 %}% Score
+      </div>
+    </div>
+  </div>
+
+  {% if missed_topics %}
+    <div class="mt-4">
+      <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Topics Needing Attention</h3>
+      <div class="flex flex-wrap gap-2">
+        {% for topic, count in missed_topics.items %}
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+            {{ topic }} ({{ count }} missed)
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div
+    hx-get="{% url 'cbt:ai_diagnostic' attempt.id %}"
+    hx-trigger="load"
+    hx-swap="innerHTML"
+    class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-slate-800"
+  >
+    Generating your personalized 7-day study plan...
+  </div>
+
+  <div class="mt-5 space-y-3">
+    <h3 class="text-sm font-extrabold text-slate-900">Question Review</h3>
+    {% for item in review_items %}
+      <div class="p-3.5 rounded-xl border {% if item.is_correct %}border-emerald-200 bg-emerald-50/40{% else %}border-rose-200 bg-rose-50/40{% endif %}">
+        <div class="flex items-center justify-between gap-2 text-xs font-bold mb-1">
+          <span>Q{{ item.order }}</span>
+          <span class="{% if item.is_correct %}text-emerald-700{% else %}text-rose-700{% endif %}">
+            Your answer: {{ item.chosen }} · Correct: {{ item.correct }}
+          </span>
+        </div>
+        <p class="text-sm font-semibold text-slate-900 m-0">{{ item.prompt }}</p>
+        {% if item.explanation %}
+          <p class="text-xs text-slate-600 mt-2 mb-0"><strong>Explanation:</strong> {{ item.explanation }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="mt-5 pt-3 border-t border-slate-100 flex justify-end">
+    <a
+      href="{% url 'cbt:home' %}"
+      class="px-4 py-2 rounded-xl text-xs font-extrabold text-white no-underline"
+      style="background:#123c8c;"
+    >
+      Back to CBT Hub
+    </a>
+  </div>
+</div>

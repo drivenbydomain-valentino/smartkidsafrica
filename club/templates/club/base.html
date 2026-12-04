@@ -5,10 +5,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="{% static 'image/smartkids_logo.jpeg' %}" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#123c8c" />
   <title>{% block title %}SmartKids Africa{% endblock %}</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <script>
     tailwind.config = {
       corePlugins: {
@@ -58,12 +61,12 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body
-  class="min-h-screen w-full bg-slate-50 text-slate-900 antialiased"
+  class="min-h-screen flex flex-col w-full bg-slate-50 text-slate-900 antialiased"
   hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
 >
   {% include "club/navbar.html" %}
 
-  <div class="sk-main-offset px-2 sm:px-3">
+  <div class="sk-main-offset flex-1 px-2 sm:px-3">
     {% if messages %}
       <div class="w-full pt-1.5">
         {% for message in messages %}
@@ -82,6 +85,17 @@
   {% include "club/footer.html" %}
 
   <script src="{% static 'js/main.js' %}"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker
+          .register('/sw.js', { scope: '/cbt/' })
+          .catch(function (err) {
+            console.warn('CBT ServiceWorker registration failed:', err);
+          });
+      });
+    }
+  </script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

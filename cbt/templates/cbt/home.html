@@ -1,0 +1,83 @@
+{% extends "club/base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-3 sm:px-5 py-3">
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded" style="background:#ffd21f;color:#123c8c;">
+        Offline-Ready CBT
+      </span>
+      <h1 class="text-xl sm:text-2xl font-extrabold m-0 mt-1" style="color:#123c8c;">
+        SmartKids Africa CBT Practice Hub
+      </h1>
+      <p class="text-sm text-slate-600 m-0 mt-1">
+        Take JAMB, WAEC, and NECO mocks with keyboard shortcuts (A/B/C/D/N/P/F) and auto-saved answers.
+      </p>
+    </div>
+
+    <button
+      id="installCbtBtn"
+      type="button"
+      class="hidden px-4 py-2.5 rounded-xl text-xs font-extrabold text-white shadow-sm cursor-pointer border-0"
+      style="background:#1976d2;"
+    >
+      Install CBT App
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for paper in papers %}
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-blue-50 text-blue-800">
+              {{ paper.exam_body }}
+            </span>
+            <span class="text-xs font-semibold text-slate-500">
+              {{ paper.duration_minutes }} mins · {{ paper.questions.count }} Qs
+            </span>
+          </div>
+          <h2 class="text-base font-extrabold text-slate-900 m-0">{{ paper.title }}</h2>
+          <p class="text-xs text-slate-600 mt-1 mb-4">Subject: {{ paper.subject }}</p>
+        </div>
+
+        <a
+          href="{% url 'cbt:take_exam' paper.id %}"
+          class="block text-center w-full py-2.5 px-4 rounded-xl text-xs font-extrabold text-white no-underline box-border"
+          style="background:#123c8c;"
+        >
+          Start Exam
+        </a>
+      </div>
+    {% empty %}
+      <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-600">
+        No published exam papers yet. Add an <code>ExamPaper</code> and <code>Question</code> rows in Django Admin.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  let deferredPrompt = null;
+  const btn = document.getElementById('installCbtBtn');
+  if (!btn) return;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btn.classList.remove('hidden');
+  });
+
+  btn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    btn.classList.add('hidden');
+  });
+})();
+</script>
+{% endblock %}

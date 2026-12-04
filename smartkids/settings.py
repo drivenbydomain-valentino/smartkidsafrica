@@ -87,6 +87,7 @@ INSTALLED_APPS = [
 
     # 4. Local apps
     'club.apps.ClubConfig',
+    'cbt',
 ]
 
 if importlib.util.find_spec('django_extensions') and 'django_extensions' not in INSTALLED_APPS:
@@ -224,3 +225,18 @@ EMAIL_USE_TLS = False
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'mgt@smartkidsafrica.com')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'mgt@smartkidsafrica.com')
+
+REDIS_URL = os.environ.get('REDIS_URL')
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {"hosts": [REDIS_URL]},
+        },
+    }
+else:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels.layers.InMemoryChannelLayer",
+        },
+    }
