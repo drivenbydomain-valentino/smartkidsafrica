@@ -3,145 +3,185 @@
 
 {% block content %}
 
-<!-- Include Bootstrap Icons (needed for icons in buttons) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <style>
-    /* New styling inspired by the student_login format */
-    .portal-gateway-card {
-        background-color: #fffdf5; /* Matches newer card bg */
-        border-radius: 1.5rem !important; /* Matches rounded-4 */
+    .smartkids-auth-card {
+        background-color: #fffdf5;
+        border-radius: 1.5rem !important;
         border: none !important;
     }
-    
+
     .smartkids-blue {
         color: #123c8c;
     }
 
-    .portal-section {
-        border: 2px solid #e91e63 !important; /* Smartkids Pink Border */
+    .smartkids-accent-box {
+        border: 1.5px solid rgba(233, 30, 99, 0.45);
         background-color: #ffffff;
-        transition: transform 0.2s ease;
+        border-radius: 1rem;
     }
 
-    .portal-section:hover {
-        transform: translateY(-3px);
+    .smartkids-auth-card .form-control,
+    .smartkids-auth-card .form-select {
+        border-radius: 0.65rem;
+        padding: 0.65rem 0.85rem;
+        border: 1.5px solid #cbd5e1;
+        background-color: #ffffff;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    .smartkids-auth-card .form-control:focus,
+    .smartkids-auth-card .form-select:focus {
+        border-color: #e91e63;
+        box-shadow: 0 0 0 0.2rem rgba(233, 30, 99, 0.14);
+    }
+
+    .btn-smartkids-primary {
+        background-color: #123c8c;
+        border: 1.5px solid #123c8c;
+        color: #ffffff;
+        border-radius: 0.65rem;
+        padding: 0.55rem 1rem;
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-smartkids-primary:hover,
+    .btn-smartkids-primary:focus {
+        background-color: #0d2c68;
+        border-color: #0d2c68;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .btn-smartkids-outline {
+        border: 1.5px solid #123c8c;
+        color: #123c8c;
+        background-color: #ffffff;
+        border-radius: 0.65rem;
+        padding: 0.55rem 1rem;
+        transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-smartkids-outline:hover,
+    .btn-smartkids-outline:focus {
+        background-color: #123c8c;
+        border-color: #123c8c;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .gateway-admin-link {
+        color: #c2185b;
+        transition: color 0.18s ease;
+    }
+
+    .gateway-admin-link:hover,
+    .gateway-admin-link:focus {
+        color: #880e4f;
     }
 </style>
 
 <div class="container py-4">
     <div class="row justify-content-center">
-        <div class="col-md-10 col-lg-8">
+        <div class="col-md-8 col-lg-5">
 
-            <!-- ================= PORTAL GATEWAY CARD ================= -->
-            <div class="card my-4 shadow-lg portal-gateway-card">
+            <div class="card my-4 shadow-lg smartkids-auth-card">
                 <div class="card-body p-4 p-lg-5">
 
-                    <!-- ================= LOGO ================= -->
-                    <div class="text-center mb-4">
+                    <div class="text-center mb-3">
                         <img src="{% static 'image/logo.png' %}"
                              alt="Smartkids Logo"
                              class="img-fluid rounded-circle shadow-sm"
-                             width="100"
-                             height="100">
+                             width="96"
+                             height="96">
                     </div>
 
-                    <!-- ================= TITLE ================= -->
-                    <div class="text-center mb-5">
-                        <h2 class="fw-bold mb-2 smartkids-blue">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold mb-1 smartkids-blue">
                             <i class="bi bi-door-open-fill me-2"></i>
                             Portal Gateway
                         </h2>
-                        <p class="text-muted mb-0">
-                            Select your specific portal below to log in or create a new account.
+                        <p class="text-muted small mb-0">
+                            Choose your portal below to sign in or create a new account.
                         </p>
                     </div>
 
-                    <!-- MESSAGES (IF ANY) -->
                     {% if error %}
-                        <div class="alert alert-danger text-center rounded-3 mb-4" role="alert">
+                        <div class="alert alert-danger rounded-3 small py-2 mb-3" role="alert">
                             <i class="bi bi-exclamation-triangle-fill me-1"></i>
                             {{ error }}
                         </div>
                     {% endif %}
 
-                    <div class="row g-4 mb-5">
-                        <!-- 🎓 Student Portal -->
-                        <div class="col-md-6">
-                            <div class="p-4 portal-section rounded-4 shadow-sm h-100 d-flex flex-column justify-content-between">
-                                <span class="smartkids-blue fw-bold small d-block mb-3 text-uppercase">
-                                    🎓 Student
-                                </span>
-                                <div class="d-grid gap-2 d-flex mt-auto">
-                                    <a href="{% url 'club:student_login' %}" class="btn btn-outline-primary btn-sm fw-semibold flex-grow-1 py-2">
-                                        <i class="bi bi-box-arrow-in-right me-1"></i> Log In
-                                    </a>
-                                    <a href="{% url 'club:studentregister' %}" class="btn btn-primary btn-sm fw-semibold flex-grow-1 py-2">
-                                        <i class="bi bi-person-plus-fill me-1"></i> Register
-                                    </a>
-                                </div>
+                    {% if success %}
+                        <div class="alert alert-success rounded-3 small py-2 mb-3" role="alert">
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            {{ success }}
+                        </div>
+                    {% endif %}
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }} rounded-3 small py-2 mb-3" role="alert">
+                                {{ message }}
                             </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="smartkids-accent-box p-3 p-sm-4 shadow-sm">
+                        <div class="mb-3">
+                            <label for="id_portal_select" class="form-label fw-semibold small smartkids-blue">
+                                <i class="bi bi-person-lines-fill me-1"></i>
+                                Select Portal
+                            </label>
+                            <select id="id_portal_select" class="form-select">
+                                <option value="student"
+                                        data-login="{% url 'club:student_login' %}"
+                                        data-register="{% url 'club:studentregister' %}"
+                                        selected>
+                                    Student Portal
+                                </option>
+                                <option value="school"
+                                        data-login="{% url 'club:school_login' %}"
+                                        data-register="{% url 'club:schoolregister' %}">
+                                    School / Institution Portal
+                                </option>
+                                <option value="teacher"
+                                        data-login="{% url 'club:teacher_login' %}"
+                                        data-register="{% url 'club:teacherregister' %}">
+                                    Teacher Portal
+                                </option>
+                                <option value="parent"
+                                        data-login="{% url 'club:parent_login' %}"
+                                        data-register="{% url 'club:parentregister' %}">
+                                    Parent / Guardian Portal
+                                </option>
+                            </select>
                         </div>
 
-                        <!-- 🏫 School Portal -->
-                        <div class="col-md-6">
-                            <div class="p-4 portal-section rounded-4 shadow-sm h-100 d-flex flex-column justify-content-between">
-                                <span class="smartkids-blue fw-bold small d-block mb-3 text-uppercase">
-                                    🏫 School / Institution
-                                </span>
-                                <div class="d-grid gap-2 d-flex mt-auto">
-                                    <a href="{% url 'club:school_login' %}" class="btn btn-outline-primary btn-sm fw-semibold flex-grow-1 py-2">
-                                        <i class="bi bi-box-arrow-in-right me-1"></i> Log In
-                                    </a>
-                                    <a href="{% url 'club:schoolregister' %}" class="btn btn-primary btn-sm fw-semibold flex-grow-1 py-2">
-                                        <i class="bi bi-person-plus-fill me-1"></i> Register
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 👨‍🏫 Teacher Portal -->
-                        <div class="col-md-6">
-                            <div class="p-4 portal-section rounded-4 shadow-sm h-100 d-flex flex-column justify-content-between">
-                                <span class="smartkids-blue fw-bold small d-block mb-3 text-uppercase">
-                                    👨‍🏫 Teacher
-                                </span>
-                                <div class="d-grid gap-2 d-flex mt-auto">
-                                    <a href="{% url 'club:teacher_login' %}" class="btn btn-outline-primary btn-sm fw-semibold flex-grow-1 py-2">
-                                        <i class="bi bi-box-arrow-in-right me-1"></i> Log In
-                                    </a>
-                                    <a href="{% url 'club:teacherregister' %}" class="btn btn-primary btn-sm fw-semibold flex-grow-1 py-2">
-                                        <i class="bi bi-person-plus-fill me-1"></i> Register
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 👨‍👩‍👧 Parent Portal -->
-                        <div class="col-md-6">
-                            <div class="p-4 portal-section rounded-4 shadow-sm h-100 d-flex flex-column justify-content-between">
-                                <span class="smartkids-blue fw-bold small d-block mb-3 text-uppercase">
-                                    👨‍👩‍👧 Parent / Guardian
-                                </span>
-                                <div class="d-grid gap-2 d-flex mt-auto">
-                                    <a href="{% url 'club:parent_login' %}" class="btn btn-outline-primary btn-sm fw-semibold flex-grow-1 py-2">
-                                        <i class="bi bi-box-arrow-in-right me-1"></i> Log In
-                                    </a>
-                                    <a href="{% url 'club:parentregister' %}" class="btn btn-primary btn-sm fw-semibold flex-grow-1 py-2">
-                                        <i class="bi bi-person-plus-fill me-1"></i> Register
-                                    </a>
-                                </div>
-                            </div>
+                        <div class="d-flex flex-column flex-sm-row gap-2 mt-3">
+                            <a id="gatewayLoginBtn"
+                               href="{% url 'club:student_login' %}"
+                               class="btn btn-smartkids-primary btn-sm fw-semibold flex-fill text-nowrap">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>
+                                Log In
+                            </a>
+                            <a id="gatewayRegisterBtn"
+                               href="{% url 'club:studentregister' %}"
+                               class="btn btn-smartkids-outline btn-sm fw-semibold flex-fill text-nowrap">
+                                <i class="bi bi-person-plus-fill me-1"></i>
+                                Create Account
+                            </a>
                         </div>
                     </div>
 
                     <hr class="my-4 text-muted opacity-25">
 
-                    <!-- ================= ADMIN LINK ================= -->
-                    <div class="text-center">
-                        <a href="{% url 'club:admin_login' %}" 
-                           class="fw-bold text-decoration-none small"
-                           style="color: #c2185b;"> <!-- Specific Admin Pink Color -->
+                    <div class="text-center small">
+                        <a href="{% url 'club:admin_login' %}"
+                           class="fw-bold text-decoration-none gateway-admin-link">
                             <i class="bi bi-gear-fill me-1"></i>
                             Admin System Management Portal
                         </a>
@@ -150,11 +190,28 @@
                 </div>
             </div>
 
-            <!-- Optional spacer at bottom -->
-            <div class="py-3"></div>
-
         </div>
     </div>
 </div>
+
+<script>
+    (function () {
+        const selectEl = document.getElementById("id_portal_select");
+        const loginBtn = document.getElementById("gatewayLoginBtn");
+        const registerBtn = document.getElementById("gatewayRegisterBtn");
+
+        if (!selectEl || !loginBtn || !registerBtn) return;
+
+        function syncPortalLinks() {
+            const selectedOption = selectEl.options[selectEl.selectedIndex];
+            if (!selectedOption) return;
+            loginBtn.href = selectedOption.dataset.login;
+            registerBtn.href = selectedOption.dataset.register;
+        }
+
+        selectEl.addEventListener("change", syncPortalLinks);
+        syncPortalLinks();
+    })();
+</script>
 
 {% endblock %}
