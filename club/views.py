@@ -37,6 +37,7 @@ from .models import (
     Post,
     SchoolProfile,
     Share,
+    SmartTubeVideo,
     StudentProfile,
     TeacherProfile,
     User,
@@ -295,6 +296,11 @@ def home(request):
     recent_members = list(
         User.objects.filter(is_active=True).order_by("-id")[:6]
     )
+    smarttube_videos = list(SmartTubeVideo.objects.all())
+    featured_smarttube_video = next(
+        (v for v in smarttube_videos if v.is_featured),
+        smarttube_videos[0] if smarttube_videos else None,
+    )
     lead_post = (
         filtered_posts[0]
         if filtered_posts
@@ -320,6 +326,8 @@ def home(request):
         "search_query": search_query,
         "featured_books": featured_books,
         "recent_members": recent_members,
+        "smarttube_videos": smarttube_videos,
+        "featured_smarttube_video": featured_smarttube_video,
         "money_of_day": MONEY_TERMS[term_index] if MONEY_TERMS else {},
         "money_terms": MONEY_TERMS,
     }
@@ -1287,630 +1295,886 @@ def cart_detail(request):
                 ),
             )
         )
-
         if quantity < 1:
-            quantity = 1
+            continue
 
-        subtotal = book.rrp_price * quantity
-
+        unit_price = Decimal(str(getattr(book, "price", 0) or 0))
+        subtotal = unit_price * quantity
         total += subtotal
-
         items.append(
             {
                 "book": book,
                 "quantity": quantity,
+                "unit_price": unit_price,
                 "subtotal": subtotal,
             }
         )
 
     return render(
         request,
-        "club/cart.html",
+        "club/cart_detail.html",
         {
-            "cart": cart,
             "items": items,
-            "cart_items": items,
             "total": total,
-            "cart_total": total,
         },
     )
 
 
-@require_POST
-def add_to_cart(request, book_id):
+# ============================================================
+# SMARTTUBE HTMX PARTIALS
+# ============================================================
 
-    book = get_object_or_404(
-        Book,
-        id=book_id,
-    )
+def smarttube_list_partial(request):
+    track = request.GET.get("track", "").strip()
+    age = request.GET.get("age", "").strip()
 
-    cart = _get_cart(request)
+    videos = SmartTubeVideo.objects.all()
+    if track in {"finance", "coding"}:
+        videos = videos.filter(track=track)
+    if age in {"5-8", "9-12", "13-18"}:
+        videos = videos.filter(age_bracket=age)
 
-    key = str(book.id)
-
-    try:
-        quantity = int(
-            request.POST.get(
-                "quantity",
-                1,
-            )
-        )
-
-    except (TypeError, ValueError):
-        quantity = 1
-
-    quantity = max(
-        1,
-        quantity,
-    )
-
-    cart[key] = int(
-        cart.get(
-            key,
-            0,
-        )
-    ) + quantity
-
-    _save_cart(
+    return render(
         request,
-        cart,
+        "club/partials/smarttube_shelf.html",
+        {
+            "videos": videos,
+            "active_track": track,
+            "active_age": age,
+        },
     )
 
-    messages.success(
+
+def smarttube_player_partial(request, video_id):
+    video = get_object_or_404(SmartTubeVideo, pk=video_id)
+    return render(
         request,
-        f'"{book.title}" was added to your cart.',
+        "club/partials/smarttube_player.html",
+        {"active_video": video},
     )
 
-    return redirect(
-        "club:cart"
-    )
+def admin_login(request):
+    if request.user.is_authenticated and (
+        request.user.is_staff
+        or request.user.is_superuser
+        or getattr(request.user, "user_type", None) == "admin"
+    ):
+        return redirect("admin:index")
 
+    if request.method == "POST":
+        identifier = (
+            request.POST.get("username")
+            or request.POST.get("email")
+            or ""
+        ).strip()
+        password = request.POST.get("password") or ""
+        next_url = (
+            request.POST.get("next")
+            or request.GET.get("next")
+            or reverse("admin:index")
+        )
 
-@require_POST
-def update_cart(request, item_id):
+        user = authenticate(request, username=identifier, password=password)
+        if user is None and "@" in identifier:
+            matched_user = User.objects.filter(email__iexact=identifier).first()
+            if matched_user:
+                user = authenticate(
+                    request,
+                    username=getattr(matched_user, User.USERNAME_FIELD),
+                    password=password,
+                )
 
-    book = get_object_or_404(
-        Book,
-        id=item_id,
-    )
-
-    cart = _get_cart(request)
-
-    key = str(book.id)
-
-    try:
-        quantity = int(
-            request.POST.get(
-                "quantity",
-                1,
+        if user is not None:
+            if not user.is_active:
+                messages.error(request, "This account is inactive.")
+            elif not (
+                user.is_staff
+                or user.is_superuser
+                or getattr(user, "user_type", None) == "admin"
+            ):
+                messages.error(
+                    request,
+                    "Please enter the correct username and password for a staff account.",
+                )
+            else:
+                login(request, user)
+                if next_url.startswith("/"):
+                    return redirect(next_url)
+                return redirect("admin:index")
+        else:
+            messages.error(
+                request,
+                "Please enter the correct username and password for a staff account. Note that both fields may be case-sensitive.",
             )
+
+    return render(
+        request,
+        "club/admin_login.html",
+        {"next": request.GET.get("next", reverse("admin:index"))},
+    )
+@login_required
+def admin_dashboard(request):
+    is_admin_user = (
+        request.user.is_superuser
+        or getattr(request.user, "is_staff", False)
+        or getattr(request.user, "user_type", None) == "admin"
+    )
+    if not is_admin_user:
+        messages.error(request, "You do not have permission to access the admin dashboard.")
+        return redirect("club:home")
+
+    return render(
+        request,
+        "club/admin_dashboard.html",
+        {
+            "total_posts": Post.objects.count(),
+            "total_books": Book.objects.count(),
+            "total_users": User.objects.count(),
+            "total_smarttube_videos": SmartTubeVideo.objects.count(),
+        },
+    )
+
+@login_required
+def manage_users(request):
+    is_admin_user = (
+        request.user.is_superuser
+        or getattr(request.user, "is_staff", False)
+        or getattr(request.user, "user_type", None) == "admin"
+    )
+    if not is_admin_user:
+        messages.error(request, "You do not have permission to manage users.")
+        return redirect("club:home")
+
+    query = request.GET.get("q", "").strip()
+    users_qs = User.objects.all().order_by("-id")
+    if query:
+        users_qs = users_qs.filter(
+            Q(username__icontains=query)
+            | Q(email__icontains=query)
+            | Q(first_name__icontains=query)
+            | Q(last_name__icontains=query)
         )
 
-    except (TypeError, ValueError):
-        quantity = 1
+    return render(
+        request,
+        "club/manage_users.html",
+        {
+            "users": users_qs[:100],
+            "query": query,
+        },
+    )
 
-    if quantity <= 0:
+@login_required
+def manage_posts(request):
+    is_admin_user = (
+        request.user.is_superuser
+        or getattr(request.user, "is_staff", False)
+        or getattr(request.user, "user_type", None) == "admin"
+    )
+    if not is_admin_user:
+        messages.error(request, "You do not have permission to manage posts.")
+        return redirect("club:home")
 
-        cart.pop(
-            key,
-            None,
+    query = request.GET.get("q", "").strip()
+    posts_qs = Post.objects.select_related("author").order_by("-created_at", "-id")
+    if query:
+        posts_qs = posts_qs.filter(
+            Q(title__icontains=query)
+            | Q(content__icontains=query)
+            | Q(author__username__icontains=query)
         )
 
+    return render(
+        request,
+        "club/manage_posts.html",
+        {
+            "posts": posts_qs[:100],
+            "query": query,
+        },
+    )
+@login_required
+def manage_schools(request):
+    is_admin_user = (
+        request.user.is_superuser
+        or getattr(request.user, "is_staff", False)
+        or getattr(request.user, "user_type", None) == "admin"
+    )
+    if not is_admin_user:
+        messages.error(request, "You do not have permission to manage schools.")
+        return redirect("club:home")
+
+    query = request.GET.get("q", "").strip()
+    schools_qs = SchoolProfile.objects.select_related("user").order_by("-id")
+    if query:
+        schools_qs = schools_qs.filter(
+            Q(school_name__icontains=query)
+            | Q(user__username__icontains=query)
+            | Q(user__email__icontains=query)
+        )
+
+    return render(
+        request,
+        "club/manage_schools.html",
+        {
+            "schools": schools_qs[:100],
+            "query": query,
+        },
+    )
+
+@login_required
+@require_POST
+def delete_user(request, user_id):
+    is_admin_user = (
+        request.user.is_superuser
+        or getattr(request.user, "is_staff", False)
+        or getattr(request.user, "user_type", None) == "admin"
+    )
+    if not is_admin_user:
+        messages.error(request, "You do not have permission to delete users.")
+        return redirect("club:home")
+
+    target_user = get_object_or_404(User, pk=user_id)
+    if target_user.pk == request.user.pk:
+        messages.error(request, "You cannot delete your own logged-in account.")
+        return redirect("club:manage_users")
+
+    target_user.delete()
+    messages.success(request, f"User '{target_user.username}' deleted successfully.")
+    return redirect("club:manage_users")
+def studentregister(request):
+    if request.method == "POST":
+        form = StudentRegistrationForm(request.POST, request.FILES)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "Student registration successful.")
+            return redirect_after_login(user)
     else:
+        form = StudentRegistrationForm()
 
-        cart[key] = quantity
-
-    _save_cart(
+    return render(
         request,
-        cart,
+        "club/studentregister.html",
+        {"form": form},
+    )
+def student_login(request):
+    if request.user.is_authenticated:
+        return redirect_after_login(request.user)
+
+    if request.method == "POST":
+        identifier = (
+            request.POST.get("username")
+            or request.POST.get("email")
+            or ""
+        ).strip()
+        password = request.POST.get("password") or ""
+        next_url = (
+            request.POST.get("next")
+            or request.GET.get("next")
+            or ""
+        ).strip()
+
+        user = authenticate(request, username=identifier, password=password)
+        if user is None and "@" in identifier:
+            matched_user = User.objects.filter(email__iexact=identifier).first()
+            if matched_user:
+                user = authenticate(
+                    request,
+                    username=getattr(matched_user, User.USERNAME_FIELD),
+                    password=password,
+                )
+
+        if user is not None:
+            if not user.is_active:
+                messages.error(request, "This account is inactive.")
+            else:
+                login(request, user)
+                if next_url.startswith("/"):
+                    return redirect(next_url)
+                return redirect_after_login(user)
+        else:
+            messages.error(
+                request,
+                "Invalid student login credentials.",
+            )
+
+    return render(
+        request,
+        "club/student_login.html",
+        {"next": request.GET.get("next", "")},
+    )
+@login_required
+def student_dashboard(request):
+    profile = StudentProfile.objects.filter(user=request.user).first()
+    recent_posts = (
+        Post.objects.filter(author=request.user)
+        .select_related("author")
+        .order_by("-created_at", "-id")[:10]
     )
 
-    return redirect(
-        "club:cart"
+    return render(
+        request,
+        "club/student_dashboard.html",
+        {
+            "profile": profile,
+            "recent_posts": recent_posts,
+        },
+    )
+def parentregister(request):
+    if request.method == "POST":
+        form = ParentRegistrationForm(request.POST, request.FILES)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "Parent registration successful.")
+            return redirect_after_login(user)
+    else:
+        form = ParentRegistrationForm()
+
+    return render(
+        request,
+        "club/parentregister.html",
+        {"form": form},
+    )
+def parent_login(request):
+    if request.user.is_authenticated:
+        return redirect_after_login(request.user)
+
+    if request.method == "POST":
+        identifier = (
+            request.POST.get("username")
+            or request.POST.get("email")
+            or ""
+        ).strip()
+        password = request.POST.get("password") or ""
+        next_url = (
+            request.POST.get("next")
+            or request.GET.get("next")
+            or ""
+        ).strip()
+
+        user = authenticate(request, username=identifier, password=password)
+        if user is None and "@" in identifier:
+            matched_user = User.objects.filter(email__iexact=identifier).first()
+            if matched_user:
+                user = authenticate(
+                    request,
+                    username=getattr(matched_user, User.USERNAME_FIELD),
+                    password=password,
+                )
+
+        if user is not None:
+            if not user.is_active:
+                messages.error(request, "This account is inactive.")
+            else:
+                login(request, user)
+                if next_url.startswith("/"):
+                    return redirect(next_url)
+                return redirect_after_login(user)
+        else:
+            messages.error(
+                request,
+                "Invalid parent login credentials.",
+            )
+
+    return render(
+        request,
+        "club/parent_login.html",
+        {"next": request.GET.get("next", "")},
+    )
+def teacherregister(request):
+    if request.method == "POST":
+        form = TeacherRegistrationForm(request.POST, request.FILES)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "Teacher registration successful.")
+            return redirect_after_login(user)
+    else:
+        form = TeacherRegistrationForm()
+
+    return render(
+        request,
+        "club/teacherregister.html",
+        {"form": form},
+    )
+def teacher_login(request):
+    if request.user.is_authenticated:
+        return redirect_after_login(request.user)
+
+    if request.method == "POST":
+        identifier = (
+            request.POST.get("username")
+            or request.POST.get("email")
+            or ""
+        ).strip()
+        password = request.POST.get("password") or ""
+        next_url = (
+            request.POST.get("next")
+            or request.GET.get("next")
+            or ""
+        ).strip()
+
+        user = authenticate(request, username=identifier, password=password)
+        if user is None and "@" in identifier:
+            matched_user = User.objects.filter(email__iexact=identifier).first()
+            if matched_user:
+                user = authenticate(
+                    request,
+                    username=getattr(matched_user, User.USERNAME_FIELD),
+                    password=password,
+                )
+
+        if user is not None:
+            if not user.is_active:
+                messages.error(request, "This account is inactive.")
+            else:
+                login(request, user)
+                if next_url.startswith("/"):
+                    return redirect(next_url)
+                return redirect_after_login(user)
+        else:
+            messages.error(
+                request,
+                "Invalid teacher login credentials.",
+            )
+
+    return render(
+        request,
+        "club/teacher_login.html",
+        {"next": request.GET.get("next", "")},
+    )
+def schoolregister(request):
+    if request.method == "POST":
+        form = SchoolRegistrationForm(request.POST, request.FILES)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "School registration successful.")
+            return redirect_after_login(user)
+    else:
+        form = SchoolRegistrationForm()
+
+    return render(
+        request,
+        "club/schoolregister.html",
+        {"form": form},
+    )
+def school_login(request):
+    if request.user.is_authenticated:
+        return redirect_after_login(request.user)
+
+    if request.method == "POST":
+        identifier = (
+            request.POST.get("username")
+            or request.POST.get("email")
+            or ""
+        ).strip()
+        password = request.POST.get("password") or ""
+        next_url = (
+            request.POST.get("next")
+            or request.GET.get("next")
+            or ""
+        ).strip()
+
+        user = authenticate(request, username=identifier, password=password)
+        if user is None and "@" in identifier:
+            matched_user = User.objects.filter(email__iexact=identifier).first()
+            if matched_user:
+                user = authenticate(
+                    request,
+                    username=getattr(matched_user, User.USERNAME_FIELD),
+                    password=password,
+                )
+
+        if user is not None:
+            if not user.is_active:
+                messages.error(request, "This account is inactive.")
+            else:
+                login(request, user)
+                if next_url.startswith("/"):
+                    return redirect(next_url)
+                return redirect_after_login(user)
+        else:
+            messages.error(
+                request,
+                "Invalid school login credentials.",
+            )
+
+    return render(
+        request,
+        "club/school_login.html",
+        {"next": request.GET.get("next", "")},
+    )
+@login_required
+def school_dashboard(request):
+    school = SchoolProfile.objects.filter(user=request.user).first()
+    recent_posts = (
+        Post.objects.filter(author=request.user)
+        .select_related("author")
+        .order_by("-created_at", "-id")[:10]
+    )
+
+    return render(
+        request,
+        "club/school_dashboard.html",
+        {
+            "school": school,
+            "recent_posts": recent_posts,
+        },
+    )
+def banking_institution_register(request):
+    if request.method == "POST":
+        form = BankingInstitutionRegistrationForm(request.POST, request.FILES)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "Banking institution registration successful.")
+            return redirect_after_login(user)
+    else:
+        form = BankingInstitutionRegistrationForm()
+
+    return render(
+        request,
+        "club/banking_institution_register.html",
+        {"form": form},
+    )
+def banking_institution_login(request):
+    if request.user.is_authenticated:
+        return redirect_after_login(request.user)
+
+    if request.method == "POST":
+        identifier = (
+            request.POST.get("username")
+            or request.POST.get("email")
+            or ""
+        ).strip()
+        password = request.POST.get("password") or ""
+        next_url = (
+            request.POST.get("next")
+            or request.GET.get("next")
+            or ""
+        ).strip()
+
+        user = authenticate(request, username=identifier, password=password)
+        if user is None and "@" in identifier:
+            matched_user = User.objects.filter(email__iexact=identifier).first()
+            if matched_user:
+                user = authenticate(
+                    request,
+                    username=getattr(matched_user, User.USERNAME_FIELD),
+                    password=password,
+                )
+
+        if user is not None:
+            if not user.is_active:
+                messages.error(request, "This account is inactive.")
+            else:
+                login(request, user)
+                if next_url.startswith("/"):
+                    return redirect(next_url)
+                return redirect_after_login(user)
+        else:
+            messages.error(
+                request,
+                "Invalid banking institution login credentials.",
+            )
+
+    return render(
+        request,
+        "club/banking_institution_login.html",
+        {"next": request.GET.get("next", "")},
+    )
+@require_POST
+def add_to_cart(request, item_id):
+    cart = request.session.get("cart", {})
+    key = str(item_id)
+    try:
+        qty = max(1, int(request.POST.get("quantity", 1)))
+    except (TypeError, ValueError):
+        qty = 1
+
+    cart[key] = cart.get(key, 0) + qty
+    request.session["cart"] = cart
+    request.session.modified = True
+    messages.success(request, "Added to cart.")
+
+    next_url = (request.POST.get("next") or request.META.get("HTTP_REFERER") or "").strip()
+    if next_url.startswith("/"):
+        return redirect(next_url)
+    return redirect("club:home")
+
+
+def logout_view(request):
+    logout(request)
+    messages.info(request, "You have been logged out.")
+    return redirect("club:home")
+
+
+@login_required
+def marketer_list(request):
+    is_admin_user = (
+        request.user.is_superuser
+        or getattr(request.user, "is_staff", False)
+        or getattr(request.user, "user_type", None) == "admin"
+    )
+    if not is_admin_user:
+        messages.error(request, "You do not have permission to view marketers.")
+        return redirect("club:home")
+
+    query = request.GET.get("q", "").strip()
+    marketers_qs = User.objects.filter(user_type="marketer").order_by("-id")
+    if query:
+        marketers_qs = marketers_qs.filter(
+            Q(username__icontains=query)
+            | Q(email__icontains=query)
+            | Q(first_name__icontains=query)
+            | Q(last_name__icontains=query)
+        )
+
+    return render(
+        request,
+        "club/marketer_list.html",
+        {
+            "marketers": marketers_qs[:100],
+            "query": query,
+        },
+    )
+
+
+def partner_application(request):
+    if request.method == "POST":
+        organization_name = request.POST.get("organization_name", "").strip()
+        contact_name = request.POST.get("contact_name", "").strip()
+        email = request.POST.get("email", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        notes = request.POST.get("notes", "").strip()
+
+        if not organization_name or not email:
+            messages.error(request, "Organization name and email are required.")
+        else:
+            messages.success(
+                request,
+                f"Partner application received for {organization_name}.",
+            )
+            return redirect("club:home")
+
+    return render(
+        request,
+        "club/partner_application.html",
+        {},
+    )
+
+
+@login_required
+def profile_view(request, username):
+    target_user = get_object_or_404(User, username=username)
+    posts = (
+        Post.objects.filter(author=target_user)
+        .select_related("author")
+        .order_by("-created_at", "-id")[:20]
+    )
+    return render(
+        request,
+        "club/profile.html",
+        {
+            "profile_user": target_user,
+            "posts": posts,
+            "is_self": target_user.pk == request.user.pk,
+        },
     )
 
 
 @require_POST
 def remove_from_cart(request, item_id):
-
-    cart = _get_cart(request)
-
+    cart = request.session.get("cart", {})
     key = str(item_id)
-
-    cart.pop(
-        key,
-        None,
-    )
-
-    _save_cart(
-        request,
-        cart,
-    )
-
-    messages.success(
-        request,
-        "Item removed from your cart.",
-    )
-
-    return redirect(
-        "club:cart"
-    )
-
-
-# ============================================================
-# MARKETER LIST
-# ============================================================
-
-def marketer_list(request):
-
-    marketers = Marketer.objects.filter(
-        is_active=True
-    ).order_by(
-        "region",
-        "name",
-    )
-
-    return render(
-        request,
-        "club/marketers.html",
-        {
-            "marketers": marketers,
-        },
-    )
-
-
-# ============================================================
-# PARTNER APPLICATION
-# ============================================================
-
-def partner_application(request):
-
-    """
-    The supplied models.py does not currently contain a
-    PartnerApplication model.
-
-    Therefore this view renders the application page and
-    does not attempt to save data into a nonexistent model.
-    """
-
-    if request.method == "POST":
-
-        messages.info(
-            request,
-            "Your partner application form has been received.",
-        )
-
-        return redirect(
-            "club:partner_application"
-        )
-
-    return render(
-        request,
-        "club/partner_application.html",
-    )
-
-# ============================================================
-# SHARED AUTH / ROLE HELPERS
-# ============================================================
-
-def _authenticate_user(request, username_or_email, password):
-    """Authenticate by username first, then fall back to email if matched."""
-    identifier = (username_or_email or "").strip()
-    if not identifier or not password:
-        return None
-
-    user = authenticate(request, username=identifier, password=password)
-    if user is not None:
-        return user
-
-    matched_user = User.objects.filter(
-        Q(username__iexact=identifier) | Q(email__iexact=identifier)
-    ).first()
-    if matched_user:
-        return authenticate(
-            request,
-            username=matched_user.username,
-            password=password,
-        )
-    return None
-
-
-def _role_login_view(
-    request,
-    *,
-    expected_role: str,
-    template_name: str,
-    portal_label: str,
-    register_url_name: str,
-    allow_any_active_user: bool = False,
-):
-    """
-    Shared handler for role-specific login views so each endpoint
-    (student_login, teacher_login, school_login, parent_login,
-    banking_institution_login, admin_login) renders its template cleanly
-    and authenticates users without breaking existing flows.
-    """
-    form = UserLoginForm(request.POST or None)
-
-    if request.method == "POST":
-        username = (
-            request.POST.get("username")
-            or request.POST.get("login")
-            or request.POST.get("email")
-            or ""
-        ).strip()
-        password = request.POST.get("password") or ""
-
-        user = _authenticate_user(request, username, password)
-        if user is not None:
-            if not user.is_active:
-                messages.error(request, "This account is inactive.")
-            elif not allow_any_active_user and expected_role:
-                actual_role = (getattr(user, "user_type", "") or "").strip().lower()
-                is_super = bool(getattr(user, "is_superuser", False))
-                if actual_role and actual_role != expected_role and not is_super:
-                    messages.warning(
-                        request,
-                        f"Signed in with a '{actual_role}' account on the {portal_label} portal.",
-                    )
-                login(request, user)
-                return redirect_after_login(user)
-            else:
-                login(request, user)
-                return redirect_after_login(user)
-        else:
-            messages.error(request, "Invalid username/email or password.")
-
-    return render(
-        request,
-        template_name,
-        {
-            "form": form,
-            "role": expected_role,
-            "portal_label": portal_label,
-            "register_url_name": register_url_name,
-        },
-    )
-
-
-# ============================================================
-# ROLE LOGIN VIEWS
-# ============================================================
-
-@ensure_csrf_cookie
-def student_login(request):
-    return _role_login_view(
-        request,
-        expected_role="student",
-        template_name="club/student_login.html",
-        portal_label="Student",
-        register_url_name="club:studentregister",
-    )
-
-
-@ensure_csrf_cookie
-def teacher_login(request):
-    return _role_login_view(
-        request,
-        expected_role="teacher",
-        template_name="club/teacher_login.html",
-        portal_label="Teacher",
-        register_url_name="club:teacherregister",
-    )
-
-
-@ensure_csrf_cookie
-def school_login(request):
-    return _role_login_view(
-        request,
-        expected_role="school",
-        template_name="club/school_login.html",
-        portal_label="School",
-        register_url_name="club:schoolregister",
-    )
-
-
-@ensure_csrf_cookie
-def parent_login(request):
-    return _role_login_view(
-        request,
-        expected_role="parent",
-        template_name="club/parent_login.html",
-        portal_label="Parent",
-        register_url_name="club:parentregister",
-    )
-
-
-@ensure_csrf_cookie
-def banking_institution_login(request):
-    return _role_login_view(
-        request,
-        expected_role="banking_institution",
-        template_name="club/banking_institution_login.html",
-        portal_label="Banking Institution",
-        register_url_name="club:banking_institution_register",
-    )
-
-
-@ensure_csrf_cookie
-def admin_login(request):
-    return _role_login_view(
-        request,
-        expected_role="admin",
-        template_name="club/admin_login.html",
-        portal_label="Admin",
-        register_url_name="club:partner_application",
-        allow_any_active_user=True,
-    )
-
-
-# ============================================================
-# ROLE REGISTRATION VIEWS
-# ============================================================
-
-def _assign_user_role(user, role_value: str):
-    """Safely assign user_type if the User model defines that attribute."""
-    if hasattr(user, "user_type"):
-        user.user_type = role_value
-        user.save(update_fields=["user_type"])
-
-
-@ensure_csrf_cookie
-@transaction.atomic
-def studentregister(request):
-    form = StudentRegistrationForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save(commit=False)
-        _assign_user_role(user, "student")
-        user.save()
-        if hasattr(form, "save_m2m"):
-            form.save_m2m()
-        StudentProfile.objects.get_or_create(user=user)
-        login(request, user)
-        messages.success(request, "Student account created successfully.")
-        return redirect_after_login(user)
-
-    return render(
-        request,
-        "club/studentregister.html",
-        {"form": form, "role": "student"},
-    )
-
-
-@ensure_csrf_cookie
-@transaction.atomic
-def teacherregister(request):
-    form = TeacherRegistrationForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save(commit=False)
-        _assign_user_role(user, "teacher")
-        user.save()
-        if hasattr(form, "save_m2m"):
-            form.save_m2m()
-        TeacherProfile.objects.get_or_create(user=user)
-        login(request, user)
-        messages.success(request, "Teacher account created successfully.")
-        return redirect_after_login(user)
-
-    return render(
-        request,
-        "club/teacherregister.html",
-        {"form": form, "role": "teacher"},
-    )
-
-
-@ensure_csrf_cookie
-@transaction.atomic
-def schoolregister(request):
-    form = SchoolRegistrationForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save(commit=False)
-        _assign_user_role(user, "school")
-        user.save()
-        if hasattr(form, "save_m2m"):
-            form.save_m2m()
-        SchoolProfile.objects.get_or_create(user=user)
-        login(request, user)
-        messages.success(request, "School account created successfully.")
-        return redirect_after_login(user)
-
-    return render(
-        request,
-        "club/schoolregister.html",
-        {"form": form, "role": "school"},
-    )
-
-
-@ensure_csrf_cookie
-@transaction.atomic
-def parentregister(request):
-    form = ParentRegistrationForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save(commit=False)
-        _assign_user_role(user, "parent")
-        user.save()
-        if hasattr(form, "save_m2m"):
-            form.save_m2m()
-        ParentProfile.objects.get_or_create(user=user)
-        login(request, user)
-        messages.success(request, "Parent account created successfully.")
-        return redirect_after_login(user)
-
-    return render(
-        request,
-        "club/parentregister.html",
-        {"form": form, "role": "parent"},
-    )
-
-
-@ensure_csrf_cookie
-@transaction.atomic
-def banking_institution_register(request):
-    """
-    Registers a banking institution account with user_type='banking_institution'.
-    Reuses SchoolRegistrationForm if a dedicated BankingInstitutionRegistrationForm
-    is not yet defined in club/forms.py.
-    """
-    FormClass = globals().get(
-        "BankingInstitutionRegistrationForm",
-        SchoolRegistrationForm,
-    )
-    form = FormClass(request.POST or None, request.FILES or None)
-
-    if request.method == "POST" and form.is_valid():
-        user = form.save(commit=False)
-        _assign_user_role(user, "banking_institution")
-        user.save()
-        if hasattr(form, "save_m2m"):
-            form.save_m2m()
-
-        # Create a matching profile if a BankingInstitutionProfile model exists
-        BankingProfileModel = globals().get("BankingInstitutionProfile")
-        if BankingProfileModel is not None:
-            BankingProfileModel.objects.get_or_create(user=user)
-
-        login(request, user)
-        messages.success(
-            request,
-            "Banking institution account created successfully.",
-        )
-        return redirect_after_login(user)
-
-    return render(
-        request,
-        "club/banking_institution_register.html",
-        {"form": form, "role": "banking_institution"},
-    )
-
-
-# ============================================================
-# SIGN OUT & PROFILE VIEWS
-# ============================================================
-
-def signout(request):
-    logout(request)
-    messages.info(request, "You have been signed out.")
+    if key in cart:
+        del cart[key]
+        request.session["cart"] = cart
+        request.session.modified = True
+        messages.info(request, "Item removed from cart.")
+
+    next_url = (request.POST.get("next") or request.META.get("HTTP_REFERER") or "").strip()
+    if next_url.startswith("/"):
+        return redirect(next_url)
     return redirect("club:home")
 
 
-@login_required
-def self_profile(request):
-    profile = get_user_profile(request.user)
-    user_posts = (
-        Post.objects.filter(author=request.user)
-        .select_related("author")
-        .prefetch_related("likes", "comments", "shares")
-        .order_by("-created_at", "-id")
-    )
-    return render(
-        request,
-        "club/self_profile.html",
-        {
-            "member": request.user,
-            "profile": profile,
-            "posts": user_posts,
-        },
-    )
-
-
-def profile_view(request, username):
-    member = get_object_or_404(User, username=username)
-    profile = get_user_profile(member)
-    member_posts = (
-        Post.objects.filter(author=member)
-        .select_related("author")
-        .prefetch_related("likes", "comments", "shares")
-        .order_by("-created_at", "-id")
-    )
-    return render(
-        request,
-        "club/profile_view.html",
-        {
-            "member": member,
-            "profile": profile,
-            "posts": member_posts,
-        },
-    )
-
-def _is_staff_or_admin(user):
-    return bool(
-        user.is_authenticated
-        and (
-            user.is_superuser
-            or getattr(user, "is_staff", False)
-            or getattr(user, "user_type", None) == "admin"
-        )
-    )
-
-
-@login_required
-@user_passes_test(_is_staff_or_admin)
-def admin_dashboard(request):
-    return render(
-        request,
-        "club/admin_dashboard.html",
-        {
-            "total_users": User.objects.count(),
-            "total_posts": Post.objects.count(),
-            "total_books": Book.objects.count(),
-        },
-    )
-
-
-@login_required
-@user_passes_test(_is_staff_or_admin)
-def manage_users(request):
-    users = User.objects.order_by("-date_joined", "-id")[:100]
-    return render(request, "club/manage_users.html", {"users": users})
-
-
-@login_required
-@user_passes_test(_is_staff_or_admin)
-def manage_posts(request):
-    posts = Post.objects.select_related("author").order_by("-created_at", "-id")[:100]
-    return render(request, "club/manage_posts.html", {"posts": posts})
-
-
-@login_required
-@user_passes_test(_is_staff_or_admin)
-def manage_schools(request):
-    schools = User.objects.filter(user_type="school").order_by("username")
-    return render(request, "club/manage_schools.html", {"schools": schools})
-
-
-@login_required
-@user_passes_test(_is_staff_or_admin)
-@require_POST
-def delete_user(request, user_id):
-    target_user = get_object_or_404(User, id=user_id)
-    if target_user == request.user:
-        messages.error(request, "You cannot delete your own logged-in account.")
-        return redirect("club:manage_users")
-    target_user.delete()
-    messages.success(request, "User deleted successfully.")
-    return redirect("club:manage_users")
-
-
-@login_required
-def student_dashboard(request):
-    posts = Post.objects.filter(author=request.user).order_by("-created_at", "-id")
-    return render(request, "club/student_dashboard.html", {"posts": posts})
-
-
-@login_required
-def school_dashboard(request):
-    posts = Post.objects.filter(author=request.user).order_by("-created_at", "-id")
-    return render(request, "club/school_dashboard.html", {"posts": posts})
-
-
 def school_logout(request):
-    return signout(request)
-
-
-def logout_view(request):
-    return signout(request)
+    logout(request)
+    messages.info(request, "School account logged out.")
+    return redirect("club:school_login")
 
 
 @login_required
 def self_profile_view(request):
-    return self_profile(request)
+    posts = (
+        Post.objects.filter(author=request.user)
+        .select_related("author")
+        .order_by("-created_at", "-id")[:20]
+    )
+    return render(
+        request,
+        "club/profile.html",
+        {
+            "profile_user": request.user,
+            "posts": posts,
+            "is_self": True,
+        },
+    )
+
+
+def signout(request):
+    logout(request)
+    messages.info(request, "Signed out successfully.")
+    return redirect("club:home")
+
+
+@require_POST
+def update_cart(request, item_id):
+    cart = request.session.get("cart", {})
+    key = str(item_id)
+    try:
+        qty = int(request.POST.get("quantity", 1))
+    except (TypeError, ValueError):
+        qty = 1
+
+    if qty <= 0:
+        cart.pop(key, None)
+        messages.info(request, "Item removed from cart.")
+    else:
+        cart[key] = qty
+        messages.success(request, "Cart updated.")
+
+    request.session["cart"] = cart
+    request.session.modified = True
+
+    next_url = (request.POST.get("next") or request.META.get("HTTP_REFERER") or "").strip()
+    if next_url.startswith("/"):
+        return redirect(next_url)
+    return redirect("club:home")
+
+from .models import SmartTubeVideo
+
+
+def _get_smarttube_videos():
+    qs = SmartTubeVideo.objects.filter(is_active=True)
+    if qs.exists():
+        return [
+            {
+                "id": v.slug or str(v.id),
+                "title": v.title,
+                "track": v.track,
+                "age_group": v.age_group,
+                "duration": v.duration,
+                "video_url": v.video_url,
+                "embed_url": v.embed_url,
+                "poster_url": v.poster_url or "/static/image/smartkids_logo.jpeg",
+            }
+            for v in qs
+        ]
+    return list(globals().get("SMARTTUBE_VIDEOS") or [])
+
+def smarttube(request):
+    videos = list(globals().get("SMARTTUBE_VIDEOS") or [])
+
+    available_tracks = []
+    available_ages = []
+    for v in videos:
+        track = str(v.get("track") or "").strip()
+        age = str(v.get("age_group") or "").strip()
+        if track and track not in available_tracks:
+            available_tracks.append(track)
+        if age and age not in available_ages:
+            available_ages.append(age)
+
+    selected_id = (request.GET.get("video") or "").strip()
+    selected_track = (request.GET.get("track") or "").strip()
+    selected_age = (request.GET.get("age") or "").strip()
+    search_query = (request.GET.get("q") or "").strip()
+    q_lower = search_query.lower()
+
+    filtered_videos = videos
+    if selected_track:
+        filtered_videos = [
+            v for v in filtered_videos
+            if str(v.get("track") or "").lower() == selected_track.lower()
+        ]
+    if selected_age:
+        filtered_videos = [
+            v for v in filtered_videos
+            if str(v.get("age_group") or "").lower() == selected_age.lower()
+        ]
+    if q_lower:
+        filtered_videos = [
+            v for v in filtered_videos
+            if q_lower in str(v.get("title") or "").lower()
+            or q_lower in str(v.get("track") or "").lower()
+            or q_lower in str(v.get("age_group") or "").lower()
+        ]
+
+    featured_video = next(
+        (v for v in filtered_videos if str(v.get("id") or "") == selected_id),
+        filtered_videos[0] if filtered_videos else None,
+    )
+
+    return render(
+        request,
+        "club/smarttube.html",
+        {
+            "featured_smarttube_video": featured_video,
+            "smarttube_videos": filtered_videos,
+            "all_smarttube_videos": videos,
+            "available_tracks": available_tracks,
+            "available_ages": available_ages,
+            "active_track": selected_track,
+            "active_age": selected_age,
+            "search_query": search_query,
+        },
+    )
+        
+SMARTTUBE_VIDEOS = [
+    {
+        "id": "money-habits-101",
+        "title": "Smart Saving & Naira Budgets",
+        "track": "Finance",
+        "age_group": "8-12",
+        "duration": "04:15",
+        "video_url": "/static/video/smarttube_intro.mp4",
+        "embed_url": "",
+        "poster_url": "/static/image/finliteracy1.jpg",
+    },
+    {
+        "id": "compounding-kids",
+        "title": "How Compounding Grows Your Money",
+        "track": "Investing",
+        "age_group": "12-16",
+        "duration": "05:30",
+        "video_url": "/static/video/smarttube_intro.mp4",
+        "embed_url": "",
+        "poster_url": "/static/image/invest1.jpg",
+    },
+    {
+        "id": "naira-budget-challenge",
+        "title": "Weekly Allowance & Wants vs Needs",
+        "track": "Finance",
+        "age_group": "8-12",
+        "duration": "03:45",
+        "video_url": "/static/video/allowance_basics.mp4",
+        "embed_url": "",
+        "poster_url": "/static/image/smartkids_logo.jpeg",
+    },
+]
+
+
+def _smarttube_context(request):
+    selected_id = (request.GET.get("video") or "").strip()
+    active_video = next(
+        (v for v in SMARTTUBE_VIDEOS if v["id"] == selected_id),
+        SMARTTUBE_VIDEOS[0] if SMARTTUBE_VIDEOS else None,
+    )
+    return {
+        "featured_smarttube_video": active_video,
+        "smarttube_videos": SMARTTUBE_VIDEOS,
+    }

@@ -1,0 +1,17 @@
+{% if videos %}
+  <div class="space-y-1 max-h-28 overflow-y-auto pr-0.5">
+    {% for video in videos %}
+      <a
+        href="?video={{ video.id }}#skLeftSmartTubeWidget"
+        hx-get="?video={{ video.id }}"
+        hx-target="#smarttubeTheaterContainer"
+        hx-select="#smarttubeTheaterStage"
+        hx-swap="innerHTML"
+        class="flex items-center justify-between gap-1.5 px-2 py-1 rounded border text-[10px] no-underline {% if active_video and active_video.id == video.id %}bg-blue-50 border-blue-400 text-blue-950 font-extrabold{% else %}bg-slate-50 border-slate-200 text-slate-700 font-semibold hover:border-pink-400{% endif %}"
+      >
+        <span class="truncate">{{ video.title }}</span>
+        <span class="text-[9px] text-slate-500 shrink-0">{{ video.duration }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -237,419 +237,108 @@
     pointer-events: auto;
     z-index: 1;
   }
+
+  /* Zero-Space Folded Stream Controls */
+  .sk-zero-folded {
+    display: none !important;
+  }
+  .sk-zero-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    font-size: 10px;
+    font-weight: 700;
+    color: #123c8c;
+  }
+  .sk-zero-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #123c8c;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .sk-zero-btn:hover:not(:disabled) {
+    background: #e91e63;
+    border-color: #e91e63;
+    color: #ffffff;
+  }
+  .sk-zero-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 </style>
 
 <div class="sk-shell">
   <!-- FULL-BLEED GRID (LEFT 3 / CENTER 6 / RIGHT 3) -->
   <div class="sk-grid w-full">
 
-    <!-- LEFT SIDE: PORTALS, STENCIL BOOKS FADER, DID YOU KNOW, FINANCE EVENTS, BANK OFFERS & ANIMATED LAB WIDGETS -->
+    <!-- LEFT SIDE: SMARTTUBE VIDEO PLAYER WIDGET, FINANCIAL SIMULATOR & PARENT REPORT CARD -->
     <aside class="sk-rail-left">
-      <div class="sk-panel p-2">
-        <div class="flex items-center justify-between mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0" style="color: #123c8c;">
-            Portals
+      <!-- 1. SMARTTUBE VIDEO PLAYER WIDGET (UPPER LEFT) -->
+      <div
+        class="sk-panel p-2 cursor-pointer"
+        id="skLeftSmartTubeWidget"
+        role="link"
+        tabindex="0"
+        aria-label="Open SmartTube"
+        onclick="event.preventDefault(); event.stopPropagation(); window.location.assign('{% url 'club:smarttube' %}');"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.assign('{% url 'club:smarttube' %}');}"
+      >
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
+            SmartTube
           </h2>
-          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
-            HTMX
+          <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
+            Video Hub
           </span>
         </div>
 
-        <div class="space-y-1">
-          {% for key, label in role_filters %}
-            <a
-              href="{% url 'club:home' %}?role={{ key }}&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-get="{% url 'club:clubhouse_stream' %}?role={{ key }}&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-target="#clubhouse-hypermedia-stream"
-              hx-swap="innerHTML"
-              hx-push-url="{% url 'club:home' %}?role={{ key }}&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == key %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
-            >
-              {{ label }}
-            </a>
-          {% endfor %}
-
-          {% if not role_filters %}
-            <a
-              href="{% url 'club:home' %}?role=student&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-get="{% url 'club:clubhouse_stream' %}?role=student&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-target="#clubhouse-hypermedia-stream"
-              hx-swap="innerHTML"
-              hx-push-url="{% url 'club:home' %}?role=student&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'student' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
-            >
-              Students
-            </a>
-            <a
-              href="{% url 'club:home' %}?role=parent&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-get="{% url 'club:clubhouse_stream' %}?role=parent&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-target="#clubhouse-hypermedia-stream"
-              hx-swap="innerHTML"
-              hx-push-url="{% url 'club:home' %}?role=parent&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'parent' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
-            >
-              Parents
-            </a>
-            <a
-              href="{% url 'club:home' %}?role=teacher&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-get="{% url 'club:clubhouse_stream' %}?role=teacher&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-target="#clubhouse-hypermedia-stream"
-              hx-swap="innerHTML"
-              hx-push-url="{% url 'club:home' %}?role=teacher&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'teacher' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
-            >
-              Teachers
-            </a>
-            <a
-              href="{% url 'club:home' %}?role=school&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-get="{% url 'club:clubhouse_stream' %}?role=school&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-target="#clubhouse-hypermedia-stream"
-              hx-swap="innerHTML"
-              hx-push-url="{% url 'club:home' %}?role=school&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'school' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
-            >
-              Schools
-            </a>
-            <a
-              href="{% url 'club:home' %}?role=banking_institution&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-get="{% url 'club:clubhouse_stream' %}?role=banking_institution&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              hx-target="#clubhouse-hypermedia-stream"
-              hx-swap="innerHTML"
-              hx-push-url="{% url 'club:home' %}?role=banking_institution&media={{ selected_media }}&q={{ search_query|urlencode }}"
-              class="block truncate px-2 py-1 rounded border no-underline text-[11px] font-bold {% if selected_role == 'banking_institution' %}sk-pill-active{% else %}bg-slate-50 border-slate-200 text-slate-800 hover:border-pink-400{% endif %}"
-            >
-              Banking Institutions
-            </a>
+        <div id="smarttubeTheaterContainer" class="mb-1.5">
+          {% if featured_smarttube_video %}
+            {% include "club/partials/smarttube_player.html" with active_video=featured_smarttube_video %}
+          {% else %}
+            <div id="smarttubeTheaterStage" class="w-full aspect-video rounded-md overflow-hidden bg-slate-950 border border-slate-200 flex items-center justify-center">
+              <video
+                id="skLeftSmartTubePlayer"
+                controls
+                preload="metadata"
+                poster="{% static 'image/smartkids_logo.jpeg' %}"
+                class="w-full h-full object-cover"
+              >
+                <source src="{% static 'video/smarttube_intro.mp4' %}" type="video/mp4">
+              </video>
+            </div>
           {% endif %}
         </div>
-        <div class="mt-1 pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[9px] text-slate-500">
-          <span class="truncate">Banking institution accounts</span>
-          <a href="{% url 'club:partner_application' %}" class="font-bold no-underline shrink-0" style="color: #e91e63;">Create Account →</a>
-        </div>
-      </div>
 
-      <!-- WIKI INDEX & BOOKS: ALL (AND ONLY) STENCIL BOOKS FADING IN AND FADING OUT -->
-      <div class="sk-panel sk-panel--pink p-2" id="skStencilBooksWidget">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
-            Wiki Index &amp; Books
-          </h2>
-          <a href="{% url 'club:stencilbooks' %}" class="text-[9px] font-bold px-1.5 py-0.2 rounded no-underline shrink-0" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
-            Stencil Books
-          </a>
-        </div>
-
-        <div id="skStencilFadeStage" class="sk-stencil-fade-stage">
-          {% for book in featured_books %}
-            <div class="sk-stencil-slide {% if forloop.first %}is-active{% endif %}">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded" style="background: #ffd21f; color: #123c8c;">
-                  Stencil Book {{ forloop.counter }}/{{ featured_books|length }}
-                </span>
-                <span class="text-[10px] font-extrabold shrink-0" style="color: #123c8c;">₦{{ book.rrp_price }}</span>
-              </div>
-              <a href="{% url 'club:book_detail' pk=book.pk %}" class="text-[11px] font-extrabold text-slate-900 truncate no-underline hover:underline">
-                {{ book.title }}
-              </a>
-              <div class="flex items-center justify-between gap-1 text-[9px] text-slate-500">
-                <span class="truncate">Tap to view edition</span>
-                <a href="{% url 'club:book_detail' pk=book.pk %}" class="font-bold no-underline shrink-0" style="color: #e91e63;">Open →</a>
-              </div>
-            </div>
-          {% empty %}
-            <div class="sk-stencil-slide is-active">
-              <div class="text-[10px] font-bold text-slate-700">Stencil Books Catalog</div>
-              <div class="text-[9px] text-slate-500">No stencil books published yet.</div>
-              <a href="{% url 'club:stencilbooks' %}" class="text-[9px] font-bold no-underline" style="color: #e91e63;">Browse Stencil Books →</a>
-            </div>
-          {% endfor %}
-        </div>
-
-        <script>
-          (function () {
-            const stage = document.getElementById('skStencilFadeStage');
-            if (!stage) return;
-            const slides = Array.from(stage.querySelectorAll('.sk-stencil-slide'));
-            if (slides.length < 2) return;
-
-            let idx = 0;
-            const fadeMs = 850;
-            const holdMs = 3400;
-
-            setInterval(function () {
-              const current = slides[idx];
-              idx = (idx + 1) % slides.length;
-              const next = slides[idx];
-
-              current.classList.remove('is-active');
-              setTimeout(function () {
-                next.classList.add('is-active');
-              }, Math.round(fadeMs * 0.45));
-            }, holdMs);
-          })();
-        </script>
-      </div>
-
-      <div class="sk-panel p-2">
-        <span class="inline-block text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded mb-1" style="background: #ffd21f; color: #123c8c;">
-          {{ money_of_day.tag|default_if_none:"Did You Know?"|default:"Did You Know?" }}
-        </span>
-        <div class="text-[11px] font-extrabold text-slate-900">{{ money_of_day.term }}</div>
-        <p class="text-[10px] text-slate-700 leading-snug mt-0.5 mb-0">
-          {{ money_of_day.summary }}
-        </p>
-      </div>
-
-      <div class="sk-panel p-2" id="skFinanceEventsWidget">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
-            Finance Events Reel
-          </h2>
-          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">
-            Live Events
-          </span>
-        </div>
-
-        <style>
-          #skFinanceEventsWidget .sk-finance-stage {
-            position: relative;
-            width: 100%;
-            height: 118px;
-            border-radius: 7px;
-            overflow: hidden;
-            background: #123c8c;
-            border: 1px solid #cbd5e1;
-            margin-bottom: 6px;
-            display: block;
-          }
-          #skFinanceEventsWidget .sk-finance-slide {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            transform: scale(1.03);
-            transition: opacity 0.9s ease-in-out, transform 4.5s ease-out;
-            pointer-events: none;
-          }
-          #skFinanceEventsWidget .sk-finance-slide.is-active {
-            opacity: 1;
-            transform: scale(1);
-            pointer-events: auto;
-            z-index: 1;
-          }
-          #skFinanceEventsWidget .sk-finance-slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-            display: block;
-          }
-          #skFinanceEventsWidget .sk-finance-sync {
-            transition: opacity 0.45s ease-in-out;
-          }
-          #skFinanceEventsWidget .sk-finance-sync.is-fading {
-            opacity: 0;
-          }
-        </style>
-
-        <a
-          id="skFinanceEventLink"
-          href="https://www.globalmoneyweek.org/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="sk-finance-stage no-underline"
-          aria-live="polite"
-        >
-          <div class="sk-finance-slide is-active"
-               data-caption="Global Money Week — Kids &amp; Youth Finance Events"
-               data-meta="Saving, budgeting &amp; smart money workshops"
-               data-url="https://www.globalmoneyweek.org/">
-            <img
-              id="skFinanceEventImg"
-              src="{% static 'image/finliteracy1.jpg' %}"
-              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
-              alt="Global Money Week & Youth Finance Events"
-            >
-          </div>
-
-          <div class="sk-finance-slide"
-               data-caption="Financial Literacy Labs &amp; Money Habits"
-               data-meta="Practical classroom money skills for pupils"
-               data-url="https://www.globalmoneyweek.org/">
-            <img
-              src="{% static 'image/finliteracy2.jpg' %}"
-              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
-              alt="Financial Literacy Labs & Money Habits"
-            >
-          </div>
-
-          <div class="sk-finance-slide"
-               data-caption="Youth Financial Literacy &amp; Enterprise Forum"
-               data-meta="Building early money confidence &amp; responsibility"
-               data-url="https://www.globalmoneyweek.org/">
-            <img
-              src="{% static 'image/finliteracy3.jpg' %}"
-              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
-              alt="Youth Financial Literacy & Enterprise Forum"
-            >
-          </div>
-
-          <div class="sk-finance-slide"
-               data-caption="Junior Savers &amp; Smart Investment Club"
-               data-meta="Early saving &amp; compounding concepts for kids"
-               data-url="https://www.globalmoneyweek.org/">
-            <img
-              src="{% static 'image/invest1.jpg' %}"
-              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
-              alt="Junior Savers & Smart Investment Club"
-            >
-          </div>
-
-          <div class="sk-finance-slide"
-               data-caption="Student Wealth &amp; Goal Planning Showcase"
-               data-meta="Setting savings targets &amp; smart spending habits"
-               data-url="https://www.globalmoneyweek.org/">
-            <img
-              src="{% static 'image/invest2.jpg' %}"
-              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
-              alt="Student Wealth & Goal Planning Showcase"
-            >
-          </div>
-
-          <div class="sk-finance-slide"
-               data-caption="SmartKids Finance Summit &amp; Youth Highlights"
-               data-meta="Financial literacy drives &amp; school showcases"
-               data-url="https://www.globalmoneyweek.org/">
-            <img
-              src="{% static 'image/finance_banner.jpeg' %}"
-              onerror="this.onerror=null;this.src='{% static 'image/smartkids_logo.jpeg' %}';"
-              alt="SmartKids Finance Summit & Youth Highlights"
-            >
-          </div>
-        </a>
-
-        <a
-          id="skFinanceEventCaption"
-          href="https://www.globalmoneyweek.org/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="sk-finance-sync block text-[10px] font-bold text-slate-800 truncate mb-0.5 no-underline hover:underline"
-        >
-          Global Money Week — Kids &amp; Youth Finance Events
-        </a>
-        <div class="flex items-center justify-between gap-1 text-[10px] text-slate-500">
-          <span id="skFinanceEventMeta" class="sk-finance-sync truncate">Saving, budgeting &amp; smart money workshops</span>
-          <a href="{% url 'club:financeliteracy' %}" class="font-bold no-underline shrink-0" style="color: #1976d2;">
-            Finance →
-          </a>
-        </div>
-
-        <script>
-          (function () {
-            const root = document.getElementById('skFinanceEventsWidget');
-            if (!root) return;
-            const slides = Array.from(root.querySelectorAll('.sk-finance-slide'));
-            const linkEl = document.getElementById('skFinanceEventLink');
-            const captionEl = document.getElementById('skFinanceEventCaption');
-            const metaEl = document.getElementById('skFinanceEventMeta');
-            if (slides.length < 2) return;
-
-            let current = 0;
-            const fadeMs = 900;
-            const holdMs = 3800;
-
-            function syncFinanceItem(slide) {
-              const caption = slide.getAttribute('data-caption') || '';
-              const meta = slide.getAttribute('data-meta') || '';
-              const url = slide.getAttribute('data-url') || 'https://www.globalmoneyweek.org/';
-
-              if (captionEl) captionEl.classList.add('is-fading');
-              if (metaEl) metaEl.classList.add('is-fading');
-
-              setTimeout(function () {
-                if (linkEl) linkEl.href = url;
-                if (captionEl) {
-                  captionEl.href = url;
-                  captionEl.textContent = caption;
-                  captionEl.classList.remove('is-fading');
-                }
-                if (metaEl) {
-                  metaEl.textContent = meta;
-                  metaEl.classList.remove('is-fading');
-                }
-              }, 220);
-            }
-
-            setInterval(function () {
-              const outgoing = slides[current];
-              current = (current + 1) % slides.length;
-              const incoming = slides[current];
-
-              outgoing.classList.remove('is-active');
-              syncFinanceItem(incoming);
-
-              setTimeout(function () {
-                if (!incoming.classList.contains('is-active')) {
-                  incoming.classList.add('is-active');
-                }
-              }, Math.round(fadeMs * 0.45));
-            }, holdMs);
-          })();
-        </script>
-      </div>
-
-      <!-- 2. BANKS PROMOTIONAL OFFERS WIDGET: NIGERIAN BANKS, MICROFINANCE & FINTECH FADE IN/OUT (LEFT) -->
-      <div class="sk-panel sk-panel--gold p-2">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
-            Bank Promos &amp; Offers
-          </h2>
-          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(233, 30, 99, 0.12); color: #e91e63;">
-            NG Banks &amp; Fintech
-          </span>
-        </div>
-
-        <div id="skBankPromoFadeBox" class="sk-bank-fade-box mb-1">
-          <div class="sk-bank-fade-slide is-active">
-            <div class="flex items-center gap-2">
-              <img src="{% static 'image/smartkids_logo.png' %}" alt="GTBank / Access / Zenith Junior Saver" style="width:34px;height:34px;border-radius:6px;object-fit:contain;background:#ffffff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;">
-              <div class="min-w-0">
-                <div class="text-[10px] font-extrabold text-slate-900 truncate">GTBank • Access • Zenith Junior Saver</div>
-                <div class="text-[9px] font-bold truncate" style="color: #1976d2;">Commercial Banks (₦)</div>
-              </div>
-            </div>
-            <div class="text-[10px] text-slate-700 leading-snug">Youth &amp; kiddies savings accounts with zero opening fees and school money workshops.</div>
-          </div>
-          <div class="sk-bank-fade-slide">
-            <div class="flex items-center gap-2">
-              <img src="{% static 'image/smartkids_logo.png' %}" alt="LAPO / AB Microfinance" style="width:34px;height:34px;border-radius:6px;object-fit:contain;background:#ffffff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;">
-              <div class="min-w-0">
-                <div class="text-[10px] font-extrabold text-slate-900 truncate">LAPO &amp; AB Microfinance Banks</div>
-                <div class="text-[9px] font-bold truncate" style="color: #e91e63;">Microfinance Banks (MFB)</div>
-              </div>
-            </div>
-            <div class="text-[10px] text-slate-700 leading-snug">Community savings targets, parent-backed micro-savers, and small enterprise literacy.</div>
-          </div>
-          <div class="sk-bank-fade-slide">
-            <div class="flex items-center gap-2">
-              <img src="{% static 'image/smartkids_logo.jpeg' %}" alt="Kuda / PiggyVest / Cowrywise" style="width:34px;height:34px;border-radius:6px;object-fit:contain;background:#ffffff;border:1px solid #e2e8f0;padding:2px;flex-shrink:0;">
-              <div class="min-w-0">
-                <div class="text-[10px] font-extrabold text-slate-900 truncate">Kuda • PiggyVest • Cowrywise</div>
-                <div class="text-[9px] font-bold truncate" style="color: #15803d;">Nigerian Fintech Apps</div>
-              </div>
-            </div>
-            <div class="text-[10px] text-slate-700 leading-snug">Automated goal vaults, pocket-money tracking, and early compound-interest habits.</div>
-          </div>
-        </div>
+        {% if smarttube_videos %}
+          {% include "club/partials/smarttube_shelf.html" with videos=smarttube_videos active_track="" active_age="" %}
+        {% endif %}
 
         <div class="mt-1 pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px]">
-          <span class="text-slate-500 truncate">Fading bank &amp; fintech offers</span>
-          <a href="{% url 'club:partner_application' %}" class="font-extrabold no-underline shrink-0" style="color: #e91e63;">
-            Sponsor Offer →
+          <button
+            type="button"
+            onclick="skExpandSmartTube()"
+            class="font-bold bg-transparent border-0 p-0 cursor-pointer truncate"
+            style="color: #1976d2;"
+          >
+            Fullscreen →
+          </button>
+          <a href="{% url 'club:smarttube' %}" class="font-bold no-underline shrink-0" style="color: #e91e63;">
+            All Clips →
           </a>
         </div>
       </div>
 
-      <!-- ANIMATED FINANCIAL SIMULATOR WIDGET (REPLACES SAVINGS & MONEY HABITS) -->
+      <!-- 2. ANIMATED FINANCIAL SIMULATOR WIDGET -->
       <div class="sk-panel p-2">
         <div class="flex items-center justify-between gap-1 mb-1">
           <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
@@ -681,7 +370,7 @@
         </div>
       </div>
 
-      <!-- ANIMATED PARENT REPORT CARD WIDGET (REPLACES CLUBHOUSE QUICK ACTIONS) -->
+      <!-- 3. ANIMATED PARENT REPORT CARD WIDGET -->
       <div class="sk-panel sk-panel--pink p-2">
         <div class="flex items-center justify-between gap-1 mb-1">
           <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
@@ -714,12 +403,12 @@
       </div>
     </aside>
 
-    <!-- CENTER STREAM: COMPACT PAGINATED FEED -->
+    <!-- CENTER STREAM: ZERO-SPACE FOLDED PAGINATED FEED -->
     <section id="clubhouse-hypermedia-stream" class="space-y-1.5 w-full">
       {% include "club/partials/clubhouse_stream.html" %}
     </section>
 
-    <!-- RIGHT SIDE: SIGN IN, SCHOOLS SPOTLIGHT, ANIMATED SMARTTECH SANDBOX, ANIMATED CBT & REMAINING WIDGETS -->
+    <!-- RIGHT SIDE: SIGN IN, ANIMATED SMARTTECH SANDBOX, ANIMATED CBT & WHATSAPP -->
     <aside class="sk-rail-right">
 
       <!-- 1. SIGN IN WIDGET (STUDENT, TEACHER, SCHOOL, PARENT -> *_login + REGISTER LINK) -->
@@ -857,184 +546,140 @@
         </div>
       </div>
 
-      <div class="sk-panel p-2" id="skSchoolsSpotlightWidget">
+      <!-- WHATSAPP WIDGET (BELOW RIGHT) -->
+      <div class="sk-panel sk-panel--green p-2" id="skWhatsAppWidget">
         <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
-            Schools Spotlight &amp; Ads
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
+            WhatsApp
           </h2>
-          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(25, 118, 210, 0.12); color: #1976d2;">
-            Live Showcase
+          <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(22, 163, 74, 0.14); color: #15803d;">
+            Direct Desk
           </span>
         </div>
-
-        <style>
-          #skSchoolsSpotlightWidget .sk-facility-stage {
-            position: relative;
-            width: 100%;
-            height: 118px;
-            border-radius: 7px;
-            overflow: hidden;
-            background: #0f294a;
-            border: 1px solid #cbd5e1;
-            margin-bottom: 6px;
-          }
-          #skSchoolsSpotlightWidget .sk-facility-slide {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            transform: scale(1.03);
-            transition: opacity 0.9s ease-in-out, transform 4.5s ease-out;
-            pointer-events: none;
-          }
-          #skSchoolsSpotlightWidget .sk-facility-slide.is-active {
-            opacity: 1;
-            transform: scale(1);
-            pointer-events: auto;
-            z-index: 1;
-          }
-          #skSchoolsSpotlightWidget .sk-facility-slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-            display: block;
-          }
-          #skSchoolsSpotlightWidget .sk-facility-caption {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            padding: 6px 8px;
-            background: linear-gradient(transparent, rgba(15, 23, 42, 0.85));
-            color: #ffffff;
-            font-size: 10px;
-            font-weight: 700;
-            line-height: 1.25;
-          }
-        </style>
-
-        <div class="sk-facility-stage">
-          <div class="sk-facility-slide is-active">
-            <img src="{% static 'image/smartkids_logo.jpeg' %}" alt="Partner Schools Showcase">
-            <div class="sk-facility-caption">Partner Schools &amp; SmartKids Clubs</div>
-          </div>
-          <div class="sk-facility-slide">
-            <img src="{% static 'image/finliteracy1.jpg' %}" alt="Classroom Financial Literacy">
-            <div class="sk-facility-caption">Classroom Financial Literacy &amp; Savings</div>
-          </div>
-          <div class="sk-facility-slide">
-            <img src="{% static 'image/invest1.jpg' %}" alt="Youth Enterprise & Saving">
-            <div class="sk-facility-caption">Youth Enterprise &amp; Money Habits</div>
-          </div>
+        <div class="sk-lab-widget mb-1.5">
+          <div class="text-[11px] font-extrabold text-slate-900 truncate">+234 906 638 6020</div>
+          <p class="text-[10px] text-slate-700 leading-snug mt-0.5 mb-0">
+            Chat with SmartKids support, schools &amp; club onboarding.
+          </p>
         </div>
-
-        <script>
-          (function () {
-            const box = document.getElementById('skSchoolsSpotlightWidget');
-            if (!box) return;
-            const slides = Array.from(box.querySelectorAll('.sk-facility-slide'));
-            if (slides.length < 2) return;
-            let current = 0;
-            setInterval(function () {
-              slides[current].classList.remove('is-active');
-              current = (current + 1) % slides.length;
-              slides[current].classList.add('is-active');
-            }, 3800);
-          })();
-        </script>
-      </div>
-
-      <!-- TOP CONTRIBUTORS -->
-      <div class="sk-panel p-2">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
-            Top Contributors
-          </h2>
-          <span class="text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(25, 118, 210, 0.12); color: #1976d2;">
-            Club
-          </span>
-        </div>
-        <div class="sk-contributors-scroll space-y-1">
-          {% for c in top_contributors %}
-            <div class="flex items-center justify-between gap-2 px-1.5 py-1 rounded bg-slate-50 border border-slate-100 text-[10px]">
-              <span class="font-bold text-slate-800 truncate">{{ c.username|default:c }}</span>
-              {% if c.post_count is not None %}
-                <span class="font-extrabold shrink-0" style="color: #e91e63;">{{ c.post_count }}</span>
-              {% endif %}
-            </div>
-          {% empty %}
-            <div class="text-[10px] text-slate-500">Active members appear as posts are shared.</div>
-          {% endfor %}
+        <div class="flex items-center justify-between gap-1 text-[10px]">
+          <a
+            href="https://wa.me/2349066386020"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-extrabold no-underline truncate"
+            style="color: #15803d;"
+          >
+            Chat on WhatsApp →
+          </a>
+          <a href="{% url 'club:contact' %}" class="font-bold no-underline shrink-0" style="color: #123c8c;">
+            Contact →
+          </a>
         </div>
       </div>
 
     </aside>
-
   </div>
 </div>
 
 <script>
-  (function () {
-    const promoBox = document.getElementById('skBankPromoFadeBox');
-    if (promoBox) {
-      const promoSlides = Array.from(promoBox.querySelectorAll('.sk-bank-fade-slide'));
-      if (promoSlides.length > 1) {
-        let pIdx = 0;
-        setInterval(function () {
-          promoSlides[pIdx].classList.remove('is-active');
-          pIdx = (pIdx + 1) % promoSlides.length;
-          setTimeout(function () {
-            promoSlides[pIdx].classList.add('is-active');
-          }, 360);
-        }, 3800);
-      }
-    }
-  })();
-
-  function skSwitchRoleLogin(role, el, preventNav) {
-    if (preventNav && window.event) {
-      window.event.preventDefault();
-    }
-    const tabs = document.querySelectorAll('.sk-role-tab');
-    tabs.forEach(function (t) {
-      t.classList.remove('sk-pill-active');
-      t.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-700');
-    });
-    if (el) {
-      el.classList.add('sk-pill-active');
-      el.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-700');
-    }
-    const form = document.getElementById('sk-role-login-form');
-    const regLink = document.getElementById('sk-role-register-link');
-    const map = {
-      student: {
-        action: "{% url 'club:student_login' %}",
-        regHref: "{% url 'club:studentregister' %}",
-        regText: "Create Student Account"
-      },
-      teacher: {
-        action: "{% url 'club:teacher_login' %}",
-        regHref: "{% url 'club:teacherregister' %}",
-        regText: "Create Teacher Account"
-      },
-      school: {
-        action: "{% url 'club:school_login' %}",
-        regHref: "{% url 'club:schoolregister' %}",
-        regText: "Create School Account"
-      },
-      parent: {
-        action: "{% url 'club:parent_login' %}",
-        regHref: "{% url 'club:parentregister' %}",
-        regText: "Create Parent Account"
-      }
-    };
-    if (map[role]) {
-      if (form) form.action = map[role].action;
-      if (regLink) {
-        regLink.href = map[role].regHref;
-        regLink.textContent = map[role].regText;
-      }
+  function skExpandSmartTube() {
+    const stage = document.getElementById("smarttubeTheaterStage");
+    if (!stage) return;
+    if (stage.requestFullscreen) {
+      stage.requestFullscreen().catch(() => {});
+    } else if (stage.webkitRequestFullscreen) {
+      stage.webkitRequestFullscreen();
     }
   }
+
+  (function () {
+    const stream = document.getElementById("clubhouse-hypermedia-stream");
+    if (!stream) return;
+
+    function applyZeroSpaceRule() {
+      const existingPager = document.getElementById("skZeroSpacePager");
+      if (existingPager) existingPager.remove();
+
+      const cards = Array.from(stream.querySelectorAll(".sk-card"));
+      cards.forEach((c) => c.classList.remove("sk-zero-folded"));
+      if (cards.length <= 1) return;
+
+      const topBarHeight = 68;
+      const viewportLimit = Math.max(window.innerHeight - topBarHeight - 16, 420);
+      const streamTop = stream.getBoundingClientRect().top;
+      const maxBottom = Math.max(streamTop + viewportLimit, streamTop + 260);
+
+      const pageSizes = [];
+      let currentCount = 0;
+
+      cards.forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        if (currentCount > 0 && rect.bottom > maxBottom) {
+          pageSizes.push(currentCount);
+          currentCount = 1;
+        } else {
+          currentCount += 1;
+        }
+      });
+      if (currentCount > 0) pageSizes.push(currentCount);
+
+      if (pageSizes.length <= 1) return;
+
+      let activePage = 0;
+
+      function renderPage(pageIdx) {
+        activePage = Math.max(0, Math.min(pageIdx, pageSizes.length - 1));
+        const startIdx = pageSizes.slice(0, activePage).reduce((a, b) => a + b, 0);
+        const endIdx = startIdx + pageSizes[activePage];
+
+        cards.forEach((card, idx) => {
+          card.classList.toggle("sk-zero-folded", idx < startIdx || idx >= endIdx);
+        });
+
+        const prevBtn = document.getElementById("skZeroPrevBtn");
+        const nextBtn = document.getElementById("skZeroNextBtn");
+        const indicator = document.getElementById("skZeroPageIndicator");
+        if (prevBtn) prevBtn.disabled = activePage === 0;
+        if (nextBtn) nextBtn.disabled = activePage === pageSizes.length - 1;
+        if (indicator) {
+          indicator.textContent = `Page ${activePage + 1} / ${pageSizes.length} (${cards.length} posts)`;
+        }
+      }
+
+      const pager = document.createElement("div");
+      pager.id = "skZeroSpacePager";
+      pager.className = "sk-zero-pager";
+      pager.innerHTML = `
+        <button type="button" id="skZeroPrevBtn" class="sk-zero-btn">← Prev</button>
+        <span id="skZeroPageIndicator"></span>
+        <button type="button" id="skZeroNextBtn" class="sk-zero-btn">Next →</button>
+      `;
+
+      pager.querySelector("#skZeroPrevBtn").addEventListener("click", () => renderPage(activePage - 1));
+      pager.querySelector("#skZeroNextBtn").addEventListener("click", () => renderPage(activePage + 1));
+
+      stream.appendChild(pager);
+      renderPage(0);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyZeroSpaceRule);
+    } else {
+      applyZeroSpaceRule();
+    }
+
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(applyZeroSpaceRule, 150);
+    });
+
+    document.body.addEventListener("htmx:afterSwap", (event) => {
+      if (event.target && event.target.id === "clubhouse-hypermedia-stream") {
+        applyZeroSpaceRule();
+      }
+    });
+  })();
 </script>
 {% endblock %}

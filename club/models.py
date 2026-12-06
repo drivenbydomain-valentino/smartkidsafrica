@@ -873,3 +873,45 @@ def seed_initial_books():
     ]
     for item in books_data:
         Book.objects.get_or_create(id=item["id"], defaults=item)
+
+
+from django.db import models
+from django.utils.text import slugify
+
+from django.db import models
+from django.utils.text import slugify
+
+
+class SmartTubeVideo(models.Model):
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
+    title = models.CharField(max_length=200)
+    track = models.CharField(max_length=80, default="Finance")
+    age_group = models.CharField(max_length=40, default="8-12")
+    duration = models.CharField(max_length=20, default="04:00")
+    video_url = models.CharField(max_length=500, blank=True, default="")
+    embed_url = models.URLField(max_length=500, blank=True, default="")
+    poster_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default="/static/image/smartkids_logo.jpeg",
+    )
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["sort_order", "-created_at", "-id"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.title)[:110] or "smarttube-video"
+            candidate = base_slug
+            counter = 1
+            while SmartTubeVideo.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+                candidate = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = candidate
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.title

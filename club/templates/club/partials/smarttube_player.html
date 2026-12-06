@@ -1,0 +1,31 @@
+{% load static %}
+{% if active_video %}
+  <div id="smarttubeTheaterStage" class="w-full rounded-md overflow-hidden bg-slate-950 border border-slate-200">
+    {% if active_video.embed_url %}
+      <div class="w-full aspect-video">
+        <iframe
+          src="{{ active_video.embed_url }}"
+          title="{{ active_video.title }}"
+          class="w-full h-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+    {% else %}
+      <div class="w-full aspect-video">
+        <video
+          controls
+          preload="metadata"
+          poster="{{ active_video.poster_url|default:'/static/image/smartkids_logo.jpeg' }}"
+          class="w-full h-full object-cover"
+        >
+          <source src="{{ active_video.video_url }}" type="video/mp4">
+        </video>
+      </div>
+    {% endif %}
+    <div class="px-2 py-1 bg-slate-900 text-white flex items-center justify-between gap-2 text-[10px]">
+      <span class="font-bold truncate">{{ active_video.title }}</span>
+      <span class="text-amber-300 font-semibold shrink-0">{{ active_video.duration }}</span>
+    </div>
+  </div>
+{% endif %}

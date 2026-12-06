@@ -1,0 +1,279 @@
+{% extends "club/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  .st-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 12px;
+    box-sizing: border-box;
+  }
+  .st-shell *,
+  .st-shell *::before,
+  .st-shell *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .st-hero {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 68%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    border-bottom: 2.5px solid #ffd21f;
+    padding: 12px 16px;
+    box-shadow: 0 3px 10px rgba(18, 60, 140, 0.14);
+  }
+  .st-panel {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-top: 3px solid #1976d2;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(18, 60, 140, 0.05);
+  }
+  .st-panel--pink {
+    border-top-color: #e91e63;
+  }
+  .st-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .st-pill:hover {
+    border-color: #e91e63;
+    color: #e91e63;
+    background: #fdf2f8;
+  }
+  .st-pill--blue.is-active {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 100%);
+    color: #ffffff;
+    border-color: #ffd21f;
+  }
+  .st-pill--pink.is-active {
+    background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%);
+    color: #ffffff;
+    border-color: #ffd21f;
+  }
+  .st-btn-primary {
+    background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 210, 31, 0.65);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .st-btn-primary:hover {
+    filter: brightness(1.06);
+  }
+  .st-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .st-grid {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+  }
+  .st-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 11px;
+  }
+</style>
+
+<div class="st-shell space-y-2.5">
+  <!-- BRAND HEADER BANNER -->
+  <section class="st-hero flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded" style="background: #ffd21f; color: #123c8c;">
+          SmartKids Video Hub
+        </span>
+        <span class="text-[10px] font-semibold text-blue-100">
+          Curated Learning &amp; Money Episodes
+        </span>
+      </div>
+      <h1 class="text-lg font-extrabold m-0 mt-1 text-white tracking-tight">
+        SmartTube
+      </h1>
+    </div>
+
+    <div class="flex items-center gap-2">
+      {% if active_track or active_age or search_query %}
+        <a
+          href="{% url 'club:smarttube' %}"
+          class="px-3 py-1.5 rounded-md text-[11px] font-bold no-underline"
+          style="background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35);"
+        >
+          Clear Filters
+        </a>
+      {% endif %}
+      <a
+        href="{% url 'club:home' %}"
+        class="px-3 py-1.5 rounded-md text-[11px] font-extrabold no-underline"
+        style="background: #ffd21f; color: #123c8c;"
+      >
+        ← Clubhouse
+      </a>
+    </div>
+  </section>
+
+  <!-- SEARCH & DYNAMIC TRACK / AGE FILTER BAR -->
+  <section class="st-panel p-2.5 space-y-2">
+    <form method="get" action="{% url 'club:smarttube' %}" class="flex flex-wrap items-center gap-2">
+      {% if active_track %}
+        <input type="hidden" name="track" value="{{ active_track }}">
+      {% endif %}
+      {% if active_age %}
+        <input type="hidden" name="age" value="{{ active_age }}">
+      {% endif %}
+      <input
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Search by title, finance track, or age group..."
+        aria-label="Search SmartTube videos"
+        class="flex-1 min-w-[200px] px-3 py-1.5 rounded-md border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-blue-600"
+      >
+      <button type="submit" class="st-btn-primary">
+        Search Videos
+      </button>
+    </form>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+      {% if available_tracks %}
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider mr-0.5" style="color: #123c8c;">
+            Track:
+          </span>
+          <a
+            href="{% url 'club:smarttube' %}?{% if active_age %}age={{ active_age|urlencode }}&{% endif %}{% if search_query %}q={{ search_query|urlencode }}{% endif %}"
+            class="st-pill st-pill--blue {% if not active_track %}is-active{% endif %}"
+          >
+            All Tracks
+          </a>
+          {% for track_name in available_tracks %}
+            <a
+              href="{% url 'club:smarttube' %}?track={{ track_name|urlencode }}{% if active_age %}&age={{ active_age|urlencode }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+              class="st-pill st-pill--blue {% if active_track == track_name %}is-active{% endif %}"
+            >
+              {{ track_name }}
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if available_ages %}
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider mr-0.5" style="color: #e91e63;">
+            Age Group:
+          </span>
+          <a
+            href="{% url 'club:smarttube' %}?{% if active_track %}track={{ active_track|urlencode }}&{% endif %}{% if search_query %}q={{ search_query|urlencode }}{% endif %}"
+            class="st-pill st-pill--pink {% if not active_age %}is-active{% endif %}"
+          >
+            All Ages
+          </a>
+          {% for age_group in available_ages %}
+            <a
+              href="{% url 'club:smarttube' %}?age={{ age_group|urlencode }}{% if active_track %}&track={{ active_track|urlencode }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+              class="st-pill st-pill--pink {% if active_age == age_group %}is-active{% endif %}"
+            >
+              {{ age_group }} yrs
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- MAIN THEATER & PLAYLIST GRID -->
+  <div class="st-grid">
+    <!-- LEFT: FEATURED PLAYER -->
+    <div class="st-panel p-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: #123c8c;">
+          Now Playing
+        </span>
+        {% if featured_smarttube_video %}
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded" style="background: rgba(25, 118, 210, 0.1); color: #1976d2;">
+            {{ featured_smarttube_video.track|default:"General" }} • {{ featured_smarttube_video.age_group|default:"All" }}
+          </span>
+        {% endif %}
+      </div>
+
+      <div id="smarttubeTheaterContainer">
+        {% if featured_smarttube_video %}
+          {% include "club/partials/smarttube_player.html" with active_video=featured_smarttube_video %}
+        {% else %}
+          <div class="p-8 text-center rounded-lg bg-slate-50 border border-dashed border-slate-300 space-y-2">
+            <div class="text-xs font-extrabold text-slate-700">No videos match your current filter</div>
+            <a href="{% url 'club:smarttube' %}" class="inline-block st-btn-primary no-underline">
+              Reset Filters
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="st-meta-bar">
+        <span class="text-slate-500">
+          Showing <strong class="text-slate-800">{{ smarttube_videos|length }}</strong> video{{ smarttube_videos|length|pluralize }}
+        </span>
+        <button
+          type="button"
+          onclick="skExpandSmartTube()"
+          class="font-extrabold bg-transparent border-0 p-0 cursor-pointer"
+          style="color: #e91e63;"
+        >
+          Fullscreen Theater ↗
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT: PLAYLIST SHELF -->
+    <div class="st-panel st-panel--pink p-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0" style="color: #e91e63;">
+          Up Next Shelf
+        </h2>
+        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded" style="background: #ffd21f; color: #123c8c;">
+          {{ smarttube_videos|length }} Clips
+        </span>
+      </div>
+
+      {% include "club/partials/smarttube_shelf.html" with videos=smarttube_videos active_track=active_track active_age=active_age %}
+    </div>
+  </div>
+</div>
+
+<script>
+  function skExpandSmartTube() {
+    const stage = document.getElementById("smarttubeTheaterStage");
+    if (!stage) return;
+    if (stage.requestFullscreen) {
+      stage.requestFullscreen().catch(() => {});
+    } else if (stage.webkitRequestFullscreen) {
+      stage.webkitRequestFullscreen();
+    }
+  }
+</script>
+{% endblock %}

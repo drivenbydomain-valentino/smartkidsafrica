@@ -151,6 +151,11 @@ urlpatterns = [
     # ========================================================
     path("marketers/", views.marketer_list, name="marketer_list"),
     path("become-a-marketer/", views.partner_application, name="partner_application"),
+
+    # club/urls.py (inside urlpatterns)
+    path("smarttube/", views.smarttube, name="smarttube"),
+    path("smarttube/shelf/", views.smarttube_list_partial, name="smarttube_shelf"),
+    path("smarttube/play/<int:video_id>/", views.smarttube_player_partial, name="smarttube_play"),
 ]
 
 if settings.DEBUG:
