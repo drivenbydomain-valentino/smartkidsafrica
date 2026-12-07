@@ -1,0 +1,3 @@
+exam_body,subject,stream,paper_title,question_number,topic,prompt,option_a,option_b,option_c,option_d,correct_option,explanation,duration_minutes,is_published
+WAEC,Mathematics,science,WAEC 2024 Mathematics Objective,1,Algebra,If 3x + 5 = 20 find x.,3,5,7,15,B,3x = 15 so x = 5.,60,true
+JAMB,Physics,science,JAMB UTME Physics Practice Set A,1,Kinematics,Which quantity is a vector?,Speed,Mass,Velocity,Work,C,Velocity has both magnitude and direction.,45,true

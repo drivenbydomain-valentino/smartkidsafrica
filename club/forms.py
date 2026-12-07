@@ -449,3 +449,41 @@ class SchoolRegistrationForm(forms.Form):
                 "A school account with this name already exists."
             )
         return school_name
+
+from django import forms
+
+
+class SchoolBulkRegisterForm(forms.Form):
+    csv_file = forms.FileField(
+        label="Schools CSV File",
+        help_text="Upload a UTF-8 .csv file with columns: school_name, school_code, state, lga, address, contact_email, contact_phone.",
+    )
+    default_state = forms.CharField(
+        label="Default State (if blank in CSV)",
+        max_length=80,
+        required=False,
+        initial="Lagos",
+    )
+
+
+class StudentBulkOnboardForm(forms.Form):
+    csv_file = forms.FileField(
+        label="Students CSV File (500+ rows per school)",
+        help_text="Upload a UTF-8 .csv file with columns: username, first_name, last_name, school_name, level, class_name, stream, exam_body, email, password.",
+    )
+    school_name = forms.CharField(
+        label="School Name (required if not in every CSV row)",
+        max_length=150,
+        required=False,
+    )
+    default_password = forms.CharField(
+        label="Shared Initial Password (optional)",
+        max_length=128,
+        required=False,
+        help_text="Leave blank to generate a unique password per newly created student.",
+    )
+    reset_existing_passwords = forms.BooleanField(
+        label="Reset passwords for existing usernames in CSV",
+        required=False,
+        initial=False,
+    )

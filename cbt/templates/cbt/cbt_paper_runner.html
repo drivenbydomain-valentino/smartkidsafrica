@@ -1,0 +1,341 @@
+{% extends "cbt/base_cbt.html" %}
+{% load static %}
+
+{% block title %}{{ paper.title }} — SmartCBT Test Runner{% endblock %}
+
+{% block content %}
+<style>
+  .cbt-runner-wrap {
+    max-width: 800px;
+    margin: 24px auto 56px;
+    padding: 0 12px;
+    color: #123c8c;
+  }
+  .cbt-runner-header {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%);
+    border: 2px solid #ffd21f;
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .cbt-runner-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cbt-runner-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: contain;
+    background: #ffffff;
+    border: 2px solid #ffd21f;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .cbt-runner-title {
+    margin: 0 0 3px;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: #ffd21f;
+  }
+  .cbt-runner-sub {
+    margin: 0;
+    font-size: 0.86rem;
+    color: #ffffff;
+  }
+  .cbt-timer-box {
+    background: rgba(18, 60, 140, 0.72);
+    border: 1.5px solid #ffd21f;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 0.96rem;
+    color: #ffd21f;
+  }
+  .cbt-q-card {
+    background: #ffffff;
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(18, 60, 140, 0.05);
+  }
+  .cbt-q-step {
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #1976d2;
+    margin-bottom: 8px;
+  }
+  .cbt-q-prompt {
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.5;
+    margin: 0 0 16px;
+    color: #123c8c;
+  }
+  .cbt-opt-list {
+    display: grid;
+    gap: 11px;
+  }
+  .cbt-opt-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 2px solid #dbeafe;
+    background: #f8fafc;
+    cursor: pointer;
+    font-size: 0.98rem;
+  }
+  .cbt-opt-item:hover {
+    border-color: #1976d2;
+    background: #eff6ff;
+  }
+  .cbt-opt-item input[type="radio"] {
+    width: 19px;
+    height: 19px;
+    accent-color: #e91e63;
+  }
+  .cbt-nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .cbt-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cbt-btn-light {
+    background: #e2e8f0;
+    color: #123c8c;
+  }
+  .cbt-btn-sky {
+    background: #1976d2;
+    color: #ffffff;
+  }
+  .cbt-btn-magenta {
+    background: #e91e63;
+    color: #ffffff;
+    border: 1.5px solid #ffd21f;
+  }
+  .cbt-score-card {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%);
+    border: 2px solid #ffd21f;
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+  .cbt-score-big {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #ffd21f;
+    margin: 6px 0;
+  }
+  .cbt-review-card {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .cbt-badge-ok {
+    color: #166534;
+    background: #dcfce7;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+  .cbt-badge-no {
+    color: #9d174d;
+    background: #fce7f3;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+</style>
+
+<div class="cbt-runner-wrap">
+  <div class="cbt-runner-header">
+    <div class="cbt-runner-brand">
+      <img src="{% static 'image/smartcbt.jpeg' %}" alt="SmartCBT Logo" class="cbt-runner-logo">
+      <div>
+        <h1 class="cbt-runner-title">{{ paper.title }}</h1>
+        <p class="cbt-runner-sub">{{ paper.exam_body }} &bull; {{ paper.subject }} &bull; {{ questions|length }} Questions</p>
+      </div>
+    </div>
+    {% if not attempt.is_submitted %}
+      <div class="cbt-timer-box">
+        Time Left: <span id="cbt-countdown">{{ paper.duration_minutes }}:00</span>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if attempt.is_submitted %}
+    <div class="cbt-score-card">
+      <div>Test Completed</div>
+      <div class="cbt-score-big">
+        {{ attempt.score }} / {{ attempt.total_questions }}
+        {% if percentage is not None %}({{ percentage }}%){% endif %}
+      </div>
+      {% if attempt.ai_study_plan %}
+        <p style="margin: 8px 0 0; color: #ffffff;"><strong>Study Tip:</strong> {{ attempt.ai_study_plan }}</p>
+      {% endif %}
+      <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px;">
+        <form method="post" action="{% url 'cbt:cbt_paper_start' paper.id %}" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="retake">
+          <button type="submit" class="cbt-btn cbt-btn-light">Retake Paper</button>
+        </form>
+        <a href="{% url 'cbt:cbt_dashboard' %}" class="cbt-btn" style="background:#ffd21f;color:#123c8c;">Back to Hub</a>
+      </div>
+    </div>
+
+    {% for row in question_rows %}
+      <div class="cbt-review-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <strong>Question {{ forloop.counter }}</strong>
+          {% if row.is_correct %}
+            <span class="cbt-badge-ok">Correct</span>
+          {% else %}
+            <span class="cbt-badge-no">Review Needed</span>
+          {% endif %}
+        </div>
+        <p style="margin: 0 0 8px; font-weight: 600;">{{ row.question.prompt }}</p>
+        <div style="font-size: 0.9rem; color: #334155;">
+          Your answer: <strong>{{ row.chosen_option|default:"None" }}</strong> &bull;
+          Correct answer: <strong>{{ row.question.correct_option }}</strong>
+        </div>
+        {% if row.question.explanation %}
+          <p style="margin: 8px 0 0; font-size: 0.88rem; color: #475569;">{{ row.question.explanation }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <form method="post" action="{% url 'cbt:cbt_paper_start' paper.id %}" id="cbt-exam-form">
+      {% csrf_token %}
+
+      {% for row in question_rows %}
+        <div class="cbt-q-card cbt-question-slide" data-step="{{ forloop.counter0 }}" {% if not forloop.first %}style="display:none;"{% endif %}>
+          <div class="cbt-q-step">Question {{ forloop.counter }} of {{ question_rows|length }}{% if row.question.topic %} &bull; {{ row.question.topic }}{% endif %}</div>
+          <p class="cbt-q-prompt">{{ row.question.prompt }}</p>
+
+          <div class="cbt-opt-list">
+            {% for letter, text in row.options %}
+              <label class="cbt-opt-item">
+                <input
+                  type="radio"
+                  name="question_{{ row.question.id }}"
+                  value="{{ letter }}"
+                  {% if row.chosen_option == letter %}checked{% endif %}
+                >
+                <span><strong>{{ letter }}.</strong> {{ text }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+
+      <div class="cbt-nav-bar">
+        <div style="display: flex; gap: 10px;">
+          <button type="button" id="cbt-prev-btn" class="cbt-btn cbt-btn-light">&larr; Previous</button>
+          <button type="button" id="cbt-next-btn" class="cbt-btn cbt-btn-sky">Next &rarr;</button>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="submit" name="action" value="save" class="cbt-btn cbt-btn-light">Save Draft</button>
+          <button type="submit" name="action" value="submit" class="cbt-btn cbt-btn-magenta">Submit Test</button>
+        </div>
+      </div>
+    </form>
+  {% endif %}
+</div>
+
+{% if not attempt.is_submitted %}
+<script>
+  (function () {
+    const slides = Array.from(document.querySelectorAll(".cbt-question-slide"));
+    const prevBtn = document.getElementById("cbt-prev-btn");
+    const nextBtn = document.getElementById("cbt-next-btn");
+    const form = document.getElementById("cbt-exam-form");
+    const timerEl = document.getElementById("cbt-countdown");
+    let currentIndex = 0;
+
+    function updateSlideView() {
+      slides.forEach((slide, idx) => {
+        slide.style.display = idx === currentIndex ? "block" : "none";
+      });
+      if (prevBtn) prevBtn.disabled = currentIndex === 0;
+      if (nextBtn) nextBtn.disabled = currentIndex >= slides.length - 1;
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        if (currentIndex > 0) {
+          currentIndex -= 1;
+          updateSlideView();
+        }
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (currentIndex < slides.length - 1) {
+          currentIndex += 1;
+          updateSlideView();
+        }
+      });
+    }
+
+    updateSlideView();
+
+    if (timerEl) {
+      let totalSeconds = Math.max(60, ({{ paper.duration_minutes|default:60 }}) * 60);
+      const tick = () => {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        timerEl.textContent = `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+        if (totalSeconds <= 0) {
+          clearInterval(intervalId);
+          if (form) {
+            const submitInput = document.createElement("input");
+            submitInput.type = "hidden";
+            submitInput.name = "action";
+            submitInput.value = "submit";
+            form.appendChild(submitInput);
+            form.submit();
+          }
+          return;
+        }
+        totalSeconds -= 1;
+      };
+      tick();
+      const intervalId = setInterval(tick, 1000);
+    }
+  })();
+</script>
+{% endif %}
+{% endblock %}

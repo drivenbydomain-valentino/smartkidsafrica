@@ -1,9 +1,10 @@
 {% extends "club/base.html" %}
 {% load static %}
 
-{% block content %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% block title %}Academic Report Card — SmartKids Africa{% endblock %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
     .smartkids-erp-card {
         background-color: #fffdf5;
@@ -65,7 +66,9 @@
         }
     }
 </style>
+{% endblock %}
 
+{% block content %}
 <div class="container py-4">
     <div class="row g-4 align-items-start">
 
@@ -76,19 +79,20 @@
 
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
                         <div class="d-flex align-items-center gap-3">
-                            <img src="{% static 'image/logo.png' %}"
-                                 alt="SmartKids Logo"
-                                 class="rounded-circle shadow-sm"
+                            <img src="{% static 'image/smartkids_logo.jpeg' %}"
+                                 alt="SmartKids Africa Logo"
+                                 class="rounded-circle shadow-sm bg-white p-1"
                                  width="56"
-                                 height="56">
+                                 height="56"
+                                 style="object-fit: contain; border: 2px solid #ffd21f;">
                             <div>
                                 <h2 class="h4 fw-bold mb-0 smartkids-blue">
                                     <i class="bi bi-journal-text me-1"></i>
                                     Academic Report Card
                                 </h2>
                                 <p class="text-muted small mb-0">
-                                    CA1 + CA2 + Exam compilation • Term Average:
-                                    <strong class="smartkids-blue">{{ average_score }}%</strong>
+                                    CA1 + CA2 + Exam compilation &bull; Term Average:
+                                    <strong class="smartkids-blue">{{ average_score|default:"0" }}%</strong>
                                 </p>
                             </div>
                         </div>
@@ -96,6 +100,7 @@
                         <div class="d-flex flex-wrap gap-2 no-print">
                             <form method="get" class="d-flex align-items-center gap-2">
                                 <select name="term"
+                                        aria-label="Filter by term"
                                         class="form-select form-select-sm"
                                         style="border-radius: 0.65rem; border: 1.5px solid #cbd5e1;"
                                         onchange="this.form.submit()">
@@ -131,16 +136,16 @@
                                 <tbody>
                                     {% for rec in records %}
                                         <tr>
-                                            <td>{{ rec.student.get_full_name|default:rec.student.username }}</td>
-                                            <td class="fw-semibold">{{ rec.subject }}</td>
-                                            <td class="text-center">{{ rec.ca1_score }}</td>
-                                            <td class="text-center">{{ rec.ca2_score }}</td>
-                                            <td class="text-center">{{ rec.exam_score }}</td>
-                                            <td class="text-center fw-bold smartkids-blue">{{ rec.total_score }}</td>
+                                            <td>{{ rec.student.get_full_name|default:rec.student.username|default:"—" }}</td>
+                                            <td class="fw-semibold">{{ rec.subject|default:"—" }}</td>
+                                            <td class="text-center">{{ rec.ca1_score|default:0 }}</td>
+                                            <td class="text-center">{{ rec.ca2_score|default:0 }}</td>
+                                            <td class="text-center">{{ rec.exam_score|default:0 }}</td>
+                                            <td class="text-center fw-bold smartkids-blue">{{ rec.total_score|default:0 }}</td>
                                             <td class="text-center">
                                                 <span class="badge rounded-pill"
                                                       style="background-color: #123c8c;">
-                                                    {{ rec.grade_letter }}
+                                                    {{ rec.grade_letter|default:"—" }}
                                                 </span>
                                             </td>
                                         </tr>
@@ -175,7 +180,7 @@
 
                     <div class="smartkids-accent-box p-3 text-center mb-3 shadow-sm">
                         <div class="text-uppercase small fw-bold text-muted">Available Balance</div>
-                        <div class="display-6 fw-bold smartkids-pink my-1">{{ wallet.balance }}</div>
+                        <div class="display-6 fw-bold smartkids-pink my-1">{{ wallet.balance|default:0 }}</div>
                         <div class="small text-muted">SmartCoins</div>
                     </div>
 
@@ -183,9 +188,9 @@
                     <ul class="list-group list-group-flush small mb-3">
                         {% for tx in recent_txs %}
                             <li class="list-group-item px-0 bg-transparent d-flex justify-content-between align-items-center gap-2">
-                                <span class="text-truncate">{{ tx.reason }}</span>
+                                <span class="text-truncate">{{ tx.reason|default:"Activity" }}</span>
                                 <span class="fw-bold text-nowrap {% if tx.tx_type == 'EARN' %}text-success{% else %}text-danger{% endif %}">
-                                    {% if tx.tx_type == 'EARN' %}+{% else %}-{% endif %}{{ tx.amount }}
+                                    {% if tx.tx_type == 'EARN' %}+{% else %}-{% endif %}{{ tx.amount|default:0 }}
                                 </span>
                             </li>
                         {% empty %}
@@ -196,7 +201,7 @@
                     </ul>
 
                     <div class="d-flex flex-wrap gap-2 no-print">
-                        <a href="{% url 'cbt:home' %}"
+                        <a href="{% url 'cbt:cbt_dashboard' %}"
                            class="btn btn-smartkids-primary btn-sm fw-semibold flex-fill text-nowrap">
                             <i class="bi bi-cpu-fill me-1"></i>
                             Practice CBT

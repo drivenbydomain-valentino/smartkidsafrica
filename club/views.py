@@ -2178,3 +2178,410 @@ def _smarttube_context(request):
         "featured_smarttube_video": active_video,
         "smarttube_videos": SMARTTUBE_VIDEOS,
     }
+
+import csv
+import io
+import secrets
+import string
+
+from django.apps import apps
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import Group
+from django.db import transaction
+from django.http import HttpResponse
+from django.shortcuts import render
+
+from .forms import SchoolBulkRegisterForm, StudentBulkOnboardForm
+
+User = get_user_model()
+
+VALID_LEVELS = {
+    "nursery": "Nursery",
+    "early years": "Nursery",
+    "kg": "Nursery",
+    "kindergarten": "Nursery",
+    "primary": "Primary",
+    "basic": "Primary",
+    "jss": "JSS",
+    "junior": "JSS",
+    "junior secondary": "JSS",
+    "sss": "SSS",
+    "ss": "SSS",
+    "senior": "SSS",
+    "senior secondary": "SSS",
+}
+VALID_STREAMS = {"science", "arts", "commercial", "general"}
+VALID_EXAMS = {"WAEC", "NECO", "GCE", "JAMB"}
+
+
+def _make_password(length=10):
+    chars = string.ascii_letters + string.digits
+    return "".join(secrets.choice(chars) for _ in range(length))
+
+
+def _get_model(app_label, model_name):
+    try:
+        return apps.get_model(app_label, model_name)
+    except LookupError:
+        return None
+
+
+def _find_school_model():
+    for app_label, model_name in [
+        ("erp", "School"),
+        ("club", "School"),
+        ("cbt", "School"),
+    ]:
+        model = _get_model(app_label, model_name)
+        if model is not None:
+            return model
+    return None
+
+
+@login_required
+def school_bulk_register_view(request):
+    summary = None
+
+    if request.method == "POST":
+        form = SchoolBulkRegisterForm(request.POST, request.FILES)
+        if form.is_valid():
+            uploaded = form.cleaned_data["csv_file"]
+            fallback_state = (form.cleaned_data["default_state"] or "").strip()
+
+            try:
+                raw_text = uploaded.read().decode("utf-8-sig")
+            except UnicodeDecodeError:
+                messages.error(request, "Please upload a valid UTF-8 encoded CSV file.")
+                return render(request, "club/school_bulk_register.html", {"form": form})
+
+            reader = csv.DictReader(io.StringIO(raw_text))
+            if not reader.fieldnames:
+                messages.error(request, "The uploaded CSV file is empty or missing headers.")
+                return render(request, "club/school_bulk_register.html", {"form": form})
+
+            headers = {h.strip().lower(): h for h in reader.fieldnames if h}
+            if "school_name" not in headers and "name" not in headers:
+                messages.error(request, "CSV must include a 'school_name' (or 'name') column.")
+                return render(request, "club/school_bulk_register.html", {"form": form})
+
+            def get_col(row, *names):
+                for name in names:
+                    key = headers.get(name)
+                    if key is not None and row.get(key) is not None:
+                        val = str(row[key]).strip()
+                        if val != "":
+                            return val
+                return ""
+
+            school_model = _find_school_model()
+            created_count = 0
+            updated_count = 0
+            total_rows = 0
+
+            try:
+                with transaction.atomic():
+                    for row_num, row in enumerate(reader, start=2):
+                        school_name = get_col(row, "school_name", "name")
+                        if not school_name:
+                            raise ValueError(f"Row {row_num} is missing a school name.")
+
+                        school_code = get_col(row, "school_code", "code")
+                        state = get_col(row, "state") or fallback_state
+                        lga = get_col(row, "lga")
+                        address = get_col(row, "address")
+                        contact_email = get_col(row, "contact_email", "email")
+                        contact_phone = get_col(row, "contact_phone", "phone")
+
+                        school_group, group_created = Group.objects.get_or_create(
+                            name=f"School: {school_name}"
+                        )
+
+                        if school_model is not None:
+                            fields = {f.name for f in school_model._meta.fields}
+                            lookup = {"name": school_name} if "name" in fields else {}
+                            defaults = {}
+                            if "code" in fields and school_code:
+                                defaults["code"] = school_code
+                            elif "school_code" in fields and school_code:
+                                defaults["school_code"] = school_code
+                            if "state" in fields and state:
+                                defaults["state"] = state
+                            if "lga" in fields and lga:
+                                defaults["lga"] = lga
+                            if "address" in fields and address:
+                                defaults["address"] = address
+                            if "email" in fields and contact_email:
+                                defaults["email"] = contact_email
+                            elif "contact_email" in fields and contact_email:
+                                defaults["contact_email"] = contact_email
+                            if "phone" in fields and contact_phone:
+                                defaults["phone"] = contact_phone
+                            elif "contact_phone" in fields and contact_phone:
+                                defaults["contact_phone"] = contact_phone
+
+                            if lookup:
+                                _, obj_created = school_model.objects.get_or_create(
+                                    **lookup, defaults=defaults
+                                )
+                                if obj_created:
+                                    created_count += 1
+                                else:
+                                    updated_count += 1
+                            else:
+                                if group_created:
+                                    created_count += 1
+                                else:
+                                    updated_count += 1
+                        else:
+                            if group_created:
+                                created_count += 1
+                            else:
+                                updated_count += 1
+
+                        total_rows += 1
+            except ValueError as exc:
+                messages.error(request, str(exc))
+                return render(request, "club/school_bulk_register.html", {"form": form})
+
+            summary = {
+                "total": total_rows,
+                "created": created_count,
+                "updated": updated_count,
+            }
+            messages.success(
+                request,
+                f"Processed {total_rows} schools ({created_count} newly registered, {updated_count} updated).",
+            )
+    else:
+        form = SchoolBulkRegisterForm()
+
+    return render(request, "club/school_bulk_register.html", {"form": form, "summary": summary})
+
+
+@login_required
+def school_bulk_onboard_view(request):
+    summary = None
+    credentials_csv_content = None
+
+    if request.method == "POST":
+        form = StudentBulkOnboardForm(request.POST, request.FILES)
+        if form.is_valid():
+            uploaded = form.cleaned_data["csv_file"]
+            fallback_school = (form.cleaned_data["school_name"] or "").strip()
+            default_password = (form.cleaned_data["default_password"] or "").strip()
+            reset_existing = form.cleaned_data["reset_existing_passwords"]
+
+            try:
+                raw_text = uploaded.read().decode("utf-8-sig")
+            except UnicodeDecodeError:
+                messages.error(request, "Please upload a valid UTF-8 encoded CSV file.")
+                return render(request, "club/school_bulk_onboard.html", {"form": form})
+
+            reader = csv.DictReader(io.StringIO(raw_text))
+            if not reader.fieldnames:
+                messages.error(request, "The uploaded CSV file is empty or missing a header row.")
+                return render(request, "club/school_bulk_onboard.html", {"form": form})
+
+            headers = {h.strip().lower(): h for h in reader.fieldnames if h}
+            if "username" not in headers and "student_id" not in headers and "admission_number" not in headers:
+                messages.error(request, "CSV must include a 'username' (or 'student_id' / 'admission_number') column.")
+                return render(request, "club/school_bulk_onboard.html", {"form": form})
+
+            def get_col(row, *names):
+                for name in names:
+                    key = headers.get(name)
+                    if key is not None and row.get(key) is not None:
+                        val = str(row[key]).strip()
+                        if val != "":
+                            return val
+                return ""
+
+            students_group, _ = Group.objects.get_or_create(name="Students")
+            exam_plan_model = _get_model("cbt", "ExamCategoryPlan")
+            cbt_sub_model = _get_model("cbt", "CBTSubscription") or _get_model("cbt", "StudentSubscription")
+
+            created_count = 0
+            updated_count = 0
+            output_rows = []
+
+            try:
+                with transaction.atomic():
+                    for row_num, row in enumerate(reader, start=2):
+                        username = get_col(row, "username", "student_id", "admission_number")
+                        if not username:
+                            raise ValueError(f"Row {row_num} is missing a student username.")
+
+                        first_name = get_col(row, "first_name", "firstname")
+                        last_name = get_col(row, "last_name", "lastname")
+                        email = get_col(row, "email")
+                        school_name = get_col(row, "school_name", "school") or fallback_school
+
+                        raw_level = (get_col(row, "level", "school_level", "section") or "SSS").lower()
+                        level = VALID_LEVELS.get(raw_level)
+                        if not level:
+                            raise ValueError(
+                                f"Row {row_num}: unknown level '{raw_level}'. Use Nursery, Primary, JSS, or SSS."
+                            )
+
+                        class_name = get_col(row, "class_name", "class", "class_group", "grade")
+                        stream = (get_col(row, "stream") or "general").lower()
+                        if stream not in VALID_STREAMS:
+                            stream = "general"
+
+                        exam_body = (get_col(row, "exam_body", "exam") or "WAEC").upper()
+                        if exam_body not in VALID_EXAMS:
+                            exam_body = "WAEC"
+
+                        row_password = get_col(row, "password")
+
+                        user, created = User.objects.get_or_create(
+                            username=username,
+                            defaults={
+                                "first_name": first_name,
+                                "last_name": last_name,
+                                "email": email,
+                                "is_active": True,
+                            },
+                        )
+
+                        issued_password = "(kept existing)"
+                        if created:
+                            pw = row_password or default_password or _make_password()
+                            user.set_password(pw)
+                            user.is_active = True
+                            user.save()
+                            created_count += 1
+                            issued_password = pw
+                        else:
+                            if first_name:
+                                user.first_name = first_name
+                            if last_name:
+                                user.last_name = last_name
+                            if email:
+                                user.email = email
+                            user.is_active = True
+                            if row_password:
+                                user.set_password(row_password)
+                                issued_password = row_password
+                            elif reset_existing:
+                                pw = default_password or _make_password()
+                                user.set_password(pw)
+                                issued_password = pw
+                            user.save()
+                            updated_count += 1
+
+                        user.groups.add(students_group)
+                        level_group, _ = Group.objects.get_or_create(name=level)
+                        user.groups.add(level_group)
+
+                        if class_name:
+                            class_group, _ = Group.objects.get_or_create(name=f"{level} - {class_name}")
+                            user.groups.add(class_group)
+
+                        if school_name:
+                            school_group, _ = Group.objects.get_or_create(name=f"School: {school_name}")
+                            user.groups.add(school_group)
+
+                        if cbt_sub_model is not None:
+                            field_names = {f.name for f in cbt_sub_model._meta.fields}
+                            if "user" in field_names:
+                                defaults = {}
+                                if "stream" in field_names:
+                                    defaults["stream"] = stream
+                                if "is_active" in field_names:
+                                    defaults["is_active"] = True
+                                sub, _ = cbt_sub_model.objects.get_or_create(user=user, defaults=defaults)
+                                if "stream" in field_names and getattr(sub, "stream", None) != stream:
+                                    setattr(sub, "stream", stream)
+                                    sub.save()
+                                if exam_plan_model is not None and hasattr(sub, "plans"):
+                                    plan = exam_plan_model.objects.filter(exam_body=exam_body).first()
+                                    if plan:
+                                        sub.plans.add(plan)
+
+                        output_rows.append(
+                            {
+                                "username": user.username,
+                                "full_name": f"{user.first_name} {user.last_name}".strip(),
+                                "password": issued_password,
+                                "level": level,
+                                "class_name": class_name,
+                                "stream": stream,
+                                "exam_body": exam_body,
+                                "school_name": school_name,
+                                "status": "created" if created else "updated",
+                            }
+                        )
+            except ValueError as exc:
+                messages.error(request, str(exc))
+                return render(request, "club/school_bulk_onboard.html", {"form": form})
+
+            csv_buffer = io.StringIO()
+            fieldnames = [
+                "username",
+                "full_name",
+                "password",
+                "level",
+                "class_name",
+                "stream",
+                "exam_body",
+                "school_name",
+                "status",
+            ]
+            writer = csv.DictWriter(csv_buffer, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(output_rows)
+            credentials_csv_content = csv_buffer.getvalue()
+
+            if request.POST.get("download_csv") == "1":
+                response = HttpResponse(credentials_csv_content, content_type="text/csv; charset=utf-8")
+                response["Content-Disposition"] = 'attachment; filename="onboarded_student_credentials.csv"'
+                return response
+
+            summary = {
+                "total": len(output_rows),
+                "created": created_count,
+                "updated": updated_count,
+            }
+            messages.success(
+                request,
+                f"Onboarded {len(output_rows)} students ({created_count} new, {updated_count} updated) across Nursery–SSS3.",
+            )
+    else:
+        form = StudentBulkOnboardForm()
+
+    return render(
+        request,
+        "club/school_bulk_onboard.html",
+        {
+            "form": form,
+            "summary": summary,
+            "credentials_csv_content": credentials_csv_content,
+        },
+    )
+@login_required
+def download_sample_schools_csv_view(request):
+    sample_content = (
+        "school_name,school_code,state,lga,address,contact_email,contact_phone\n"
+        "Bright Stars Academy,BSA-LAG-001,Lagos,Eti-Osa,\"3 Dele Osuntuyi Street, Ajah, Lagos\",admissions@brightstars.ng,+2348010000001\n"
+        "Crown Heritage College,CHC-LAG-002,Lagos,Ikeja,\"14 Allen Avenue, Ikeja, Lagos\",info@crownheritage.ng,+2348010000002\n"
+    )
+    response = HttpResponse(sample_content, content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="sample_schools_template.csv"'
+    return response
+
+
+@login_required
+def download_sample_students_csv_view(request):
+    sample_content = (
+        "username,first_name,last_name,email,level,class_name,stream,exam_body,school_name,password\n"
+        "BSA001,Zainab,Bello,zainab.bello@example.ng,Nursery,Nursery 2,general,,Bright Stars Academy,\n"
+        "BSA002,Chinedu,Nwosu,chinedu.nwosu@example.ng,Primary,Primary 5,general,,Bright Stars Academy,\n"
+        "BSA003,Femi,Ogunleye,femi.ogunleye@example.ng,JSS,JSS 2A,general,,Bright Stars Academy,\n"
+        "BSA004,Halima,Musa,halima.musa@example.ng,SSS,SSS 2 Science,science,WAEC,Bright Stars Academy,Pass2026!\n"
+    )
+    response = HttpResponse(sample_content, content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="sample_students_template.csv"'
+    return response

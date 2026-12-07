@@ -1,0 +1,279 @@
+{% extends "club/base.html" %}
+{% load static %}
+
+{% block title %}Bulk School Onboarding &mdash; SmartKids Africa{% endblock %}
+
+{% block extra_head %}
+<style>
+    .sk-onboard-wrap {
+        max-width: 920px;
+        margin: 0 auto;
+    }
+
+    .sk-onboard-hero {
+        background: linear-gradient(135deg, #123c8c 0%, #1976d2 72%, #e91e63 100%);
+        border: 2px solid #ffd21f;
+        border-radius: 1.25rem;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: 0 10px 24px rgba(18, 60, 140, 0.14);
+    }
+
+    .sk-onboard-hero-badge {
+        display: inline-block;
+        background: rgba(255, 210, 31, 0.18);
+        border: 1px solid #ffd21f;
+        color: #ffd21f;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        margin-bottom: 0.5rem;
+    }
+
+    .sk-onboard-card {
+        background-color: #fffdf5;
+        border: 1px solid #dbeafe !important;
+        border-radius: 1.25rem !important;
+        box-shadow: 0 8px 22px rgba(18, 60, 140, 0.07);
+    }
+
+    .sk-section-box {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #123c8c;
+        border-radius: 0.9rem;
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .sk-section-heading {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: #123c8c;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.9rem;
+    }
+
+    .sk-form-fields p {
+        margin-bottom: 1rem;
+    }
+
+    .sk-form-fields p:last-child {
+        margin-bottom: 0;
+    }
+
+    .sk-form-fields label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.88rem;
+        color: #123c8c;
+        margin-bottom: 0.35rem;
+    }
+
+    .sk-form-fields input[type="text"],
+    .sk-form-fields input[type="email"],
+    .sk-form-fields input[type="file"],
+    .sk-form-fields select {
+        width: 100%;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.92rem;
+        color: #0f172a;
+        background-color: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 0.65rem;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .sk-form-fields input[type="text"]:focus,
+    .sk-form-fields input[type="email"]:focus,
+    .sk-form-fields input[type="file"]:focus,
+    .sk-form-fields select:focus {
+        outline: none;
+        background-color: #ffffff;
+        border-color: #1976d2;
+        box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
+    }
+
+    .sk-form-fields .helptext {
+        display: block;
+        font-size: 0.78rem;
+        color: #64748b;
+        margin-top: 0.3rem;
+    }
+
+    .sk-form-fields .errorlist {
+        list-style: none;
+        padding: 0.45rem 0.7rem;
+        margin: 0.35rem 0 0;
+        background: #fdf2f8;
+        border: 1px solid #f472b6;
+        border-radius: 0.5rem;
+        color: #9d174d;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .sk-btn-primary {
+        background: linear-gradient(135deg, #123c8c 0%, #1976d2 100%);
+        color: #ffffff;
+        border: 1.5px solid #123c8c;
+        border-radius: 0.7rem;
+        padding: 0.65rem 1.35rem;
+        font-weight: 800;
+        font-size: 0.92rem;
+    }
+
+    .sk-btn-primary:hover {
+        background: #0d2c68;
+        color: #ffd21f;
+    }
+
+    .sk-btn-gold {
+        background-color: #ffd21f;
+        color: #123c8c;
+        border: 1.5px solid #e6b800;
+        border-radius: 0.7rem;
+        padding: 0.65rem 1.15rem;
+        font-weight: 800;
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .sk-btn-gold:hover {
+        background-color: #e91e63;
+        border-color: #e91e63;
+        color: #ffffff;
+    }
+
+    .sk-btn-outline {
+        background-color: #ffffff;
+        color: #123c8c;
+        border: 1.5px solid #123c8c;
+        border-radius: 0.7rem;
+        padding: 0.65rem 1.15rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .sk-btn-outline:hover {
+        background-color: #123c8c;
+        color: #ffffff;
+    }
+
+    .sk-stat-pill {
+        background: #ffffff;
+        border: 1px solid #bfdbfe;
+        border-radius: 0.85rem;
+        padding: 0.85rem 1rem;
+        text-align: center;
+    }
+
+    .sk-stat-value {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #123c8c;
+        line-height: 1.1;
+    }
+
+    .sk-stat-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #64748b;
+        margin-top: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 sk-onboard-wrap">
+    <div class="sk-onboard-hero mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{% static 'image/smartkids_logo.jpeg' %}"
+                     alt="SmartKids Africa"
+                     width="60"
+                     height="60"
+                     class="rounded-circle bg-white p-1 flex-shrink-0"
+                     style="object-fit: contain; border: 2.5px solid #ffd21f;">
+                <div>
+                    <span class="sk-onboard-hero-badge">Step 1 &bull; Institution Directory</span>
+                    <h1 class="h4 fw-bold mb-1 text-white">Bulk School Onboarding</h1>
+                    <p class="mb-0 small text-white-50" style="color: rgba(255,255,255,0.92) !important;">
+                        Register partner schools in bulk and provision school groups before uploading student rosters.
+                    </p>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'club:sample_schools_csv' %}" class="sk-btn-outline">
+                    Download Sample Schools CSV
+                </a>
+                <a href="{% url 'club:school_bulk_onboard' %}" class="sk-btn-gold">
+                    Onboard Students &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card sk-onboard-card border-0">
+        <div class="card-body p-4 p-lg-5">
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <div class="sk-section-box">
+                    <div class="sk-section-heading">School Roster CSV &amp; Defaults</div>
+                    <div class="sk-form-fields">
+                        {{ form.as_p }}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2">
+                    <span class="small text-muted">
+                        Supported columns: <code>school_name</code>, <code>school_code</code>, <code>state</code>, <code>lga</code>, <code>address</code>, <code>contact_email</code>, <code>contact_phone</code>.
+                    </span>
+                    <button type="submit" class="sk-btn-primary">
+                        Register Schools from CSV
+                    </button>
+                </div>
+            </form>
+
+            {% if summary %}
+                <div class="mt-4 pt-4 border-top">
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <div class="sk-stat-pill">
+                                <div class="sk-stat-value">{{ summary.total }}</div>
+                                <div class="sk-stat-label">Schools Processed</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="sk-stat-pill">
+                                <div class="sk-stat-value" style="color: #1976d2;">{{ summary.created }}</div>
+                                <div class="sk-stat-label">Newly Registered</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="sk-stat-pill">
+                                <div class="sk-stat-value" style="color: #e91e63;">{{ summary.updated }}</div>
+                                <div class="sk-stat-label">Updated</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

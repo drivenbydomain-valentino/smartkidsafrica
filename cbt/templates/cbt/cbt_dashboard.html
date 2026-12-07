@@ -1,0 +1,330 @@
+{% extends "cbt/base_cbt.html" %}
+{% load static %}
+
+{% block title %}SmartCBT Practice Hub{% endblock %}
+
+{% block content %}
+<style>
+  .cbt-hub-wrap {
+    max-width: 920px;
+    margin: 24px auto 48px;
+    padding: 0 12px;
+    color: #123c8c;
+  }
+  .cbt-launch-banner {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%);
+    border: 2px solid #ffd21f;
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    box-shadow: 0 8px 22px rgba(18, 60, 140, 0.16);
+  }
+  .cbt-banner-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .cbt-banner-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: contain;
+    background: #ffffff;
+    border: 2.5px solid #ffd21f;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .cbt-launch-banner h1 {
+    margin: 0 0 6px;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #ffd21f;
+  }
+  .cbt-launch-banner p {
+    margin: 0;
+    color: #ffffff;
+    font-size: 0.95rem;
+  }
+  .cbt-start-btn {
+    background: #ffd21f;
+    color: #123c8c;
+    font-weight: 800;
+    font-size: 0.98rem;
+    padding: 13px 22px;
+    border-radius: 10px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .cbt-start-btn:hover {
+    background: #e91e63;
+    color: #ffffff;
+  }
+  .cbt-card {
+    background: #ffffff;
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(18, 60, 140, 0.05);
+  }
+  .cbt-card h2 {
+    margin: 0 0 14px;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #123c8c;
+  }
+  .cbt-filter-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+  .cbt-field label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  .cbt-field select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #123c8c;
+    font-size: 0.94rem;
+  }
+  .cbt-filter-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    background: #123c8c;
+    color: #ffd21f;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+  }
+  .cbt-filter-btn:hover {
+    background: #1976d2;
+    color: #ffffff;
+  }
+  .cbt-paper-list {
+    display: grid;
+    gap: 12px;
+  }
+  .cbt-paper-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 18px;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  .cbt-paper-title {
+    font-weight: 800;
+    font-size: 1rem;
+    color: #123c8c;
+    margin: 0 0 4px;
+  }
+  .cbt-paper-meta {
+    font-size: 0.86rem;
+    color: #475569;
+  }
+  .cbt-paper-action {
+    background: #1976d2;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .cbt-paper-action:hover {
+    background: #123c8c;
+    color: #ffd21f;
+  }
+  .cbt-paper-lock {
+    background: #fdf2f8;
+    color: #be185d;
+    border: 1px solid #fbcfe8;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.88rem;
+  }
+  .cbt-two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .cbt-mini-row {
+    padding: 11px 0;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.9rem;
+  }
+  .cbt-mini-row:last-child {
+    border-bottom: none;
+  }
+</style>
+
+<div class="cbt-hub-wrap">
+  <section class="cbt-launch-banner">
+    <div class="cbt-banner-brand">
+      <img src="{% static 'image/smartcbt.jpeg' %}" alt="SmartCBT Logo" class="cbt-banner-logo">
+      <div>
+        <h1>
+          {% if active_plan and current_subject %}
+            {{ active_plan.exam_body }} &bull; {{ current_subject.name }}
+          {% elif active_plan %}
+            {{ active_plan.title }}
+          {% else %}
+            SmartCBT Practice Ready
+          {% endif %}
+        </h1>
+        <p>
+          Stream: <strong>{{ subscription.get_stream_display }}</strong>
+          {% if can_practice_current %}
+            &bull; Subscription active for this subject
+          {% else %}
+            &bull; Select an exam &amp; subject to unlock papers
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    {% if can_practice_current and matching_papers %}
+      {% with first_paper=matching_papers.0 %}
+        <a href="{% url 'cbt:cbt_paper_start' first_paper.id %}" class="cbt-start-btn">
+          Start Test Now &rarr;
+        </a>
+      {% endwith %}
+    {% else %}
+      <a href="{% url 'cbt:cbt_subscribe' %}" class="cbt-start-btn">
+        Choose Exam &amp; Start &rarr;
+      </a>
+    {% endif %}
+  </section>
+
+  <section class="cbt-card">
+    <h2>Switch Stream, Exam or Subject</h2>
+    <form method="get" action="{% url 'cbt:cbt_dashboard' %}" class="cbt-filter-row">
+      <div class="cbt-field">
+        <label for="id_stream">Stream</label>
+        <select name="stream" id="id_stream">
+          {% for code, label in stream_choices %}
+            <option value="{{ code }}" {% if selected_stream == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="cbt-field">
+        <label for="id_exam_body">Exam Category</label>
+        <select name="exam_body" id="id_exam_body">
+          {% for plan in plans %}
+            <option value="{{ plan.exam_body }}" {% if active_plan and active_plan.exam_body == plan.exam_body %}selected{% endif %}>
+              {{ plan.exam_body }} ({{ plan.title }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="cbt-field">
+        <label for="id_subject_id">Subject</label>
+        <select name="subject_id" id="id_subject_id">
+          {% for subj in dropdown_subjects %}
+            <option value="{{ subj.id }}" {% if current_subject and current_subject.id == subj.id %}selected{% endif %}>
+              {{ subj.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="cbt-field">
+        <button type="submit" class="cbt-filter-btn">Show Papers</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="cbt-card">
+    <h2>Available Practice Papers</h2>
+    {% if matching_papers %}
+      <div class="cbt-paper-list">
+        {% for paper in matching_papers %}
+          <div class="cbt-paper-item">
+            <div>
+              <p class="cbt-paper-title">{{ paper.title }}</p>
+              <div class="cbt-paper-meta">
+                {{ paper.exam_body }} &bull; {{ paper.subject }} &bull; {{ paper.duration_minutes }} mins
+              </div>
+            </div>
+            {% if can_practice_current %}
+              <a href="{% url 'cbt:cbt_paper_start' paper.id %}" class="cbt-paper-action">
+                Start Paper &rarr;
+              </a>
+            {% else %}
+              <a href="{% url 'cbt:cbt_subscribe' %}" class="cbt-paper-lock">
+                Unlock to Start
+              </a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="cbt-paper-meta">No published papers match this filter yet. Try another subject or <a href="{% url 'cbt:cbt_subscribe' %}" style="color:#1976d2;font-weight:700;">update your exam selection</a>.</p>
+    {% endif %}
+  </section>
+
+  <div class="cbt-two-col">
+    <section class="cbt-card">
+      <h2>Recent Attempts</h2>
+      {% if recent_attempts %}
+        {% for item in recent_attempts %}
+          <div class="cbt-mini-row">
+            <div>
+              <strong>{{ item.paper.title }}</strong><br>
+              <span class="cbt-paper-meta">{% if item.is_submitted %}Completed{% else %}In progress{% endif %}</span>
+            </div>
+            <div><strong>{{ item.score }}/{{ item.total_questions }}</strong></div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="cbt-paper-meta">No test attempts yet. Tap <strong>Start Test Now</strong> above to begin.</p>
+      {% endif %}
+    </section>
+
+    <section class="cbt-card">
+      <h2>Payment Receipts</h2>
+      {% if recent_payments %}
+        {% for pay in recent_payments %}
+          <div class="cbt-mini-row">
+            <div>
+              <strong>{{ pay.reference }}</strong><br>
+              <span class="cbt-paper-meta">{{ pay.get_status_display|default:pay.status }}</span>
+            </div>
+            <div><strong>&#8358;{{ pay.amount_ngn|floatformat:2 }}</strong></div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="cbt-paper-meta">No payments recorded yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

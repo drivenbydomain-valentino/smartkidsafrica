@@ -1,162 +1,417 @@
-# cbt/views.py
-import json
+from urllib.parse import urlencode
+
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_POST
-from .models import ExamAttempt, ExamPaper
+from django.db.models import Prefetch
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+
+from .cbt_services import (
+    PlaceholderPaymentGateway,
+    filter_subjects_for_stream,
+    generate_attempt_study_plan,
+    seed_exam_catalog,
+)
+from .cbt_services import (
+    PlaceholderPaymentGateway,
+    filter_subjects_for_stream,
+    seed_exam_catalog,
+)
+from .models import (
+    CBTExamSubscription,
+    CBTPaymentRecord,
+    COUNTRY_CHOICES,
+    EXAM_CHOICES,
+    ExamAttempt,
+    ExamCategoryPlan,
+    ExamPaper,
+    ExamSubject,
+    STREAM_CHOICES,
+)
+
+
+def _build_question_rows(questions, saved_answers):
+    rows = []
+    for q in questions:
+        qid_str = str(q.id)
+        chosen = (saved_answers or {}).get(qid_str, "")
+        options = [
+            ("A", q.option_a),
+            ("B", q.option_b),
+            ("C", q.option_c),
+            ("D", q.option_d),
+        ]
+        rows.append(
+            {
+                "question": q,
+                "chosen_option": chosen,
+                "is_correct": bool(chosen and chosen == q.correct_option),
+                "options": options,
+            }
+        )
+    return rows
 
 
 @login_required
-def cbt_home(request):
-    papers = ExamPaper.objects.filter(is_published=True)
-    return render(request, "cbt/home.html", {"papers": papers})
+def cbt_dashboard_view(request):
+    seed_exam_catalog()
 
-
-@login_required
-def take_exam(request, paper_id):
-    paper = get_object_or_404(ExamPaper, id=paper_id, is_published=True)
-    attempt, _ = ExamAttempt.objects.get_or_create(
+    sub, _ = CBTExamSubscription.objects.get_or_create(
         user=request.user,
-        paper=paper,
-        is_submitted=False,
-        defaults={"total_questions": paper.questions.count()},
+        defaults={"stream": "science", "is_active": False},
     )
 
-    questions_payload = [
-        {
-            "id": q.id,
-            "order": q.order,
-            "topic": q.topic,
-            "prompt": q.prompt,
-            "options": {
-                "A": q.option_a,
-                "B": q.option_b,
-                "C": q.option_c,
-                "D": q.option_d,
-            },
-        }
-        for q in paper.questions.all()
-    ]
+    selected_stream = request.GET.get("stream") or sub.stream or "science"
+    if selected_stream not in dict(STREAM_CHOICES):
+        selected_stream = "science"
+
+    active_bodies = sub.active_exam_bodies()
+    subj_map = sub.active_subject_map()
+
+    plans = list(
+        ExamCategoryPlan.objects.filter(is_active=True).prefetch_related(
+            Prefetch(
+                "subjects",
+                queryset=filter_subjects_for_stream(
+                    ExamSubject.objects.filter(is_active=True),
+                    selected_stream,
+                ),
+                to_attr="stream_subjects",
+            )
+        )
+    )
+
+    for plan in plans:
+        plan.is_subscribed = plan.exam_body in active_bodies
+        allowed_names = subj_map.get(plan.exam_body, set())
+        for subj in plan.stream_subjects:
+            subj.is_active_subj = plan.is_subscribed and (
+                subj.name.strip().lower() in allowed_names
+            )
+
+    requested_body = request.GET.get("exam_body", "").strip().upper()
+    active_plan = next((p for p in plans if p.exam_body == requested_body), None)
+    if not active_plan and plans:
+        active_plan = next((p for p in plans if p.is_subscribed), plans[0])
+
+    dropdown_subjects = active_plan.stream_subjects if active_plan else []
+    selected_subj_id = request.GET.get("subject_id", "")
+    current_subject = next(
+        (s for s in dropdown_subjects if str(s.id) == str(selected_subj_id)),
+        next(
+            (s for s in dropdown_subjects if s.is_active_subj),
+            dropdown_subjects[0] if dropdown_subjects else None,
+        ),
+    )
+
+    matching_papers = ExamPaper.objects.filter(is_published=True)
+    if active_plan:
+        matching_papers = matching_papers.filter(exam_body=active_plan.exam_body)
+    if current_subject:
+        matching_papers = matching_papers.filter(subject__iexact=current_subject.name)
+
+    can_practice_current = bool(
+        active_plan
+        and active_plan.is_subscribed
+        and current_subject
+        and current_subject.is_active_subj
+    )
+
+    recent_attempts = (
+        ExamAttempt.objects.filter(user=request.user).select_related("paper")[:5]
+    )
+    recent_payments = CBTPaymentRecord.objects.filter(user=request.user)[:5]
 
     return render(
         request,
-        "cbt/exam_room.html",
+        "cbt/cbt_dashboard.html",
+        {
+            "subscription": sub,
+            "selected_stream": selected_stream,
+            "stream_choices": STREAM_CHOICES,
+            "country_choices": COUNTRY_CHOICES,
+            "exam_choices": EXAM_CHOICES,
+            "plans": plans,
+            "active_plan": active_plan,
+            "dropdown_subjects": dropdown_subjects,
+            "current_subject": current_subject,
+            "can_practice_current": can_practice_current,
+            "matching_papers": matching_papers,
+            "recent_attempts": recent_attempts,
+            "recent_payments": recent_payments,
+            "channel_name": PlaceholderPaymentGateway.channel_name,
+        },
+    )
+
+
+@login_required
+def cbt_subscribe_view(request):
+    seed_exam_catalog()
+
+    sub, _ = CBTExamSubscription.objects.get_or_create(
+        user=request.user,
+        defaults={"stream": "science", "is_active": False},
+    )
+
+    if request.method == "POST":
+        stream = request.POST.get("stream", "science")
+        if stream not in dict(STREAM_CHOICES):
+            stream = "science"
+
+        plan_ids = [int(x) for x in request.POST.getlist("plan_ids") if x.isdigit()]
+        subject_ids = [int(x) for x in request.POST.getlist("subject_ids") if x.isdigit()]
+
+        selected_plans = list(
+            ExamCategoryPlan.objects.filter(id__in=plan_ids, is_active=True)
+        )
+        if not selected_plans:
+            messages.error(
+                request,
+                "Select at least one exam category (e.g., WAEC, NECO, GCE, JAMB) to subscribe.",
+            )
+            return redirect("cbt:cbt_subscribe")
+
+        selected_subjects = list(
+            filter_subjects_for_stream(
+                ExamSubject.objects.filter(
+                    id__in=subject_ids,
+                    exam_category__in=selected_plans,
+                    is_active=True,
+                ),
+                stream,
+            )
+        )
+
+        payment, updated_sub = PlaceholderPaymentGateway.process_subscription(
+            user=request.user,
+            stream=stream,
+            plans=selected_plans,
+            subjects=selected_subjects,
+        )
+
+        bodies_str = ", ".join(p.exam_body for p in selected_plans)
+        messages.success(
+            request,
+            f"Activated {bodies_str} ({updated_sub.get_stream_display()}) via {PlaceholderPaymentGateway.channel_name}. "
+            f"Ref: {payment.reference} — ₦{payment.amount_ngn:,.2f}. Unselected exams and subjects remain inactive.",
+        )
+
+        primary_plan = selected_plans[0]
+        first_matching_subj = next(
+            (s for s in selected_subjects if s.exam_category_id == primary_plan.id),
+            selected_subjects[0] if selected_subjects else None,
+        )
+
+        target_paper = None
+        if first_matching_subj is not None:
+            target_paper = (
+                ExamPaper.objects.filter(
+                    is_published=True,
+                    exam_body=primary_plan.exam_body,
+                    subject__iexact=first_matching_subj.name,
+                )
+                .order_by("id")
+                .first()
+            )
+
+        if target_paper is None:
+            subscribed_bodies = [p.exam_body for p in selected_plans]
+            subscribed_subject_names = [s.name for s in selected_subjects]
+            if subscribed_subject_names:
+                for subj_name in subscribed_subject_names:
+                    target_paper = (
+                        ExamPaper.objects.filter(
+                            is_published=True,
+                            exam_body__in=subscribed_bodies,
+                            subject__iexact=subj_name,
+                        )
+                        .order_by("id")
+                        .first()
+                    )
+                    if target_paper is not None:
+                        break
+            else:
+                target_paper = (
+                    ExamPaper.objects.filter(
+                        is_published=True,
+                        exam_body__in=subscribed_bodies,
+                    )
+                    .order_by("id")
+                    .first()
+                )
+
+        if target_paper is not None and updated_sub.can_access_paper(target_paper):
+            return redirect("cbt:cbt_paper_start", paper_id=target_paper.id)
+
+        query_params = {
+            "stream": stream,
+            "exam_body": primary_plan.exam_body,
+        }
+        if len(selected_plans) > 1:
+            query_params["exam_bodies"] = ",".join(p.exam_body for p in selected_plans)
+        if first_matching_subj is not None:
+            query_params["subject_id"] = first_matching_subj.id
+
+        return redirect(f"{reverse('cbt:cbt_dashboard')}?{urlencode(query_params)}")
+
+    current_stream = request.GET.get("stream") or sub.stream or "science"
+    if current_stream not in dict(STREAM_CHOICES):
+        current_stream = "science"
+
+    plans = list(
+        ExamCategoryPlan.objects.filter(is_active=True).prefetch_related(
+            Prefetch(
+                "subjects",
+                queryset=filter_subjects_for_stream(
+                    ExamSubject.objects.filter(is_active=True),
+                    current_stream,
+                ),
+                to_attr="stream_subjects",
+            )
+        )
+    )
+
+    active_bodies = sub.active_exam_bodies()
+    current_plan_ids = [p.id for p in plans if p.exam_body in active_bodies]
+    current_subject_ids = list(sub.active_subjects.values_list("id", flat=True))
+
+    return render(
+        request,
+        "cbt/cbt_subscribe.html",
+        {
+            "subscription": sub,
+            "selected_stream": current_stream,
+            "stream_choices": STREAM_CHOICES,
+            "plans": plans,
+            "current_plan_ids": current_plan_ids,
+            "current_subject_ids": current_subject_ids,
+            "channel_name": PlaceholderPaymentGateway.channel_name,
+        },
+    )
+
+@login_required
+def cbt_paper_start_view(request, paper_id):
+    paper = get_object_or_404(ExamPaper, id=paper_id, is_published=True)
+    sub, _ = CBTExamSubscription.objects.get_or_create(
+        user=request.user,
+        defaults={"stream": "science", "is_active": False},
+    )
+
+    if not sub.can_access_paper(paper):
+        messages.warning(
+            request,
+            f"Access denied: {paper.exam_body} ({paper.subject}) is not active on your current subscription.",
+        )
+        return redirect("cbt:cbt_subscribe")
+
+    questions = list(paper.questions.all())
+    attempt = (
+        ExamAttempt.objects.filter(user=request.user, paper=paper)
+        .order_by("-updated_at", "-id")
+        .first()
+    )
+
+    wants_retake_get = (
+        request.method == "GET"
+        and request.GET.get("retake") == "1"
+        and attempt
+        and attempt.is_submitted
+    )
+    if wants_retake_get:
+        attempt = ExamAttempt.objects.create(
+            user=request.user,
+            paper=paper,
+            answers_json={},
+            score=0,
+            total_questions=len(questions),
+            is_submitted=False,
+            ai_study_plan="",
+        )
+        messages.info(request, f"Started a fresh attempt for {paper.title}.")
+        return redirect("cbt:cbt_paper_start", paper_id=paper.id)
+
+    if not attempt:
+        attempt = ExamAttempt.objects.create(
+            user=request.user,
+            paper=paper,
+            answers_json={},
+            score=0,
+            total_questions=len(questions),
+            is_submitted=False,
+        )
+
+    if request.method == "POST":
+        action = request.POST.get("action", "submit")
+
+        if action == "retake":
+            ExamAttempt.objects.create(
+                user=request.user,
+                paper=paper,
+                answers_json={},
+                score=0,
+                total_questions=len(questions),
+                is_submitted=False,
+                ai_study_plan="",
+            )
+            messages.info(request, f"Started a new attempt for {paper.title}.")
+            return redirect("cbt:cbt_paper_start", paper_id=paper.id)
+
+        answers = dict(attempt.answers_json or {})
+
+        for q in questions:
+            field_name = f"question_{q.id}"
+            if field_name in request.POST:
+                val = request.POST.get(field_name, "").strip().upper()
+                if val in {"A", "B", "C", "D"}:
+                    answers[str(q.id)] = val
+
+        attempt.answers_json = answers
+        attempt.total_questions = len(questions)
+
+        if action == "save" and not attempt.is_submitted:
+            attempt.save()
+            messages.info(request, "Progress saved. You can continue answering or submit when ready.")
+            return redirect("cbt:cbt_paper_start", paper_id=paper.id)
+
+        earned = 0
+        for q in questions:
+            if answers.get(str(q.id)) == q.correct_option:
+                earned += 1
+
+        attempt.score = earned
+        attempt.is_submitted = True
+        attempt.ai_study_plan = generate_attempt_study_plan(attempt, questions, answers)
+        attempt.save()
+
+        messages.success(
+            request,
+            f"Submitted {paper.title}: Score {attempt.score}/{attempt.total_questions}. Review explanations below.",
+        )
+        return redirect("cbt:cbt_paper_start", paper_id=paper.id)
+
+    question_rows = _build_question_rows(questions, attempt.answers_json)
+    percentage = (
+        round((attempt.score / attempt.total_questions) * 100, 1)
+        if attempt.is_submitted and attempt.total_questions > 0
+        else None
+    )
+    previous_attempts = list(
+        ExamAttempt.objects.filter(
+            user=request.user,
+            paper=paper,
+            is_submitted=True,
+        ).order_by("-updated_at", "-id")[:10]
+    )
+
+    return render(
+        request,
+        "cbt/cbt_paper_runner.html",
         {
             "paper": paper,
             "attempt": attempt,
-            "questions_json": json.dumps(questions_payload),
-            "saved_answers_json": json.dumps(attempt.answers_json or {}),
+            "questions": questions,
+            "question_rows": question_rows,
+            "percentage": percentage,
+            "previous_attempts": previous_attempts,
         },
-    )
-
-
-@login_required
-@require_POST
-def sync_progress(request, attempt_id):
-    attempt = get_object_or_404(ExamAttempt, id=attempt_id, user=request.user)
-    if attempt.is_submitted:
-        return JsonResponse({"status": "already_submitted"})
-
-    try:
-        payload = json.loads(request.body.decode("utf-8"))
-        answers = payload.get("answers", {})
-        if isinstance(answers, dict):
-            attempt.answers_json = answers
-            attempt.save(update_fields=["answers_json", "updated_at"])
-        return JsonResponse({"status": "synced"})
-    except json.JSONDecodeError:
-        return JsonResponse({"status": "invalid_json"}, status=400)
-
-
-@login_required
-@require_POST
-def submit_exam(request, attempt_id):
-    attempt = get_object_or_404(ExamAttempt, id=attempt_id, user=request.user)
-    try:
-        payload = json.loads(request.body.decode("utf-8"))
-        answers = payload.get("answers", attempt.answers_json or {})
-    except json.JSONDecodeError:
-        answers = attempt.answers_json or {}
-
-    questions = list(attempt.paper.questions.all())
-    score = 0
-    missed_topics = {}
-    review_items = []
-
-    for q in questions:
-        chosen = answers.get(str(q.id))
-        is_correct = chosen == q.correct_option
-        if is_correct:
-            score += 1
-        elif q.topic:
-            missed_topics[q.topic] = missed_topics.get(q.topic, 0) + 1
-        review_items.append(
-            {
-                "order": q.order,
-                "prompt": q.prompt,
-                "chosen": chosen or "Unanswered",
-                "correct": q.correct_option,
-                "is_correct": is_correct,
-                "explanation": q.explanation,
-            }
-        )
-
-    attempt.answers_json = answers
-    attempt.score = score
-    attempt.total_questions = len(questions)
-    attempt.is_submitted = True
-    attempt.save()
-
-    return render(
-        request,
-        "cbt/partials/result_fragment.html",
-        {
-            "attempt": attempt,
-            "review_items": review_items,
-            "missed_topics": missed_topics,
-        },
-    )
-
-# Append to cbt/views.py
-from .graph import diagnostic_graph
-
-
-@login_required
-def ai_diagnostic(request, attempt_id):
-    attempt = get_object_or_404(ExamAttempt, id=attempt_id, user=request.user)
-
-    if not attempt.ai_study_plan:
-        missed_topics = {}
-        answers = attempt.answers_json or {}
-        for q in attempt.paper.questions.all():
-            if answers.get(str(q.id)) != q.correct_option and q.topic:
-                missed_topics[q.topic] = missed_topics.get(q.topic, 0) + 1
-
-        try:
-            result = diagnostic_graph.invoke(
-                {
-                    "exam_body": attempt.paper.exam_body,
-                    "subject": attempt.paper.subject,
-                    "score": attempt.score,
-                    "total_questions": attempt.total_questions,
-                    "missed_topics": missed_topics,
-                    "study_plan": "",
-                }
-            )
-            attempt.ai_study_plan = result.get("study_plan", "")
-            attempt.save(update_fields=["ai_study_plan", "updated_at"])
-        except Exception:
-            return render(
-                request,
-                "cbt/partials/diagnostic_body.html",
-                {
-                    "plan_html": "<li>Focus daily timed drills on your missed syllabus topics and review past-question marking schemes.</li>"
-                },
-            )
-
-    return render(
-        request,
-        "cbt/partials/diagnostic_body.html",
-        {"plan_html": attempt.ai_study_plan},
     )

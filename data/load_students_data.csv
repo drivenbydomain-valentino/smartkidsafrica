@@ -1,0 +1,9 @@
+username,first_name,last_name,email,password,stream,exam_body,class_group
+STU0001,Amina,Okafor,amina.okafor@example.ng,Pass2026!,science,WAEC,SS2 A
+STU0002,Tunde,Adeyemi,tunde.adeyemi@example.ng,,commercial,JAMB,SS3 B
+
+username,first_name,last_name,email,level,class_name,stream,exam_body,school_name,password
+SCH001_001,Zainab,Bello,zainab.bello@example.ng,Nursery,Nursery 2,general,,Bright Stars Academy,
+SCH001_002,Chinedu,Nwosu,chinedu.nwosu@example.ng,Primary,Primary 5,general,,Bright Stars Academy,
+SCH001_003,Femi,Ogunleye,femi.ogunleye@example.ng,JSS,JSS 2A,general,,Bright Stars Academy,
+SCH001_004,Halima,Musa,halima.musa@example.ng,SSS,SSS 2 Science,science,WAEC,Bright Stars Academy,Pass2026!

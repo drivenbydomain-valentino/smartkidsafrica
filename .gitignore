@@ -7,3 +7,6 @@ cert.key
 .env
 __pycache__/
 *.py[cod]
+
+# Exported student credentials
+*credentials*.csv
