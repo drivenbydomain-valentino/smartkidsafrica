@@ -4,6 +4,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import HttpResponse
 from django.urls import include, path
+from smarttech import views as smarttech_views
 
 
 def pwa_manifest(request):
@@ -29,9 +30,10 @@ urlpatterns = [
     path('', include('club.urls')),
     path("cbt/", include("cbt.urls")),
     path("erp/", include("erp.urls")),
-    path('accounts/', include('django.contrib.auth.urls')),
-    path("manifest.json", pwa_manifest, name="pwa_manifest"),
-    path("sw.js", pwa_sw, name="pwa_sw"),
+    path("favicon.ico", smarttech_views.smarttech_favicon, name="favicon"),
+    path("manifest.json", smarttech_views.smarttech_manifest, name="manifest"),
+    path("sw.js", smarttech_views.smarttech_service_worker, name="service_worker"),
+    path("smarttech/", include("smarttech.urls", namespace="smarttech")),
 ]
 
 if settings.DEBUG:

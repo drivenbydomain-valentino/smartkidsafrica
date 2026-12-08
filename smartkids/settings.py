@@ -89,6 +89,7 @@ INSTALLED_APPS = [
     'club.apps.ClubConfig',
     'cbt',
     'erp',
+    'smarttech',
 ]
 
 if importlib.util.find_spec('django_extensions') and 'django_extensions' not in INSTALLED_APPS:

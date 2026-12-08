@@ -338,37 +338,127 @@
         </div>
       </div>
 
-      <!-- 2. ANIMATED FINANCIAL SIMULATOR WIDGET -->
-      <div class="sk-panel p-2">
+      <!-- 2. ANIMATED FINANCIAL SIMULATOR WIDGET (LOGIN-FREE STARTER + PAID ADVANCED) -->
+      <div id="skFinSimWidget" class="sk-panel p-2">
         <div class="flex items-center justify-between gap-1 mb-1">
           <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #123c8c;">
             Financial Simulator
           </h2>
           <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">
-            ₦ Offline Lab
+            ₦ Free + Pro
           </span>
         </div>
-        <div class="sk-lab-widget mb-1.5">
-          <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-900 mb-1">
-            <span class="truncate">50/30/20 • Compound • Startup</span>
-            <span style="color: #e91e63;">Live Math</span>
+
+        <div class="sk-lab-widget mb-1.5 relative overflow-hidden" style="min-height: 82px;">
+          <div id="skFinSlide" style="opacity: 1; transition: opacity 0.35s ease;">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="skFinIcon"
+                      class="inline-flex items-center justify-center w-6 h-6 rounded text-xs font-extrabold shrink-0"
+                      style="background: #123c8c; color: #ffd21f;">
+                  ₦
+                </span>
+                <div class="min-w-0">
+                  <div id="skFinTitle" class="text-[10px] font-extrabold text-slate-900 truncate">
+                    50/30/20 Naira Budget
+                  </div>
+                  <div id="skFinTier" class="text-[9px] font-bold" style="color: #1976d2;">
+                    Free Starter Lesson
+                  </div>
+                </div>
+              </div>
+              <span id="skFinMetric" class="text-[10px] font-extrabold shrink-0" style="color: #e91e63;">
+                50% Needs
+              </span>
+            </div>
+
+            <div class="sk-progress-track mb-1">
+              <div id="skFinBar" class="sk-progress-fill" style="width: 50%; transition: width 0.35s ease;"></div>
+            </div>
+
+            <p id="skFinDesc" class="text-[10px] text-slate-700 leading-snug mb-0">
+              Split Naira income into Needs (50%), Wants (30%), and Savings (20%) locally with zero login.
+            </p>
           </div>
-          <div class="sk-progress-track mb-1">
-            <div class="sk-progress-fill"></div>
-          </div>
-          <p class="text-[10px] text-slate-700 leading-snug mb-0">
-            Test Naira budgets, compound savings, and mini-business profits locally in your browser.
-          </p>
         </div>
+
         <div class="flex items-center justify-between gap-1 text-[10px]">
           <a href="{% url 'erp:financial_simulators' %}" class="font-extrabold no-underline truncate" style="color: #1976d2;">
-            Launch Simulator →
+            Free Lab →
           </a>
-          <a href="{% url 'club:investment' %}" class="font-bold no-underline truncate" style="color: #e91e63;">
-            Investing →
+          <a href="{% url 'smarttech:pricing' %}" class="font-bold no-underline truncate" style="color: #e91e63;">
+            Unlock Pro (₦) →
           </a>
         </div>
       </div>
+
+      <script>
+      (function () {
+        const slides = [
+          {
+            icon: "₦",
+            iconBg: "#123c8c",
+            iconColor: "#ffd21f",
+            title: "50/30/20 Naira Budget",
+            tier: "Free Starter Lesson",
+            tierColor: "#1976d2",
+            metric: "50/30/20",
+            width: "50%",
+            desc: "Test Naira budgets in your browser with no account required."
+          },
+          {
+            icon: "📈",
+            iconBg: "#1976d2",
+            iconColor: "#ffffff",
+            title: "Compound Savings Lab",
+            tier: "Free Sample • Advanced Pro",
+            tierColor: "#123c8c",
+            metric: "₦ Growth",
+            width: "75%",
+            desc: "See how regular deposits and interest build wealth over months and years."
+          },
+          {
+            icon: "🏪",
+            iconBg: "#e91e63",
+            iconColor: "#ffffff",
+            title: "Mini-Business Profit & Margin",
+            tier: "Subscriber Class Only",
+            tierColor: "#e91e63",
+            metric: "Net Profit",
+            width: "92%",
+            desc: "Model unit cost, expenses, and net profit for real small-business operations."
+          }
+        ];
+
+        const slideEl = document.getElementById("skFinSlide");
+        const iconEl = document.getElementById("skFinIcon");
+        const titleEl = document.getElementById("skFinTitle");
+        const tierEl = document.getElementById("skFinTier");
+        const metricEl = document.getElementById("skFinMetric");
+        const barEl = document.getElementById("skFinBar");
+        const descEl = document.getElementById("skFinDesc");
+        if (!slideEl) return;
+
+        let idx = 0;
+        setInterval(() => {
+          slideEl.style.opacity = "0";
+          setTimeout(() => {
+            idx = (idx + 1) % slides.length;
+            const s = slides[idx];
+            iconEl.textContent = s.icon;
+            iconEl.style.background = s.iconBg;
+            iconEl.style.color = s.iconColor;
+            titleEl.textContent = s.title;
+            tierEl.textContent = s.tier;
+            tierEl.style.color = s.tierColor;
+            metricEl.textContent = s.metric;
+            barEl.style.width = s.width;
+            descEl.textContent = s.desc;
+            slideEl.style.opacity = "1";
+          }, 360);
+        }, 3600);
+      })();
+      </script>
 
       <!-- 3. ANIMATED PARENT REPORT CARD WIDGET -->
       <div class="sk-panel sk-panel--pink p-2">
@@ -423,6 +513,9 @@
             <div class="text-[10px] text-slate-600 capitalize truncate">{{ request.user.user_type|default_if_none:"member"|default:"member" }}</div>
           </div>
           <div class="flex gap-1">
+            <a href="{% url 'club:newpost' %}" class="flex-1 text-center px-2 py-1 rounded text-[10px] font-bold text-white no-underline truncate" style="background: #e91e63;">
+              New Post
+            </a>
             <a href="{% url 'club:self_profile' %}" class="flex-1 text-center px-2 py-1 rounded text-[10px] font-bold text-white no-underline truncate" style="background: #1976d2;">
               Profile
             </a>
@@ -434,28 +527,28 @@
           <div class="grid grid-cols-2 gap-1 mb-1.5">
             <a
               href="{% url 'club:student_login' %}"
-              onclick="skSwitchRoleLogin('student', this, false)"
+              onclick="skSwitchRoleLogin('student', this, false, event)"
               class="sk-role-tab sk-pill-active block truncate text-center px-1.5 py-1 rounded text-[10px] font-bold border no-underline cursor-pointer"
             >
               Student
             </a>
             <a
               href="{% url 'club:teacher_login' %}"
-              onclick="skSwitchRoleLogin('teacher', this, false)"
+              onclick="skSwitchRoleLogin('teacher', this, false, event)"
               class="sk-role-tab block truncate text-center px-1.5 py-1 rounded text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-700 no-underline cursor-pointer"
             >
               Teacher
             </a>
             <a
               href="{% url 'club:school_login' %}"
-              onclick="skSwitchRoleLogin('school', this, false)"
+              onclick="skSwitchRoleLogin('school', this, false, event)"
               class="sk-role-tab block truncate text-center px-1.5 py-1 rounded text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-700 no-underline cursor-pointer"
             >
               School
             </a>
             <a
               href="{% url 'club:parent_login' %}"
-              onclick="skSwitchRoleLogin('parent', this, false)"
+              onclick="skSwitchRoleLogin('parent', this, false, event)"
               class="sk-role-tab block truncate text-center px-1.5 py-1 rounded text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-700 no-underline cursor-pointer"
             >
               Parent
@@ -483,106 +576,185 @@
       </div>
 
       <!-- ANIMATED SMARTTECH SANDBOX WIDGET (REPLACES GLOBAL KIDS INNOVATIONS & EVENTS) -->
-      <div class="sk-panel sk-panel--pink p-2">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
-            SmartTech Sandbox
-          </h2>
-          <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">
-            JS Runner
-          </span>
-        </div>
-        <div class="sk-lab-widget mb-1.5">
-          <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-900 mb-1">
-            <span class="truncate">Side-by-Side Code &amp; Console</span>
-            <span style="color: #e91e63;">Sandboxed</span>
-          </div>
-          <div class="sk-progress-track mb-1">
-            <div class="sk-progress-fill"></div>
-          </div>
-          <p class="text-[10px] text-slate-700 leading-snug mb-0">
-            Write logic challenges, run instant console output, and save drafts offline.
-          </p>
-        </div>
-        <div class="flex items-center justify-between gap-1 text-[10px]">
-          <a href="{% url 'erp:smarttech_sandbox' %}" class="font-extrabold no-underline truncate" style="color: #e91e63;">
-            Open Sandbox →
-          </a>
-          <a href="{% url 'club:digitalentrepreneurship' %}" class="font-bold no-underline truncate" style="color: #123c8c;">
-            SmartTech Hub →
-          </a>
-        </div>
-      </div>
+<div class="sk-panel sk-panel--pink p-2">
+  <div class="flex items-center justify-between gap-1 mb-1">
+    <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #e91e63;">
+      SmartTech Coding Platform
+    </h2>
+    <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: #ffd21f; color: #123c8c;">
+      Learn Coding Here
+    </span>
+  </div>
+  <div class="sk-lab-widget mb-1.5">
+    <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-900 mb-1">
+      <span class="truncate">Side-by-Side Code &amp; Console</span>
+      <span style="color: #e91e63;">Sandboxed</span>
+    </div>
+    <div class="sk-progress-track mb-1">
+      <div class="sk-progress-fill"></div>
+    </div>
+    <p class="text-[10px] text-slate-700 leading-snug mb-0">
+      Write JavaScript logic challenges, run instant console output, and save drafts offline.
+    </p>
+  </div>
+  <div class="flex items-center justify-between gap-1.5 text-[10px]">
+    <a href="{% url 'smarttech:sandbox' %}"
+       class="flex-1 min-w-0 inline-flex items-center gap-2 px-2 py-1 rounded font-extrabold no-underline text-white"
+       style="background: #e91e63;">
+      <img src="{% static 'image/smarttech_logo.jpeg' %}"
+           alt="SmartTech Logo"
+           class="w-12 h-7 rounded bg-white p-0.5 shrink-0"
+           style="object-fit: contain;">
+      <span class="truncate">Start Coding →</span>
+    </a>
+    <a href="{% url 'club:digitalentrepreneurship' %}" class="font-bold no-underline truncate shrink-0" style="color: #123c8c;">
+      SmartTech Hub →
+    </a>
+  </div>
+</div>
 
-      <!-- ANIMATED CBT PRACTICE HUB WIDGET (REPLACES INSTITUTIONAL FINANCE) -->
-      <div class="sk-panel sk-panel--green p-2">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
-            CBT Practice Hub
-          </h2>
-          <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(22, 163, 74, 0.14); color: #15803d;">
-            JAMB • WAEC
-          </span>
-        </div>
-        <div class="sk-lab-widget mb-1.5">
-          <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-900 mb-1">
-            <span class="truncate">Offline-First Exam Drills</span>
-            <span style="color: #15803d;">IndexedDB</span>
-          </div>
-          <div class="sk-progress-track mb-1">
-            <div class="sk-progress-fill"></div>
-          </div>
-          <p class="text-[10px] text-slate-700 leading-snug mb-0">
-            Practice regional CBT exams with keyboard shortcuts, auto-save, and offline sync.
-          </p>
-        </div>
-        <div class="flex items-center justify-between gap-1 text-[10px]">
-          <a href="{% url 'cbt:cbt_dashboard' %}" class="font-extrabold no-underline truncate" style="color: #15803d;">
-            Start CBT Practice →
-          </a>
-          <a href="{% url 'club:partner_application' %}" class="font-bold no-underline truncate" style="color: #1976d2;">
-            School Partner →
-          </a>
-        </div>
-      </div>
+<!-- ANIMATED CBT PRACTICE HUB WIDGET (REPLACES INSTITUTIONAL FINANCE) -->
+<div class="sk-panel sk-panel--green p-2">
+  <div class="flex items-center justify-between gap-1 mb-1">
+    <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
+      CBT Practice Hub
+    </h2>
+    <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(22, 163, 74, 0.14); color: #15803d;">
+      JAMB • WAEC • GCE • NECO
+    </span>
+  </div>
+  <div class="sk-lab-widget mb-1.5">
+    <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-900 mb-1">
+      <span class="truncate">Offline-First Exam Drills</span>
+      <span style="color: #15803d;">IndexedDB</span>
+    </div>
+    <div class="sk-progress-track mb-1">
+      <div class="sk-progress-fill"></div>
+    </div>
+    <p class="text-[10px] text-slate-700 leading-snug mb-0">
+      Practice CBT exams with keyboard shortcuts, auto-save, and offline sync.
+    </p>
+  </div>
+  <div class="flex items-center justify-between gap-1.5 text-[10px]">
+    <a href="{% url 'cbt:cbt_dashboard' %}"
+       class="w-full min-w-0 inline-flex items-center gap-2 px-2 py-1 rounded font-extrabold no-underline text-white"
+       style="background: #15803d;">
+      <img src="{% static 'image/smartcbt.jpeg' %}"
+           alt="SmartCBT Logo"
+           class="w-14 h-7 rounded bg-white p-0.5 shrink-0"
+           style="object-fit: contain;">
+      <span class="truncate">Start CBT Practice →</span>
+    </a>
+  </div>
+</div>
 
-      <!-- WHATSAPP WIDGET (BELOW RIGHT) -->
-      <div class="sk-panel sk-panel--green p-2" id="skWhatsAppWidget">
-        <div class="flex items-center justify-between gap-1 mb-1">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
-            WhatsApp
-          </h2>
-          <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(22, 163, 74, 0.14); color: #15803d;">
-            Direct Desk
-          </span>
-        </div>
-        <div class="sk-lab-widget mb-1.5">
-          <div class="text-[11px] font-extrabold text-slate-900 truncate">+234 906 638 6020</div>
-          <p class="text-[10px] text-slate-700 leading-snug mt-0.5 mb-0">
-            Chat with SmartKids support, schools &amp; club onboarding.
-          </p>
-        </div>
-        <div class="flex items-center justify-between gap-1 text-[10px]">
-          <a
-            href="https://wa.me/2349066386020"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="font-extrabold no-underline truncate"
-            style="color: #15803d;"
-          >
-            Chat on WhatsApp →
-          </a>
-          <a href="{% url 'club:contact' %}" class="font-bold no-underline shrink-0" style="color: #123c8c;">
-            Contact →
-          </a>
-        </div>
-      </div>
+<!-- WHATSAPP WIDGET (BELOW RIGHT) -->
+<div class="sk-panel sk-panel--green p-2" id="skWhatsAppWidget">
+  <div class="flex items-center justify-between gap-1 mb-1">
+    <h2 class="text-[11px] font-extrabold uppercase tracking-wider m-0 truncate" style="color: #15803d;">
+      WhatsApp
+    </h2>
+    <span class="sk-anim-badge text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0" style="background: rgba(22, 163, 74, 0.14); color: #15803d;">
+      Direct Desk
+    </span>
+  </div>
+  <div class="sk-lab-widget mb-1.5">
+    <div class="text-[11px] font-extrabold text-slate-900 truncate">+234 906 638 6020</div>
+    <p class="text-[10px] text-slate-700 leading-snug mt-0.5 mb-0">
+      Chat with SmartKids support, schools &amp; club onboarding.
+    </p>
+  </div>
+  <div class="flex items-center justify-between gap-1.5 text-[10px]">
+    <a href="https://wa.me/2349066386020"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="flex-1 min-w-0 inline-flex items-center gap-2 px-2 py-1 rounded font-extrabold no-underline text-white"
+       style="background: #16a34a;">
+      <span class="w-12 h-7 rounded bg-white/15 inline-flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24"
+             class="w-6 h-6"
+             fill="currentColor"
+             aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.02c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.6-.37.8-.37.2 0 .4.01.58.02.19.01.44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.79 1.31 1.7 2.12 1.17 1.04 2.16 1.37 2.46 1.52.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.22.58.35.08.13.08.73-.16 1.41z"/>
+        </svg>
+      </span>
+      <span class="truncate">Chat on WhatsApp →</span>
+    </a>
+    <a href="{% url 'club:contact' %}" class="font-bold no-underline truncate shrink-0" style="color: #123c8c;">
+      Contact →
+    </a>
+  </div>
+</div>
 
     </aside>
   </div>
 </div>
 
 <script>
+  function skSwitchRoleLogin(role, el, shouldSubmit, ev) {
+    if (ev && typeof ev.preventDefault === "function") {
+      ev.preventDefault();
+    }
+    const roleMap = {
+      student: {
+        loginUrl: "{% url 'club:student_login' %}",
+        registerUrl: "{% url 'club:studentregister' %}",
+        registerText: "Create Student Account",
+        submitText: "Student Sign In"
+      },
+      teacher: {
+        loginUrl: "{% url 'club:teacher_login' %}",
+        registerUrl: "{% url 'club:teacherregister' %}",
+        registerText: "Create Teacher Account",
+        submitText: "Teacher Sign In"
+      },
+      school: {
+        loginUrl: "{% url 'club:school_login' %}",
+        registerUrl: "{% url 'club:schoolregister' %}",
+        registerText: "Create School Account",
+        submitText: "School Sign In"
+      },
+      parent: {
+        loginUrl: "{% url 'club:parent_login' %}",
+        registerUrl: "{% url 'club:parentregister' %}",
+        registerText: "Create Parent Account",
+        submitText: "Parent Sign In"
+      }
+    };
+
+    const cfg = roleMap[role] || roleMap.student;
+    const form = document.getElementById("sk-role-login-form");
+    const regLink = document.getElementById("sk-role-register-link");
+    const submitBtn = document.getElementById("sk-role-login-submit");
+
+    document.querySelectorAll(".sk-role-tab").forEach((tab) => {
+      tab.classList.remove("sk-pill-active");
+      tab.classList.add("border-slate-200", "bg-slate-50", "text-slate-700");
+    });
+
+    const activeTab = el || document.querySelector(`.sk-role-tab[href="${cfg.loginUrl}"]`);
+    if (activeTab) {
+      activeTab.classList.remove("border-slate-200", "bg-slate-50", "text-slate-700");
+      activeTab.classList.add("sk-pill-active");
+    }
+
+    if (form) {
+      form.action = cfg.loginUrl;
+    }
+    if (regLink) {
+      regLink.href = cfg.registerUrl;
+      regLink.textContent = cfg.registerText;
+    }
+    if (submitBtn) {
+      submitBtn.textContent = cfg.submitText;
+    }
+
+    if (shouldSubmit && form) {
+      form.submit();
+    }
+  }
+
   function skExpandSmartTube() {
     const stage = document.getElementById("smarttubeTheaterStage");
     if (!stage) return;
@@ -601,7 +773,7 @@
       const existingPager = document.getElementById("skZeroSpacePager");
       if (existingPager) existingPager.remove();
 
-      const cards = Array.from(stream.querySelectorAll(".sk-card"));
+      const cards = Array.from(stream.querySelectorAll("article.sk-card"));
       cards.forEach((c) => c.classList.remove("sk-zero-folded"));
       if (cards.length <= 1) return;
 

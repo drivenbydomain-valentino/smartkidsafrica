@@ -10,213 +10,349 @@
 
 {% block content %}
 <style>
-    body {
-        background: #f4f6fb;
-    }
-    .feed-header {
-        background: linear-gradient(90deg, #ff4da6, #4da6ff);
-        color: rgb(255, 255, 255);
-        border-radius: 12px;
-        padding: 12px 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .post-actions {
-        display: flex;
-        justify-content: space-around;
-        border-top: 1px solid #eee;
-        padding: 10px;
-    }
-    .post-actions button {
-        background: none;
-        border: none;
-        cursor: pointer;
-        font-weight: 500;
-        color: #555;
-    }
-    .post-actions button.liked {
-        color: #e6005c;
-        font-weight: bold;
-    }
-    .share-btn-group .btn {
-        margin: 4px;
-    }
+  .sk-myposts-shell {
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .sk-myposts-shell *,
+  .sk-myposts-shell *::before,
+  .sk-myposts-shell *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .sk-brand-banner {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 8px;
+    border-bottom: 2px solid #ffd21f;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 1px 4px rgba(18, 60, 140, 0.08);
+  }
+  .sk-brand-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+  .sk-brand-nav-btn:hover {
+    background: #ffffff;
+    color: #123c8c;
+    border-color: #ffd21f;
+  }
+  .sk-brand-nav-btn--danger {
+    background: rgba(233, 30, 99, 0.25);
+    border-color: #ffd21f;
+    color: #ffffff;
+  }
+  .sk-brand-nav-btn--danger:hover {
+    background: #ffd21f;
+    color: #123c8c;
+  }
+  .sk-post-card {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-top: 3px solid #1976d2;
+    border-left: 3px solid #1976d2;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(18, 60, 140, 0.05);
+    overflow: hidden;
+  }
+  .sk-post-card:hover {
+    border-left-color: #e91e63;
+  }
+  .sk-action-strip {
+    display: flex;
+    justify-content: space-around;
+    gap: 6px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 8px 10px;
+  }
+  .sk-post-action-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #123c8c;
+    cursor: pointer;
+  }
+  .sk-post-action-btn:hover {
+    background: rgba(233, 30, 99, 0.08);
+    border-color: #e91e63;
+    color: #e91e63;
+  }
+  .sk-post-action-btn.liked {
+    background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%);
+    color: #ffffff;
+    border-color: #ffd21f;
+    font-weight: 800;
+  }
+  .sk-brand-input {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 12px;
+  }
+  .sk-brand-input:focus {
+    background: #ffffff;
+    border-color: #1976d2;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.14);
+  }
+  .sk-primary-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid #ffd21f;
+    background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .sk-secondary-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #123c8c;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .sk-secondary-pill:hover {
+    border-color: #1976d2;
+    background: #eff6ff;
+  }
+  .share-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
 </style>
 
-<div style="background-color: #f4f402; min-height: 100vh; padding-top: 20px;">
-    <div class="container" style="max-width: 820px;">
-
-        <!-- HEADER -->
-        <div class="feed-header shadow-sm mb-4">
-            <h5 class="mb-0 fw-bold">📄 My Posts</h5>
-            <div>
-                <a href="{% url 'club:home' %}" class="btn btn-light btn-sm mr-2 me-1">🏠 Feed</a>
-                <a href="{% url 'club:newpost' %}" class="btn btn-light btn-sm mr-2 me-1">➕ New Post</a>
-                <a href="{% url 'club:signout' %}" class="btn btn-light btn-sm text-danger">🚪 Logout</a>
-            </div>
-        </div>
-
-        <!-- POSTS FEED -->
-        <div class="row justify-content-center">
-            <div class="col-md-12">
-
-                {% for post in posts %}
-                <div class="card mb-4 shadow-sm post-card" id="post-card-{{ post.id }}">
-
-                    <!-- USER INFO & AUTHOR CONTROLS -->
-                    <div class="card-body pb-2 d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center">
-                            {% if post.author.studentprofile and post.author.studentprofile.avatar %}
-                                <img src="{{ post.author.studentprofile.avatar.url }}" alt="{{ post.author.username }}" class="rounded-circle me-2 mr-2" width="45" height="45" style="object-fit: cover;">
-                            {% elif post.author.teacherprofile and post.author.teacherprofile.avatar %}
-                                <img src="{{ post.author.teacherprofile.avatar.url }}" alt="{{ post.author.username }}" class="rounded-circle me-2 mr-2" width="45" height="45" style="object-fit: cover;">
-                            {% elif post.author.school_profile and post.author.school_profile.avatar %}
-                                <img src="{{ post.author.school_profile.avatar.url }}" alt="{{ post.author.username }}" class="rounded-circle me-2 mr-2" width="45" height="45" style="object-fit: cover;">
-                            {% else %}
-                                <img src="{% static 'image/default_avatar.png' %}" alt="Default Avatar" class="rounded-circle me-2 mr-2" width="45" height="45" style="object-fit: cover;">
-                            {% endif %}
-                            <div>
-                                <strong>{{ post.author.get_full_name|default:post.author.username }}</strong><br>
-                                <small class="text-muted">
-                                    {{ post.created_at|date:"F d, Y h:i A" }}
-                                </small>
-                            </div>
-                        </div>
-
-                        <!-- EDIT & DELETE BUTTONS (Author Only) -->
-                        {% if request.user == post.author %}
-                        <div class="d-flex align-items-center gap-2">
-                            <!-- EDIT BUTTON (TOGGLES INLINE EDIT) -->
-                            <button type="button" class="btn btn-link btn-sm text-secondary text-decoration-none p-0 me-1 mr-1" onclick="toggleInlineEdit({{ post.id }})">
-                                ✏️ Edit
-                            </button>
-
-                            <!-- DELETE BUTTON -->
-                            <form method="post" action="{% url 'club:delete_post' post.id %}" onsubmit="return confirm('Delete this post?');" class="m-0">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">🗑️ Delete</button>
-                            </form>
-                        </div>
-                        {% endif %}
-                    </div>
-
-                    <!-- POST DISPLAY VIEW -->
-                    <div class="px-3 pt-2" id="post-view-{{ post.id }}">
-                        {% if post.title %}
-                            <h5 class="font-weight-bold mb-1 fw-bold h5">{{ post.title }}</h5>
-                        {% endif %}
-                        
-                        <div class="card-body pt-2 px-0">
-                            {% if post.content %}
-                                <p style="line-height: 1.6; white-space: pre-line;" class="text-secondary mb-3">{{ post.content|linebreaksbr }}</p>
-                            {% endif %}
-
-                            {% if post.image %}
-                                <img src="{{ post.image.url }}" alt="{{ post.title|default:'Smart Kids Africa Post Media' }}" class="img-fluid rounded mb-3 w-100" style="max-height: 450px; object-fit: cover;">
-                            {% endif %}
-
-                            {% if post.video %}
-                                <video controls class="w-100 rounded mb-2" style="max-height: 400px;">
-                                    <source src="{{ post.video.url }}">
-                                </video>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <!-- INLINE EDIT FORM (HIDDEN BY DEFAULT) -->
-                    {% if request.user == post.author %}
-                    <div class="px-3 pt-2" id="post-edit-{{ post.id }}" style="display: none;">
-                        <form method="post" action="{% url 'club:edit_post' post.id %}">
-                            {% csrf_token %}
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold small mb-1">Title</label>
-                                <input type="text" name="title" class="form-control form-control-sm" value="{{ post.title|default:'' }}">
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold small mb-1">Content</label>
-                                <textarea name="content" class="form-control form-control-sm" rows="4">{{ post.content }}</textarea>
-                            </div>
-                            <div class="d-flex justify-content-end gap-2 mb-2">
-                                <button type="button" class="btn btn-light btn-sm" onclick="toggleInlineEdit({{ post.id }})">Cancel</button>
-                                <button type="submit" class="btn btn-primary btn-sm fw-bold">Save Changes</button>
-                            </div>
-                        </form>
-                    </div>
-                    {% endif %}
-
-                    <!-- STATS -->
-                    <div class="px-3 pb-2 text-muted small border-bottom">
-                        ❤️ <span id="like-count-{{ post.id }}">{{ post.total_likes }}</span>
-                        &nbsp;•&nbsp; 🔗 <span id="share-count-{{ post.id }}">{{ post.total_shares|default:0 }}</span> shares
-                        &nbsp;•&nbsp; 👁 <span id="view-count-{{ post.id }}">{{ post.views|default:0 }}</span> views
-                    </div>
-
-                    <!-- ACTIONS -->
-                    <div class="card-footer bg-white post-actions">
-                        <button class="btn btn-light btn-sm {% if request.user in post.likes.all %}liked{% endif %}" onclick="likePost({{ post.id }}, this)">❤️ Like</button>
-                        <button class="btn btn-light btn-sm" onclick="toggleComments({{ post.id }})">💬 Comment</button>
-                        <button class="btn btn-light btn-sm" onclick="openShareModal({{ post.id }}, '{{ request.scheme }}://{{ request.get_host }}/post/{{ post.id }}/')">🔗 Share</button>
-                    </div>
-
-                    <!-- COMMENTS CONTAINER -->
-                    <div id="comments-{{ post.id }}" class="p-3 bg-light border-top" style="display:none;">
-                        <form onsubmit="addComment(event, {{ post.id }})">
-                            <div class="input-group input-group-sm mb-3">
-                                <input type="text" id="comment-input-{{ post.id }}" class="form-control" placeholder="Write a comment..." required>
-                                <div class="input-group-append ms-1">
-                                    <button class="btn btn-primary" type="submit">Post</button>
-                                </div>
-                            </div>
-                        </form>
-
-                        <!-- EXISTING COMMENTS LIST -->
-                        <div id="comment-list-{{ post.id }}">
-                            {% for comment in post.comments.all %}
-                                <div class="border rounded p-2 mb-2 bg-white shadow-sm">
-                                    <strong>{{ comment.author.username }}</strong>
-                                    <p class="mb-0 small text-dark">{{ comment.content }}</p>
-                                </div>
-                            {% empty %}
-                                <small class="text-muted empty-comment-msg">No comments yet.</small>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                </div>
-                {% empty %}
-                    <div class="alert alert-info text-center shadow-sm">
-                        You have not created any posts yet.
-                    </div>
-                {% endfor %}
-
-            </div>
-        </div>
+<div class="sk-myposts-shell py-2">
+  <!-- HEADER -->
+  <div class="sk-brand-banner mb-3">
+    <div class="flex items-center gap-2 min-w-0">
+      <h5 class="mb-0 text-sm font-extrabold tracking-tight truncate">📄 My Posts</h5>
+      <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase shrink-0"
+            style="background: rgba(255, 210, 31, 0.2); color: #ffd21f; border: 1px solid rgba(255, 210, 31, 0.45);">
+        Author Studio
+      </span>
     </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <a href="{% url 'club:home' %}" class="sk-brand-nav-btn">🏠 Feed</a>
+      <a href="{% url 'club:newpost' %}" class="sk-brand-nav-btn">➕ New Post</a>
+      <a href="{% url 'club:signout' %}" class="sk-brand-nav-btn sk-brand-nav-btn--danger">🚪 Logout</a>
+    </div>
+  </div>
+
+  <!-- POSTS FEED -->
+  <div class="space-y-3">
+    {% for post in posts %}
+    <article class="sk-post-card post-card" id="post-card-{{ post.id }}">
+
+      <!-- USER INFO & AUTHOR CONTROLS -->
+      <div class="p-3 pb-2 flex items-center justify-between gap-2 border-b border-slate-100">
+        <div class="flex items-center gap-2 min-w-0">
+          {% if post.author.studentprofile and post.author.studentprofile.avatar %}
+            <img src="{{ post.author.studentprofile.avatar.url }}" alt="{{ post.author.username }}" class="rounded-full object-cover shrink-0 border" style="width: 42px; height: 42px; border-color: #1976d2;">
+          {% elif post.author.teacherprofile and post.author.teacherprofile.avatar %}
+            <img src="{{ post.author.teacherprofile.avatar.url }}" alt="{{ post.author.username }}" class="rounded-full object-cover shrink-0 border" style="width: 42px; height: 42px; border-color: #1976d2;">
+          {% elif post.author.school_profile and post.author.school_profile.avatar %}
+            <img src="{{ post.author.school_profile.avatar.url }}" alt="{{ post.author.username }}" class="rounded-full object-cover shrink-0 border" style="width: 42px; height: 42px; border-color: #1976d2;">
+          {% else %}
+            <img src="{% static 'image/default_avatar.png' %}" alt="Default Avatar" class="rounded-full object-cover shrink-0 border" style="width: 42px; height: 42px; border-color: #1976d2;">
+          {% endif %}
+          <div class="min-w-0">
+            <strong class="text-xs font-extrabold block truncate" style="color: #123c8c;">
+              {{ post.author.get_full_name|default:post.author.username }}
+            </strong>
+            <small class="text-[10px] text-slate-500 block truncate">
+              {{ post.created_at|date:"F d, Y h:i A" }}
+            </small>
+          </div>
+        </div>
+
+        <!-- EDIT & DELETE BUTTONS (Author Only) -->
+        {% if request.user == post.author %}
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button"
+                  class="sk-secondary-pill"
+                  onclick="toggleInlineEdit({{ post.id }})">
+            ✏️ Edit
+          </button>
+
+          <form method="post" action="{% url 'club:delete_post' post.id %}" onsubmit="return confirm('Delete this post?');" class="m-0">
+            {% csrf_token %}
+            <button type="submit"
+                    class="px-2.5 py-1 rounded text-[11px] font-bold border cursor-pointer"
+                    style="background: rgba(233, 30, 99, 0.08); border-color: rgba(233, 30, 99, 0.35); color: #e91e63;">
+              🗑️ Delete
+            </button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- POST DISPLAY VIEW -->
+      <div class="px-3 pt-2.5 pb-1" id="post-view-{{ post.id }}">
+        {% if post.title %}
+          <h5 class="text-sm font-extrabold text-slate-900 mb-1.5">{{ post.title }}</h5>
+        {% endif %}
+
+        {% if post.content %}
+          <p class="text-xs text-slate-700 mb-2.5" style="line-height: 1.6; white-space: pre-line;">{{ post.content|linebreaksbr }}</p>
+        {% endif %}
+
+        {% if post.image %}
+          <img src="{{ post.image.url }}"
+               alt="{{ post.title|default:'Smart Kids Africa Post Media' }}"
+               class="rounded mb-2.5 w-full border border-slate-200"
+               style="max-height: 450px; object-fit: cover;">
+        {% endif %}
+
+        {% if post.video %}
+          <video controls
+                 class="w-full rounded mb-2 border border-slate-200 bg-slate-950"
+                 style="max-height: 400px;">
+            <source src="{{ post.video.url }}">
+          </video>
+        {% endif %}
+      </div>
+
+      <!-- INLINE EDIT FORM (HIDDEN BY DEFAULT) -->
+      {% if request.user == post.author %}
+      <div class="px-3 py-2.5 bg-blue-50/50 border-t border-blue-100" id="post-edit-{{ post.id }}" style="display: none;">
+        <form method="post" action="{% url 'club:edit_post' post.id %}">
+          {% csrf_token %}
+          <div class="mb-2">
+            <label class="block text-[11px] font-bold mb-1" style="color: #123c8c;">Title</label>
+            <input type="text" name="title" class="sk-brand-input font-semibold" value="{{ post.title|default:'' }}">
+          </div>
+          <div class="mb-2">
+            <label class="block text-[11px] font-bold mb-1" style="color: #123c8c;">Content</label>
+            <textarea name="content" class="sk-brand-input" rows="4">{{ post.content }}</textarea>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" class="sk-secondary-pill" onclick="toggleInlineEdit({{ post.id }})">Cancel</button>
+            <button type="submit" class="sk-primary-pill">Save Changes</button>
+          </div>
+        </form>
+      </div>
+      {% endif %}
+
+      <!-- STATS -->
+      <div class="px-3 py-1.5 text-[11px] font-semibold text-slate-600 border-t border-slate-100 bg-white flex flex-wrap items-center gap-2">
+        <span><strong style="color: #e91e63;">❤️</strong> <span id="like-count-{{ post.id }}">{{ post.total_likes }}</span></span>
+        <span>•</span>
+        <span>🔗 <span id="share-count-{{ post.id }}">{{ post.total_shares|default:0 }}</span> shares</span>
+        <span>•</span>
+        <span>👁 <span id="view-count-{{ post.id }}">{{ post.views|default:0 }}</span> views</span>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="sk-action-strip">
+        <button type="button" class="sk-post-action-btn {% if request.user in post.likes.all %}liked{% endif %}" onclick="likePost({{ post.id }}, this)">
+          ❤️ Like
+        </button>
+        <button type="button" class="sk-post-action-btn" onclick="toggleComments({{ post.id }})">
+          💬 Comment
+        </button>
+        <button type="button" class="sk-post-action-btn" onclick="openShareModal({{ post.id }}, '{{ request.scheme }}://{{ request.get_host }}/post/{{ post.id }}/')">
+          🔗 Share
+        </button>
+      </div>
+
+      <!-- COMMENTS CONTAINER -->
+      <div id="comments-{{ post.id }}" class="p-3 bg-slate-50 border-t border-slate-200" style="display:none;">
+        <form onsubmit="addComment(event, {{ post.id }})" class="mb-2.5">
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="comment-input-{{ post.id }}" class="sk-brand-input flex-1" placeholder="Write a comment..." required>
+            <button class="sk-primary-pill shrink-0" type="submit">Post</button>
+          </div>
+        </form>
+
+        <!-- EXISTING COMMENTS LIST -->
+        <div id="comment-list-{{ post.id }}" class="space-y-1.5">
+          {% for comment in post.comments.all %}
+            <div class="border border-slate-200 rounded p-2 bg-white">
+              <strong class="text-[11px] font-extrabold block" style="color: #123c8c;">{{ comment.author.username }}</strong>
+              <p class="mb-0 text-xs text-slate-700">{{ comment.content }}</p>
+            </div>
+          {% empty %}
+            <small class="text-[11px] text-slate-500 empty-comment-msg">No comments yet.</small>
+          {% endfor %}
+        </div>
+      </div>
+
+    </article>
+    {% empty %}
+      <div class="sk-post-card p-4 text-center">
+        <p class="text-xs font-bold text-slate-800 mb-2">You have not created any posts yet.</p>
+        <a href="{% url 'club:newpost' %}" class="sk-primary-pill">➕ Create Your First Post</a>
+      </div>
+    {% endfor %}
+  </div>
 </div>
 
 <!-- SHARE MODAL -->
 <div class="modal fade" id="shareModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">Share Post</h5>
-                <button type="button" class="btn-close close" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body text-center">
-                <p class="text-muted small mb-3">Choose how you want to share this post:</p>
-                <div class="share-btn-group">
-                    <button class="btn btn-primary btn-sm" onclick="shareToPlatform('facebook')">Facebook</button>
-                    <button class="btn btn-dark btn-sm" onclick="shareToPlatform('x')">X (Twitter)</button>
-                    <button class="btn btn-primary btn-sm" style="background-color: #0077b5;" onclick="shareToPlatform('linkedin')">LinkedIn</button>
-                    <button class="btn btn-success btn-sm" onclick="shareToPlatform('whatsapp')">WhatsApp</button>
-                    <button class="btn btn-outline-secondary btn-sm" onclick="shareToPlatform('copy')">📋 Copy Link</button>
-                </div>
-            </div>
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content border-0 rounded-lg overflow-hidden">
+      <div class="modal-header text-white" style="background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%); border-bottom: 2px solid #ffd21f;">
+        <h5 class="modal-title text-sm font-extrabold mb-0">Share Post</h5>
+        <button type="button" class="btn-close btn-close-white close" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true" class="text-white">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body text-center bg-white p-4">
+        <p class="text-xs text-slate-600 mb-3">Choose how you want to share this post:</p>
+        <div class="share-btn-group">
+          <button type="button" class="sk-secondary-pill" onclick="shareToPlatform('facebook')">Facebook</button>
+          <button type="button" class="sk-secondary-pill" onclick="shareToPlatform('x')">X (Twitter)</button>
+          <button type="button" class="sk-secondary-pill" onclick="shareToPlatform('linkedin')">LinkedIn</button>
+          <button type="button" class="sk-secondary-pill" onclick="shareToPlatform('whatsapp')">WhatsApp</button>
+          <button type="button" class="sk-primary-pill" onclick="shareToPlatform('copy')">📋 Copy Link</button>
         </div>
+      </div>
     </div>
+  </div>
 </div>
 
 <script>
@@ -226,7 +362,7 @@ let currentShareUrl = "";
 function toggleInlineEdit(postId) {
     const viewDiv = document.getElementById(`post-view-${postId}`);
     const editDiv = document.getElementById(`post-edit-${postId}`);
-    
+
     if (editDiv.style.display === "none") {
         viewDiv.style.display = "none";
         editDiv.style.display = "block";
@@ -289,9 +425,9 @@ function addComment(e, postId) {
         if (emptyMsg) emptyMsg.remove();
 
         const newCommentHTML = `
-            <div class="border rounded p-2 mb-2 bg-white shadow-sm">
-                <strong>${data.user}</strong>
-                <p class="mb-0 small text-dark">${data.text}</p>
+            <div class="border border-slate-200 rounded p-2 bg-white">
+                <strong class="text-[11px] font-extrabold block" style="color: #123c8c;">${data.user}</strong>
+                <p class="mb-0 text-xs text-slate-700">${data.text}</p>
             </div>`;
         list.insertAdjacentHTML('beforeend', newCommentHTML);
         input.value = "";
@@ -303,12 +439,12 @@ function addComment(e, postId) {
 function openShareModal(postId, postUrl) {
     currentSharePostId = postId;
     currentShareUrl = postUrl;
-    
+
     if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
         let modal = bootstrap.Modal.getInstance(document.getElementById('shareModal'));
         if (!modal) modal = new bootstrap.Modal(document.getElementById('shareModal'));
         modal.show();
-    } else {
+    } else if (typeof $ !== 'undefined') {
         $('#shareModal').modal('show');
     }
 }

@@ -1,0 +1,228 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/jpeg" href="{% static 'image/smarttech_logo.jpeg' %}" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="{% static 'image/smarttech_logo.jpeg' %}" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#123c8c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SmartTech" />
+  <title>{% block title %}SmartTech Academy &amp; Code Sandbox — SmartKids Africa{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .st-navbar {
+      background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%);
+      border-bottom: 3px solid #ffd21f;
+    }
+    .st-brand-pill {
+      background: #fffdf5;
+      color: #123c8c;
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem 0.25rem 0.35rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .st-logo-img {
+      object-fit: contain;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 2px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .st-logo-gold {
+      border: 2px solid #ffd21f;
+    }
+    .st-logo-blue {
+      border: 2px solid #123c8c;
+    }
+    .st-blue-text {
+      color: #123c8c;
+    }
+    .st-gold-btn {
+      background-color: #ffd21f;
+      color: #123c8c;
+      font-weight: 800;
+      border: none;
+    }
+    .st-gold-btn:hover {
+      background-color: #e91e63;
+      color: #ffffff;
+    }
+    .st-page-title-bar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #ffd21f;
+      border-radius: 0.85rem;
+      padding: 0.65rem 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .st-main {
+      flex: 1 0 auto;
+    }
+    .st-footer {
+      background-color: #123c8c;
+      color: #ffffff;
+      border-top: 3px solid #ffd21f;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark st-navbar py-2">
+    <div class="container">
+      <a class="st-brand-pill" href="{% url 'smarttech:dashboard' %}">
+        <img src="{% static 'image/smarttech_logo.jpeg' %}"
+             alt="SmartTech Logo"
+             width="36"
+             height="36"
+             class="st-logo-img st-logo-gold">
+        <span>SmartTech</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#smarttechNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="smarttechNav">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-2">
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-white" href="{% url 'smarttech:dashboard' %}">Courses</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-white" href="{% url 'smarttech:sandbox' %}?lang=javascript">JS Runner</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-white" href="{% url 'smarttech:sandbox' %}?lang=python">Python Lab</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-white" href="{% url 'smarttech:pricing' %}">Plans &amp; Schools</a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="stInstallAppBtn" class="btn btn-sm btn-warning fw-bold d-none st-blue-text">
+            Install App
+          </button>
+          <a href="{% url 'cbt:cbt_dashboard' %}" class="btn btn-sm btn-outline-light fw-bold">CBT Hub</a>
+          <a href="{% url 'club:home' %}" class="btn btn-sm st-gold-btn">Clubhouse</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="st-main py-4">
+    <div class="container">
+      {% block page_title_bar %}
+      <div class="st-page-title-bar shadow-sm">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <img src="{% static 'image/smarttech_logo.jpeg' %}"
+               alt="SmartTech Logo"
+               width="38"
+               height="38"
+               class="st-logo-img st-logo-blue">
+          <span class="fw-bold text-truncate st-blue-text">
+            {% block page_heading %}SmartTech Academy &amp; Code Sandbox{% endblock %}
+          </span>
+        </div>
+        <span id="stOfflineBadge" class="badge text-bg-light border small flex-shrink-0 st-blue-text">
+          Offline Ready
+        </span>
+      </div>
+      {% endblock %}
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="st-footer py-4 mt-4">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <img src="{% static 'image/smarttech_logo.jpeg' %}"
+             alt="SmartTech Logo"
+             width="44"
+             height="44"
+             class="st-logo-img st-logo-gold">
+        <div>
+          <div class="fw-bold">SmartTech Coding &amp; Sandbox</div>
+          <div class="small text-white-50">JavaScript, Python &amp; School Tech Tracks &bull; SmartKids Africa</div>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-3 small">
+        <a href="{% url 'smarttech:dashboard' %}" class="text-white text-decoration-none">Course Catalog</a>
+        <a href="{% url 'smarttech:pricing' %}" class="text-warning text-decoration-none fw-bold">School &amp; Student Plans</a>
+        <a href="{% url 'club:home' %}" class="text-white text-decoration-none">Back to Clubhouse</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const badge = document.getElementById("stOfflineBadge");
+      const installBtn = document.getElementById("stInstallAppBtn");
+      let deferredPrompt = null;
+
+      function updateNetworkBadge() {
+        if (!badge) return;
+        const online = navigator.onLine;
+        badge.textContent = online ? "Online • Offline Cached" : "Offline Mode";
+        badge.className = `badge ${online ? "text-bg-light border" : "text-bg-warning"} small flex-shrink-0 st-blue-text`;
+      }
+
+      window.addEventListener("online", updateNetworkBadge);
+      window.addEventListener("offline", updateNetworkBadge);
+      updateNetworkBadge();
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.classList.remove("d-none");
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener("click", async function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.classList.add("d-none");
+        });
+      }
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      }
+    })();
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

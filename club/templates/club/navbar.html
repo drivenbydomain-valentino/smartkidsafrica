@@ -55,6 +55,7 @@
     font-weight: 700;
     letter-spacing: 0.03em;
     line-height: 1.1;
+    display: inline-block;
     text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
   }
   #skTopBar .sk-links {
@@ -238,12 +239,23 @@
     color: #ffd21f !important;
   }
 
-  @media (max-width: 1120px) {
+  @media (min-width: 1121px) {
     #skTopBar .sk-links {
-      display: none;
+      display: flex !important;
     }
     #skTopBar .sk-menu-toggle {
-      display: inline-flex;
+      display: none !important;
+    }
+    #skMobileNavDrawer {
+      display: none !important;
+    }
+  }
+  @media (max-width: 1120px) {
+    #skTopBar .sk-links {
+      display: none !important;
+    }
+    #skTopBar .sk-menu-toggle {
+      display: inline-flex !important;
     }
   }
   @media (max-width: 768px) {
@@ -252,14 +264,14 @@
       gap: 6px;
     }
     #skTopBar .sk-brand-title {
-      display: none;
+      display: none !important;
     }
     #skTopBar .sk-logo {
       width: 44px;
       height: 44px;
     }
     #skTopBar .sk-search-form {
-      display: none;
+      display: none !important;
     }
     #skTopBar .sk-profile-chip {
       max-width: 96px;
@@ -268,6 +280,14 @@
     #skTopBar .sk-logout-btn {
       padding: 0 8px;
       font-size: 0.72rem;
+    }
+  }
+  @media (min-width: 769px) {
+    #skTopBar .sk-brand-title {
+      display: inline-block !important;
+    }
+    #skTopBar .sk-search-form {
+      display: inline-flex !important;
     }
   }
 </style>
@@ -279,16 +299,22 @@
   </a>
 
   <nav class="sk-links" aria-label="Main navigation">
-    <!-- <a class="sk-link" href="{% url 'club:home' %}">Clubhouse</a> 
-    <a class="sk-link" href="{% url 'club:smarttube' %}">SmartTube</a> -->
+    <!-- <a class="sk-link" href="{% url 'club:home' %}">Clubhouse</a> -->
+    <a class="sk-link" href="{% url 'club:smarttube' %}">SmartTube</a>
     <a class="sk-link" href="{% url 'club:about' %}">About</a>
     <a class="sk-link" href="{% url 'club:financeliteracy' %}">Finance Literacy</a>
     <a class="sk-link" href="{% url 'club:stencilbooks' %}">Stencil Books</a>
     <a class="sk-link" href="{% url 'club:digitalentrepreneurship' %}">SmartTech</a>
-    <!-- <a class="sk-link" href="{% url 'club:characterbuilding' %}">Teens Afrique TV</a> -->
+    <a class="sk-link" href="{% url 'club:characterbuilding' %}">Teens Afrique TV</a>
     <!-- <a class="sk-link" href="{% url 'club:contact' %}">Contact Us</a> -->
-    <a class="sk-link" href="{% url 'club:school_bulk_register' %}">Onboard Schools</a>
-    <a class="sk-link" href="{% url 'club:school_bulk_onboard' %}">Onboard Students</a>
+    <a
+      href="{% url 'club:bulk_users_import' %}?role=all"
+      data-roles="all,student,parent,teacher,school"
+      onclick="skCycleBulkRoleLink(this, event)"
+      class="sk-link"
+    >
+      <span class="sk-bulk-link-label">Bulk Onboard: All</span>
+    </a>
   </nav>
 
   <div class="sk-right">
@@ -335,6 +361,13 @@
   <a href="{% url 'club:digitalentrepreneurship' %}">SmartTech</a>
   <a href="{% url 'club:characterbuilding' %}">Teens Afrique TV</a>
   <a href="{% url 'club:contact' %}">Contact Us</a>
+  <a
+    href="{% url 'club:bulk_users_import' %}?role=all"
+    data-roles="all,student,parent,teacher,school"
+    onclick="skCycleBulkRoleLink(this, event)"
+  >
+    <span class="sk-bulk-link-label">Bulk Onboard: All</span>
+  </a>
   <form method="GET" action="{% url 'club:search_users' %}" class="flex items-center gap-1.5 mt-2 pt-2 border-t border-white/20">
     <input
       type="search"
@@ -350,6 +383,39 @@
 </div>
 
 <script>
+  function skCycleBulkRoleLink(link, ev) {
+    const roles = (link.dataset.roles || "all,student,parent,teacher,school").split(",");
+    const current = (new URL(link.href, window.location.origin).searchParams.get("role") || "all").toLowerCase();
+    const nextRole = roles[(roles.indexOf(current) + 1) % roles.length];
+
+    const url = new URL(link.href, window.location.origin);
+    url.searchParams.set("role", nextRole);
+    link.href = url.pathname + url.search;
+
+    const labelEl = link.querySelector(".sk-bulk-link-label") || link;
+    const niceName = nextRole.charAt(0).toUpperCase() + nextRole.slice(1);
+    labelEl.textContent = `Bulk Onboard: ${niceName}`;
+
+    if (ev && ev.shiftKey) {
+      ev.preventDefault();
+    }
+  }
+
+  function skSyncNavbarViewport() {
+    const drawer = document.getElementById('skMobileNavDrawer');
+    const btn = document.getElementById('skMenuToggleBtn');
+    const bar = document.getElementById('skTopBar');
+
+    if (window.innerWidth > 1120) {
+      if (drawer) drawer.classList.remove('is-open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (bar) {
+      void bar.offsetWidth;
+    }
+  }
+
   function skToggleMobileNav() {
     const drawer = document.getElementById('skMobileNavDrawer');
     const btn = document.getElementById('skMenuToggleBtn');
@@ -357,4 +423,8 @@
     const open = drawer.classList.toggle('is-open');
     if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
+
+  window.addEventListener('resize', skSyncNavbarViewport, { passive: true });
+  window.addEventListener('orientationchange', skSyncNavbarViewport, { passive: true });
+  document.addEventListener('DOMContentLoaded', skSyncNavbarViewport);
 </script>

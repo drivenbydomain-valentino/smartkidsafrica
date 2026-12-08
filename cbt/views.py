@@ -1,20 +1,15 @@
 from urllib.parse import urlencode
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 
 from .cbt_services import (
     PlaceholderPaymentGateway,
     filter_subjects_for_stream,
     generate_attempt_study_plan,
-    seed_exam_catalog,
-)
-from .cbt_services import (
-    PlaceholderPaymentGateway,
-    filter_subjects_for_stream,
     seed_exam_catalog,
 )
 from .models import (
@@ -28,6 +23,56 @@ from .models import (
     ExamSubject,
     STREAM_CHOICES,
 )
+
+
+def _ensure_cbt_session_key(request):
+    if not request.session.session_key:
+        request.session.create()
+    return request.session.session_key
+
+
+def _get_or_create_cbt_subscription(request):
+    """Retrieve or create a CBTExamSubscription for authenticated users or guest sessions."""
+    session_key = _ensure_cbt_session_key(request)
+    if request.user.is_authenticated:
+        sub = CBTExamSubscription.objects.filter(user=request.user).first()
+        if not sub:
+            sub = CBTExamSubscription.objects.filter(session_key=session_key).first()
+            if sub:
+                sub.user = request.user
+                sub.save(update_fields=["user"])
+        if not sub:
+            sub = CBTExamSubscription.objects.create(
+                user=request.user,
+                session_key=session_key,
+                stream="science",
+                is_active=False,
+            )
+        return sub
+
+    sub = CBTExamSubscription.objects.filter(session_key=session_key).first()
+    if not sub:
+        sub = CBTExamSubscription.objects.create(
+            user=None,
+            session_key=session_key,
+            stream="science",
+            is_active=False,
+        )
+    return sub
+
+
+def _attempt_owner_filter(request):
+    session_key = _ensure_cbt_session_key(request)
+    if request.user.is_authenticated:
+        return Q(user=request.user) | Q(session_key=session_key)
+    return Q(session_key=session_key)
+
+
+def _payment_owner_filter(request):
+    session_key = _ensure_cbt_session_key(request)
+    if request.user.is_authenticated:
+        return Q(user=request.user) | Q(session_key=session_key)
+    return Q(session_key=session_key)
 
 
 def _build_question_rows(questions, saved_answers):
@@ -52,14 +97,12 @@ def _build_question_rows(questions, saved_answers):
     return rows
 
 
-@login_required
 def cbt_dashboard_view(request):
     seed_exam_catalog()
 
-    sub, _ = CBTExamSubscription.objects.get_or_create(
-        user=request.user,
-        defaults={"stream": "science", "is_active": False},
-    )
+    sub = _get_or_create_cbt_subscription(request)
+    owner_attempts_q = _attempt_owner_filter(request)
+    owner_payments_q = _payment_owner_filter(request)
 
     selected_stream = request.GET.get("stream") or sub.stream or "science"
     if selected_stream not in dict(STREAM_CHOICES):
@@ -118,9 +161,9 @@ def cbt_dashboard_view(request):
     )
 
     recent_attempts = (
-        ExamAttempt.objects.filter(user=request.user).select_related("paper")[:5]
+        ExamAttempt.objects.filter(owner_attempts_q).select_related("paper")[:5]
     )
-    recent_payments = CBTPaymentRecord.objects.filter(user=request.user)[:5]
+    recent_payments = CBTPaymentRecord.objects.filter(owner_payments_q)[:5]
 
     return render(
         request,
@@ -144,14 +187,12 @@ def cbt_dashboard_view(request):
     )
 
 
-@login_required
 def cbt_subscribe_view(request):
     seed_exam_catalog()
 
-    sub, _ = CBTExamSubscription.objects.get_or_create(
-        user=request.user,
-        defaults={"stream": "science", "is_active": False},
-    )
+    sub = _get_or_create_cbt_subscription(request)
+    session_key = _ensure_cbt_session_key(request)
+    active_user = request.user if request.user.is_authenticated else None
 
     if request.method == "POST":
         stream = request.POST.get("stream", "science")
@@ -183,11 +224,18 @@ def cbt_subscribe_view(request):
         )
 
         payment, updated_sub = PlaceholderPaymentGateway.process_subscription(
-            user=request.user,
+            user=active_user,
             stream=stream,
             plans=selected_plans,
             subjects=selected_subjects,
         )
+        if session_key:
+            if not updated_sub.session_key:
+                updated_sub.session_key = session_key
+                updated_sub.save(update_fields=["session_key"])
+            if payment and not payment.session_key:
+                payment.session_key = session_key
+                payment.save(update_fields=["session_key"])
 
         bodies_str = ", ".join(p.exam_body for p in selected_plans)
         messages.success(
@@ -289,13 +337,13 @@ def cbt_subscribe_view(request):
         },
     )
 
-@login_required
+
 def cbt_paper_start_view(request, paper_id):
     paper = get_object_or_404(ExamPaper, id=paper_id, is_published=True)
-    sub, _ = CBTExamSubscription.objects.get_or_create(
-        user=request.user,
-        defaults={"stream": "science", "is_active": False},
-    )
+    sub = _get_or_create_cbt_subscription(request)
+    session_key = _ensure_cbt_session_key(request)
+    active_user = request.user if request.user.is_authenticated else None
+    owner_q = _attempt_owner_filter(request)
 
     if not sub.can_access_paper(paper):
         messages.warning(
@@ -306,7 +354,7 @@ def cbt_paper_start_view(request, paper_id):
 
     questions = list(paper.questions.all())
     attempt = (
-        ExamAttempt.objects.filter(user=request.user, paper=paper)
+        ExamAttempt.objects.filter(owner_q, paper=paper)
         .order_by("-updated_at", "-id")
         .first()
     )
@@ -319,7 +367,8 @@ def cbt_paper_start_view(request, paper_id):
     )
     if wants_retake_get:
         attempt = ExamAttempt.objects.create(
-            user=request.user,
+            user=active_user,
+            session_key=session_key,
             paper=paper,
             answers_json={},
             score=0,
@@ -332,7 +381,8 @@ def cbt_paper_start_view(request, paper_id):
 
     if not attempt:
         attempt = ExamAttempt.objects.create(
-            user=request.user,
+            user=active_user,
+            session_key=session_key,
             paper=paper,
             answers_json={},
             score=0,
@@ -345,7 +395,8 @@ def cbt_paper_start_view(request, paper_id):
 
         if action == "retake":
             ExamAttempt.objects.create(
-                user=request.user,
+                user=active_user,
+                session_key=session_key,
                 paper=paper,
                 answers_json={},
                 score=0,
@@ -397,7 +448,7 @@ def cbt_paper_start_view(request, paper_id):
     )
     previous_attempts = list(
         ExamAttempt.objects.filter(
-            user=request.user,
+            owner_q,
             paper=paper,
             is_submitted=True,
         ).order_by("-updated_at", "-id")[:10]

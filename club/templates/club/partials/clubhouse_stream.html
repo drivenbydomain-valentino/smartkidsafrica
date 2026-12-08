@@ -1,13 +1,42 @@
 {% load static %}
 {% static 'image/smartkids_logo.png' as default_avatar_url %}
 
-<!-- FILTER & SEARCH TOOLBAR -->
+<!-- SOCIAL FEED HEADER -->
+<div class="w-full rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-white shadow-sm"
+     style="background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%); border-bottom: 2px solid #ffd21f;">
+  <div class="flex items-center gap-2 min-w-0">
+    <span class="text-xs font-extrabold tracking-tight truncate">💬 Social Feed — New Post</span>
+    <span class="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase shrink-0"
+          style="background: rgba(255, 210, 31, 0.2); color: #ffd21f; border: 1px solid rgba(255, 210, 31, 0.45);">
+      Clubhouse
+    </span>
+  </div>
+  <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
+    <a href="{% url 'club:newpost' %}"
+       class="px-2 py-0.5 rounded no-underline"
+       style="background: #ffd21f; color: #123c8c; border: 1px solid #ffd21f;">
+      ➕ New Post
+    </a>
+    <a href="{% url 'club:mypost' %}"
+       class="px-2 py-0.5 rounded text-white no-underline"
+       style="background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35);">
+      📄 My Posts
+    </a>
+    <a href="{% url 'club:signout' %}"
+       class="px-2 py-0.5 rounded text-white no-underline"
+       style="background: rgba(233, 30, 99, 0.35); border: 1px solid #ffd21f;">
+      🚪 Logout
+    </a>
+  </div>
+</div>
+
+<!-- SEARCH TOOLBAR (MEDIA FILTER PILLS REMOVED) -->
 <div class="sk-panel p-2 w-full">
   <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1 mb-1.5 border-b border-slate-100 text-[11px]">
     <div class="font-bold text-slate-700 min-w-0">
       <span style="color: #123c8c;">{{ posts|length }}</span> shown
       {% if page_obj %}(Page {{ page_obj.number }}/{{ page_obj.paginator.num_pages }}){% endif %}
-      • <span style="color: #e91e63;">{{ filtered_posts_count|default:posts|length }}</span> matched
+- <span style="color: #e91e63;">{{ filtered_posts_count|default:posts|length }}</span> matched
       {% if all_posts_count %}({{ all_posts_count }} total){% endif %}
     </div>
     {% if selected_role != "all" or selected_media != "all" or search_query %}
@@ -25,22 +54,7 @@
     {% endif %}
   </div>
 
-  <div class="flex flex-wrap items-center justify-between gap-1.5">
-    <div class="flex flex-wrap items-center gap-1 min-w-0">
-      {% for m_key, m_label in media_filters %}
-        <a
-          href="{% url 'club:home' %}?role={{ selected_role }}&media={{ m_key }}&q={{ search_query|urlencode }}"
-          hx-get="{% url 'club:clubhouse_stream' %}?role={{ selected_role }}&media={{ m_key }}&q={{ search_query|urlencode }}"
-          hx-target="#clubhouse-hypermedia-stream"
-          hx-swap="innerHTML"
-          hx-push-url="{% url 'club:home' %}?role={{ selected_role }}&media={{ m_key }}&q={{ search_query|urlencode }}"
-          class="px-2 py-0.5 rounded text-[10px] font-bold no-underline border {% if selected_media == m_key %}sk-pill-active{% else %}bg-slate-50 text-slate-700 border-slate-200{% endif %}"
-        >
-          {{ m_label }}
-        </a>
-      {% endfor %}
-    </div>
-
+  <div class="flex flex-wrap items-center justify-end gap-1.5">
     <form
       method="GET"
       action="{% url 'club:home' %}"
@@ -68,6 +82,74 @@
     </form>
   </div>
 </div>
+
+<!-- NEW POST COMPOSER (SIGNED-IN MEMBERS ONLY) -->
+{% if request.user.is_authenticated %}
+  <div id="sk-newpost-box" class="sk-panel p-2 w-full">
+    <div class="flex items-center justify-between gap-2 pb-1 mb-1 border-b border-slate-100">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <img
+          src="{{ request.user.avatar_url|default:default_avatar_url }}"
+          alt="{{ request.user.username }}"
+          class="w-6 h-6 rounded-full object-cover shrink-0 border"
+          style="border-color: #1976d2;"
+        >
+        <span class="text-xs font-extrabold truncate" style="color: #123c8c;">
+          New Post — {{ request.user.username }}
+        </span>
+      </div>
+      <a href="{% url 'club:newpost' %}" class="text-[10px] font-bold no-underline shrink-0" style="color: #e91e63;">
+        Full Editor →
+      </a>
+    </div>
+
+    <form
+      id="sk-newpost-form"
+      method="POST"
+      action="{% url 'club:newpost' %}"
+      enctype="multipart/form-data"
+      hx-post="{% url 'club:newpost' %}"
+      hx-encoding="multipart/form-data"
+      hx-target="#clubhouse-hypermedia-stream"
+      hx-swap="innerHTML"
+      class="space-y-1"
+    >
+      {% csrf_token %}
+      <input
+        type="text"
+        name="title"
+        placeholder="Post title..."
+        required
+        class="w-full px-2 py-0.5 rounded border border-slate-300 text-[11px] font-semibold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none"
+      >
+      <textarea
+        name="content"
+        rows="1"
+        placeholder="Share an update, lesson note, or question..."
+        class="w-full px-2 py-0.5 rounded border border-slate-300 text-[11px] text-slate-800 bg-slate-50 focus:bg-white focus:outline-none"
+      ></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[10px]">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <label class="font-semibold text-slate-600 cursor-pointer">
+            Photo:
+            <input type="file" name="image" accept="image/*" class="text-[10px] text-slate-700 w-32">
+          </label>
+          <label class="font-semibold text-slate-600 cursor-pointer">
+            Video:
+            <input type="file" name="video" accept="video/*" class="text-[10px] text-slate-700 w-32">
+          </label>
+        </div>
+        <button
+          type="submit"
+          class="px-2.5 py-0.5 rounded text-[11px] font-extrabold text-white border-0 cursor-pointer shrink-0"
+          style="background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%);"
+        >
+          Publish Post
+        </button>
+      </div>
+    </form>
+  </div>
+{% endif %}
 
 <!-- COMPACT POST CARDS WITH UNIFORM FIXED MEDIA & ACCURATE ACCOUNT ROLE -->
 {% for post in posts %}

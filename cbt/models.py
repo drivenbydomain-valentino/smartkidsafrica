@@ -144,8 +144,11 @@ class CBTExamSubscription(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name="cbt_exam_subscriptions",
     )
+    session_key = models.CharField(max_length=64, blank=True, db_index=True)
     stream = models.CharField(max_length=20, choices=STREAM_CHOICES, default="science")
     subscribed_exams = models.ManyToManyField(
         ExamCategoryPlan,
@@ -201,7 +204,8 @@ class CBTExamSubscription(models.Model):
         return (paper.subject or "").strip().lower() in allowed_names
 
     def __str__(self):
-        return f"{self.user} ({self.stream}) - Active: {self.is_valid}"
+        owner = self.user or self.session_key or "Guest"
+        return f"{owner} ({self.stream}) - Active: {self.is_valid}"
 
 
 class CBTPaymentRecord(models.Model):
@@ -216,8 +220,11 @@ class CBTPaymentRecord(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name="cbt_payment_records",
     )
+    session_key = models.CharField(max_length=64, blank=True, db_index=True)
     reference = models.CharField(max_length=64, unique=True)
     stream = models.CharField(max_length=20, choices=STREAM_CHOICES, default="science")
     exam_plans = models.ManyToManyField(ExamCategoryPlan, blank=True)
@@ -242,7 +249,13 @@ class CBTPaymentRecord(models.Model):
 
 
 class ExamAttempt(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    session_key = models.CharField(max_length=64, blank=True, db_index=True)
     paper = models.ForeignKey(ExamPaper, on_delete=models.CASCADE)
     answers_json = models.JSONField(default=dict)  # {"question_id": "A"}
     score = models.PositiveIntegerField(default=0)
@@ -252,4 +265,5 @@ class ExamAttempt(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.user} - {self.paper} ({self.score}/{self.total_questions})"
+        owner = self.user or self.session_key or "Guest"
+        return f"{owner} - {self.paper} ({self.score}/{self.total_questions})"

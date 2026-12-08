@@ -2585,3 +2585,202 @@ def download_sample_students_csv_view(request):
     response = HttpResponse(sample_content, content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="sample_students_template.csv"'
     return response
+
+import csv
+import io
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.shortcuts import render
+
+User = get_user_model()
+
+
+def create_user_by_role(row):
+    role = (row.get("role") or "").strip().lower()
+    username = (row.get("username") or "").strip()
+    email = (row.get("email") or "").strip()
+    password = (row.get("password") or "").strip() or "SmartKids123!"
+    full_name = (row.get("full_name") or "").strip()
+
+    if role not in {"school", "student", "teacher", "parent"} or not username:
+        return False, f"Skipped invalid row: {row}"
+
+    user, created = User.objects.get_or_create(
+        username=username,
+        defaults={"email": email},
+    )
+    if created:
+        user.set_password(password)
+
+    if full_name and hasattr(user, "first_name") and not user.first_name:
+        parts = full_name.split(" ", 1)
+        user.first_name = parts[0]
+        user.last_name = parts[1] if len(parts) > 1 else ""
+
+    if hasattr(user, "user_type"):
+        user.user_type = role
+    user.save()
+
+    # Attach role-specific models safely if they exist in your app
+    school_name = (row.get("school_name") or "").strip()
+    class_or_dept = (row.get("class_or_dept") or "").strip()
+    ward_username = (row.get("ward_username") or "").strip()
+
+    if role == "school":
+        # Example: School.objects.get_or_create(name=school_name or full_name, defaults={"user": user})
+        pass
+    elif role == "teacher":
+        # Example: TeacherProfile.objects.get_or_create(user=user, defaults={"department": class_or_dept})
+        pass
+    elif role == "parent":
+        # Example: ParentProfile.objects.get_or_create(user=user)
+        pass
+    elif role == "student":
+        # Example: StudentProfile.objects.get_or_create(user=user, defaults={"class_name": class_or_dept})
+        pass
+
+    return True, f"{'Created' if created else 'Updated'} {role}: {username}"
+
+
+@transaction.atomic
+def bulk_users_import(request):
+    results = []
+    if request.method == "POST" and request.FILES.get("csv_file"):
+        decoded = request.FILES["csv_file"].read().decode("utf-8-sig")
+        reader = csv.DictReader(io.StringIO(decoded))
+        for row in reader:
+            ok, msg = create_user_by_role(row)
+            results.append((ok, msg))
+
+    return render(request, "club/bulk_users_import.html", {"results": results})
+
+import csv
+import io
+from django.apps import apps
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.shortcuts import render
+
+User = get_user_model()
+
+
+def _can_run_bulk_import(user):
+    if not user or not user.is_authenticated:
+        return False
+    if user.is_superuser or user.is_staff:
+        return True
+    return getattr(user, "user_type", "").lower() == "school"
+
+
+def _get_model_safe(app_label, model_names):
+    for name in model_names:
+        try:
+            return apps.get_model(app_label, name)
+        except LookupError:
+            continue
+    return None
+
+
+def _attach_profile(user, role, row):
+    school_name = (row.get("school_name") or "").strip()
+    phone = (row.get("phone") or "").strip()
+    class_or_dept = (row.get("class_or_dept") or "").strip()
+    ward_username = (row.get("ward_username") or "").strip()
+
+    if phone and hasattr(user, "phone") and not user.phone:
+        user.phone = phone
+        user.save(update_fields=["phone"])
+
+    SchoolModel = _get_model_safe("club", ["SchoolProfile", "School"])
+    TeacherModel = _get_model_safe("club", ["TeacherProfile", "Teacher"])
+    ParentModel = _get_model_safe("club", ["ParentProfile", "Parent"])
+    StudentModel = _get_model_safe("club", ["StudentProfile", "Student"])
+
+    if role == "school" and SchoolModel:
+        defaults = {}
+        if "name" in {f.name for f in SchoolModel._meta.fields}:
+            defaults["name"] = school_name or user.get_full_name() or user.username
+        if phone and "phone" in {f.name for f in SchoolModel._meta.fields}:
+            defaults["phone"] = phone
+        SchoolModel.objects.get_or_create(user=user, defaults=defaults)
+
+    elif role == "teacher" and TeacherModel:
+        defaults = {}
+        if "department" in {f.name for f in TeacherModel._meta.fields} and class_or_dept:
+            defaults["department"] = class_or_dept
+        if school_name and "school_name" in {f.name for f in TeacherModel._meta.fields}:
+            defaults["school_name"] = school_name
+        TeacherModel.objects.get_or_create(user=user, defaults=defaults)
+
+    elif role == "parent" and ParentModel:
+        defaults = {}
+        if phone and "phone" in {f.name for f in ParentModel._meta.fields}:
+            defaults["phone"] = phone
+        ParentModel.objects.get_or_create(user=user, defaults=defaults)
+
+    elif role == "student" and StudentModel:
+        defaults = {}
+        for field_name in ("class_name", "grade", "student_class"):
+            if field_name in {f.name for f in StudentModel._meta.fields} and class_or_dept:
+                defaults[field_name] = class_or_dept
+                break
+        if school_name and "school_name" in {f.name for f in StudentModel._meta.fields}:
+            defaults["school_name"] = school_name
+        student_obj, _ = StudentModel.objects.get_or_create(user=user, defaults=defaults)
+
+        if ward_username:
+            parent_user = User.objects.filter(username=ward_username).first()
+            if parent_user and "parent" in {f.name for f in StudentModel._meta.fields}:
+                rel_field = StudentModel._meta.get_field("parent")
+                if rel_field.remote_field and rel_field.remote_field.model == User:
+                    student_obj.parent = parent_user
+                    student_obj.save(update_fields=["parent"])
+
+
+def create_user_by_role(row):
+    role = (row.get("role") or "").strip().lower()
+    username = (row.get("username") or "").strip()
+    email = (row.get("email") or "").strip()
+    password = (row.get("password") or "").strip() or "SmartKids123!"
+    full_name = (row.get("full_name") or "").strip()
+
+    if role not in {"school", "student", "teacher", "parent"} or not username:
+        return False, f"Skipped invalid row: {row}"
+
+    user, created = User.objects.get_or_create(
+        username=username,
+        defaults={"email": email},
+    )
+    if created:
+        user.set_password(password)
+
+    if full_name and hasattr(user, "first_name") and not user.first_name:
+        parts = full_name.split(" ", 1)
+        user.first_name = parts[0]
+        user.last_name = parts[1] if len(parts) > 1 else ""
+
+    if hasattr(user, "user_type"):
+        user.user_type = role
+    user.save()
+
+    _attach_profile(user, role, row)
+    return True, f"{'Created' if created else 'Updated'} {role}: {username}"
+
+
+@login_required
+@transaction.atomic
+def bulk_users_import(request):
+    if not _can_run_bulk_import(request.user):
+        raise PermissionDenied("Only staff or school accounts can run bulk user imports.")
+
+    results = []
+    if request.method == "POST" and request.FILES.get("csv_file"):
+        decoded = request.FILES["csv_file"].read().decode("utf-8-sig")
+        reader = csv.DictReader(io.StringIO(decoded))
+        for row in reader:
+            ok, msg = create_user_by_role(row)
+            results.append((ok, msg))
+
+    return render(request, "club/bulk_users_import.html", {"results": results})

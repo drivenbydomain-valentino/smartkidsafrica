@@ -1,0 +1,137 @@
+﻿{% extends "smarttech/base_smarttech.html" %}
+{% load static %}
+
+{% block title %}Plans, Payment &amp; School Licensing — SmartTech{% endblock %}
+{% block page_heading %}Subscription Plans, Payment &amp; School Licensing{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 1rem; background: linear-gradient(135deg, #123c8c 0%, #1976d2 75%, #e91e63 100%); color: #ffffff;">
+  <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <img src="{% static 'image/smarttech_logo.jpeg' %}"
+           alt="SmartTech Logo"
+           width="52"
+           height="52"
+           class="st-logo-img st-logo-gold">
+      <div>
+        <span class="badge text-bg-warning text-dark fw-bold mb-1">No Login Required to Start</span>
+        <h1 class="h4 fw-bold mb-1">Start Free With Sample Labs or Subscribe in Naira (&#8358;)</h1>
+        <p class="small text-white-50 mb-0">
+          Free starter lessons run immediately in the sandbox. Confirm payment on a student or school plan to unlock full basic-to-intermediate lessons and real-world projects.
+        </p>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'smarttech:sandbox' %}?lang=javascript" class="btn btn-sm st-gold-btn fw-bold">Try Free JS Sandbox</a>
+      <a href="{% url 'smarttech:sandbox' %}?lang=python" class="btn btn-sm btn-outline-light fw-bold">Try Free Python Lab</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  {% for plan in plans %}
+    <div class="col-md-6">
+      <div class="card h-100 border-0 shadow-sm" style="border-radius: 1rem; background: #fffdf5;">
+        <div class="card-body p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <div class="d-flex flex-wrap gap-1">
+                <span class="badge {% if plan.plan_kind == 'school_bundle' %}text-bg-dark{% else %}text-bg-primary{% endif %}">
+                  {{ plan.get_plan_kind_display }}
+                </span>
+                {% if plan.track %}
+                  <span class="badge text-bg-light border st-blue-text">{{ plan.track.language|upper }} Track</span>
+                {% else %}
+                  <span class="badge text-bg-warning text-dark">JS + Python All-Access</span>
+                {% endif %}
+              </div>
+              {% if plan.code in subscribed_plan_codes %}
+                <span class="badge text-bg-success">Active Subscription</span>
+              {% endif %}
+            </div>
+
+            <h2 class="h5 fw-bold st-blue-text mb-1">{{ plan.name }}</h2>
+            <p class="small text-muted mb-3">{{ plan.description }}</p>
+
+            <div class="d-flex align-items-baseline gap-2 mb-3">
+              <span class="fs-3 fw-bold" style="color: #e91e63;">&#8358;{{ plan.price_ngn|floatformat:0 }}</span>
+              <span class="small text-muted">/ {{ plan.duration_days }} days &bull; Up to {{ plan.seat_limit }} learner{% if plan.seat_limit != 1 %}s{% endif %}</span>
+            </div>
+          </div>
+
+          <form method="post" action="{% url 'smarttech:subscribe_plan' plan_code=plan.code %}" class="border-top pt-3 mt-2">
+            {% csrf_token %}
+            <div class="row g-2 mb-2">
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold st-blue-text mb-1">
+                  {% if plan.plan_kind == "school_bundle" %}School / Coordinator Name{% else %}Learner Name{% endif %}
+                </label>
+                <input type="text"
+                       name="subscriber_name"
+                       class="form-control form-control-sm"
+                       placeholder="{% if plan.plan_kind == 'school_bundle' %}e.g. Lagos Island Academy{% else %}e.g. Chinedu Okafor{% endif %}">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold st-blue-text mb-1">Receipt Email (Optional)</label>
+                <input type="email"
+                       name="subscriber_email"
+                       class="form-control form-control-sm"
+                       placeholder="name@example.com">
+              </div>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input"
+                     type="checkbox"
+                     name="confirm_payment"
+                     value="yes"
+                     id="confirmPay_{{ plan.code }}"
+                     required>
+              <label class="form-check-label small fw-semibold st-blue-text" for="confirmPay_{{ plan.code }}">
+                I confirm payment of &#8358;{{ plan.price_ngn|floatformat:0 }} to activate this {{ plan.name|lower }}.
+              </label>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <button type="submit" class="btn st-gold-btn btn-sm px-3 py-2 fw-bold">
+                {% if plan.code in subscribed_plan_codes %}
+                  Renew / Pay Again (&#8358;{{ plan.price_ngn|floatformat:0 }})
+                {% else %}
+                  Pay &#8358;{{ plan.price_ngn|floatformat:0 }} &amp; Unlock
+                {% endif %}
+              </button>
+
+              {% if plan.track %}
+                <a href="{% url 'smarttech:course_detail' slug=plan.track.slug %}" class="small fw-semibold text-decoration-none st-blue-text">
+                  View Lessons &amp; Projects &rarr;
+                </a>
+              {% else %}
+                <a href="{% url 'smarttech:dashboard' %}" class="small fw-semibold text-decoration-none st-blue-text">
+                  Browse All Tracks &rarr;
+                </a>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-info">
+        No subscription plans found yet. Run <code>python manage.py seed_smarttech_courses</code> to load default Naira plans.
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius: 1rem;">
+  <div class="card-body p-4">
+    <h2 class="h6 fw-bold st-blue-text mb-2">School Licensing &amp; Offline Classroom Notes</h2>
+    <ul class="small text-muted mb-0">
+      <li><strong>Instant Sandbox &amp; Free Samples:</strong> Any student can open free starter lessons and write custom JavaScript or Python code immediately without signing in.</li>
+      <li><strong>Payment Before Full Classes:</strong> Paid basic-to-intermediate lessons and subscriber real-world projects unlock once payment of the selected Naira plan is confirmed above.</li>
+      <li><strong>School Lab Licenses:</strong> Schools can license classroom seats across JavaScript and Python tracks and install SmartTech as a PWA for offline-ready access.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

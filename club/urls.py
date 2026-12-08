@@ -156,7 +156,7 @@ urlpatterns = [
     path("smarttube/", views.smarttube, name="smarttube"),
     path("smarttube/shelf/", views.smarttube_list_partial, name="smarttube_shelf"),
     path("smarttube/play/<int:video_id>/", views.smarttube_player_partial, name="smarttube_play"),
-    
+    path("bulk-users-import/", views.bulk_users_import, name="bulk_users_import"),
     path("schools/bulk-register/", views.school_bulk_register_view, name="school_bulk_register"),
     path("schools/sample-csv/", views.download_sample_schools_csv_view, name="sample_schools_csv"),
     path("school-onboarding/", views.school_bulk_onboard_view, name="school_bulk_onboard"),

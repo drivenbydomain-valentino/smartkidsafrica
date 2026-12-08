@@ -8,8 +8,96 @@ from django.shortcuts import redirect, render
 from django.utils.crypto import get_random_string
 from .forms import SchoolStudentImportForm
 from .models import AssessmentRecord, SmartCoinWallet, award_smartcoins
+from datetime import timedelta
+from django.utils import timezone
 
 User = get_user_model()
+FINANCE_PLANS = {
+    "starter_pro": {
+        "code": "starter_pro",
+        "name": "Business & Finance Pro (Monthly)",
+        "amount_ngn": Decimal("3500.00"),
+        "days": 30,
+    },
+    "founder_term": {
+        "code": "founder_term",
+        "name": "Business & Finance Term Pass (90 Days)",
+        "amount_ngn": Decimal("8500.00"),
+        "days": 90,
+    },
+}
+
+
+def _has_active_paid_subscription(request):
+    if not request.session.session_key:
+        request.session.create()
+
+    expires_ts = request.session.get("erp_finance_sub_expires_ts")
+    if expires_ts is not None:
+        if timezone.now().timestamp() <= float(expires_ts):
+            return True
+        request.session.pop("erp_finance_sub_expires_ts", None)
+        request.session["has_paid_subscription"] = False
+        request.session["erp_paid_subscription"] = False
+
+    return bool(request.session.get("has_paid_subscription")) or bool(
+        request.session.get("erp_paid_subscription")
+    )
+
+
+def subscribe_finance_class(request):
+    """Login-free Naira subscription activation for advanced business & finance classes."""
+    if not request.session.session_key:
+        request.session.create()
+
+    selected_plan_key = (
+        request.POST.get("plan_code") or request.GET.get("plan") or "starter_pro"
+    ).strip()
+    if selected_plan_key not in FINANCE_PLANS:
+        selected_plan_key = "starter_pro"
+
+    if request.method == "POST":
+        plan = FINANCE_PLANS[selected_plan_key]
+        confirm_payment = request.POST.get("confirm_payment", "yes").strip().lower()
+        if confirm_payment not in {"yes", "true", "1", "on"}:
+            messages.warning(request, "Confirm payment activation to unlock advanced classes.")
+            return redirect("erp:subscribe_finance_class")
+
+        expires_at = timezone.now() + timedelta(days=plan["days"])
+        request.session["has_paid_subscription"] = True
+        request.session["erp_paid_subscription"] = True
+        request.session["erp_finance_plan_code"] = plan["code"]
+        request.session["erp_finance_plan_name"] = plan["name"]
+        request.session["erp_finance_amount_ngn"] = str(plan["amount_ngn"])
+        request.session["erp_finance_sub_expires_ts"] = expires_at.timestamp()
+        request.session.modified = True
+
+        messages.success(
+            request,
+            f"Activated {plan['name']} (₦{plan['amount_ngn']:,.0f}) for {plan['days']} days. "
+            "Advanced business profit, cashflow, and break-even classes are now unlocked.",
+        )
+        return redirect("erp:financial_simulators")
+
+    return render(
+        request,
+        "erp/finance_subscribe.html",
+        {
+            "plans": FINANCE_PLANS.values(),
+            "selected_plan_code": selected_plan_key,
+            "is_subscribed": _has_active_paid_subscription(request),
+            "active_plan_name": request.session.get("erp_finance_plan_name", ""),
+            "guest_mode": not request.user.is_authenticated,
+        },
+    )
+
+
+def _has_active_paid_subscription(request):
+    if not request.session.session_key:
+        request.session.create()
+    return bool(request.session.get("has_paid_subscription")) or bool(
+        request.session.get("erp_paid_subscription")
+    )
 
 
 @login_required
@@ -140,23 +228,67 @@ def parent_report_card(request):
         },
     )
 
-@login_required
+
 def financial_simulators(request):
-    """Offline-capable Alpine.js financial literacy simulators (Budget, Compound Interest, Mini-Startup)."""
-    wallet, _ = SmartCoinWallet.objects.get_or_create(user=request.user)
+    """Offline-capable Alpine.js financial literacy simulators (free starter + paid advanced)."""
+    wallet = (
+        SmartCoinWallet.objects.filter(user=request.user).first()
+        if request.user.is_authenticated
+        else None
+    )
+    is_subscribed = _has_active_paid_subscription(request)
     return render(
         request,
         "erp/financial_simulators.html",
-        {"wallet": wallet},
+        {
+            "wallet": wallet,
+            "is_subscribed": is_subscribed,
+            "can_access_advanced": is_subscribed,
+            "guest_mode": not request.user.is_authenticated,
+        },
     )
 
 
-@login_required
 def smarttech_sandbox(request):
     """Browser-based SmartTech logic & code sandbox with zero extra server RAM."""
-    wallet, _ = SmartCoinWallet.objects.get_or_create(user=request.user)
+    wallet = (
+        SmartCoinWallet.objects.filter(user=request.user).first()
+        if request.user.is_authenticated
+        else None
+    )
+    is_subscribed = _has_active_paid_subscription(request)
     return render(
         request,
         "erp/smarttech_sandbox.html",
-        {"wallet": wallet},
+        {
+            "wallet": wallet,
+            "is_subscribed": is_subscribed,
+            "can_access_advanced": is_subscribed,
+            "guest_mode": not request.user.is_authenticated,
+        },
     )
+
+def reset_finance_subscription(request):
+    """Clear session finance subscription flags so guest gating can be tested."""
+    if not request.session.session_key:
+        request.session.create()
+
+    for key in (
+        "has_paid_subscription",
+        "erp_paid_subscription",
+        "erp_finance_plan_code",
+        "erp_finance_plan_name",
+        "erp_finance_amount_ngn",
+        "erp_finance_sub_expires_ts",
+    ):
+        request.session.pop(key, None)
+
+    request.session["has_paid_subscription"] = False
+    request.session["erp_paid_subscription"] = False
+    request.session.modified = True
+
+    messages.info(
+        request,
+        "Finance session subscription cleared. Free starter labs remain open and advanced classes are locked.",
+    )
+    return redirect("erp:subscribe_finance_class")

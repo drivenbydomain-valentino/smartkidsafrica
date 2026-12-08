@@ -1,409 +1,876 @@
-{% extends "club/base.html" %}
-{% load static %}
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financial Simulators &amp; Business Classes — SmartKids ERP</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
 
-{% block content %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom ERP Finance Navbar (CBT-style standalone navigation) -->
+  <nav class="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top" style="background: #0d2b68;">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'erp:financial_simulators' %}">
+        <span class="badge text-bg-warning text-dark">&#8358;</span>
+        <span>SmartKids Finance Lab</span>
+      </a>
 
-<style>
-    .sk-shell-card {
-        background-color: #fffdf5;
-        border-radius: 1.5rem !important;
-        border: 1px solid rgba(18, 60, 140, 0.08) !important;
-    }
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#erpFinanceNav"
+              aria-controls="erpFinanceNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
 
-    .sk-blue {
-        color: #123c8c;
-    }
+      <div class="collapse navbar-collapse" id="erpFinanceNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 small fw-semibold">
+          <li class="nav-item">
+            <a class="nav-link active" href="{% url 'erp:financial_simulators' %}">Simulators</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#free-starter-labs">50/30/20 &amp; Savings</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#advanced-finance-classes">Business &amp; Quadrant</a>
+          </li>
+        </ul>
 
-    .sk-pink {
-        color: #e91e63;
-    }
-
-    .sk-panel {
-        background-color: #ffffff;
-        border: 1.5px solid rgba(233, 30, 99, 0.28);
-        border-radius: 1.1rem;
-    }
-
-    .sk-horiz-strip {
-        display: flex;
-        flex-direction: row;
-        gap: 0.75rem;
-        align-items: stretch;
-        overflow-x: auto;
-    }
-
-    .sk-horiz-item {
-        flex: 1 1 0;
-        min-width: 195px;
-    }
-
-    .sk-metric-tile {
-        background-color: #fffdf5;
-        border: 1px solid rgba(18, 60, 140, 0.12);
-        border-radius: 0.9rem;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .sk-metric-tile:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 0.35rem 0.75rem rgba(18, 60, 140, 0.08);
-    }
-
-    .sk-tab-btn {
-        border-radius: 0.7rem;
-        padding: 0.52rem 1rem;
-        font-weight: 700;
-        transition: all 0.15s ease;
-    }
-
-    .sk-tab-active {
-        background-color: #123c8c !important;
-        border: 1.5px solid #123c8c !important;
-        color: #ffffff !important;
-        box-shadow: 0 0.25rem 0.6rem rgba(18, 60, 140, 0.18);
-    }
-
-    .sk-tab-idle {
-        background-color: #ffffff !important;
-        border: 1.5px solid #dbe2ee !important;
-        color: #123c8c !important;
-    }
-
-    .sk-tab-idle:hover {
-        border-color: #e91e63 !important;
-        color: #e91e63 !important;
-    }
-
-    .sk-btn-blue {
-        background-color: #123c8c;
-        border: 1.5px solid #123c8c;
-        color: #ffffff;
-        border-radius: 0.65rem;
-        padding: 0.45rem 0.9rem;
-    }
-
-    .sk-btn-blue:hover,
-    .sk-btn-blue:focus {
-        background-color: #0d2c68;
-        border-color: #0d2c68;
-        color: #ffffff;
-    }
-
-    .sk-btn-pink-outline {
-        background-color: #ffffff;
-        border: 1.5px solid #e91e63;
-        color: #e91e63;
-        border-radius: 0.65rem;
-        padding: 0.45rem 0.9rem;
-    }
-
-    .sk-btn-pink-outline:hover,
-    .sk-btn-pink-outline:focus {
-        background-color: #e91e63;
-        border-color: #e91e63;
-        color: #ffffff;
-    }
-
-    .sk-input {
-        border-radius: 0.65rem;
-        border: 1.5px solid #cbd5e1;
-        padding: 0.55rem 0.75rem;
-        font-weight: 600;
-        color: #0f172a;
-    }
-
-    .sk-input:focus {
-        border-color: #e91e63;
-        box-shadow: 0 0 0 0.2rem rgba(233, 30, 99, 0.14);
-    }
-</style>
-
-<div class="container py-4" x-data="financialLab()" x-init="loadSaved()">
-    <div class="card shadow-lg sk-shell-card mb-4">
-        <div class="card-body p-4 p-lg-5">
-
-            <!-- Header Bar -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-4 mb-4 border-bottom" style="border-color: rgba(18, 60, 140, 0.1) !important;">
-                <div class="d-flex align-items-center gap-3">
-                    <img src="{% static 'image/logo.png' %}"
-                         alt="SmartKids Logo"
-                         class="rounded-circle shadow-sm"
-                         width="56"
-                         height="56">
-                    <div>
-                        <span class="badge rounded-pill mb-1" style="background-color: rgba(233, 30, 99, 0.12); color: #e91e63; font-size: 0.7rem; letter-spacing: 0.04em;">
-                            OFFLINE FINANCIAL LITERACY LAB
-                        </span>
-                        <h2 class="h4 fw-bold mb-0 sk-blue">
-                            SmartKids Financial Simulators
-                        </h2>
-                        <p class="text-muted small mb-0">
-                            Model allowances, compound savings, and mini-business unit economics in Naira (₦) locally.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background-color: #123c8c;">
-                        <i class="bi bi-coin me-1" style="color: #ffd21f;"></i>
-                        {{ wallet.balance }} SmartCoins
-                    </span>
-                    <button type="button"
-                            @click="resetDefaults()"
-                            class="btn sk-btn-pink-outline btn-sm fw-semibold text-nowrap">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i>
-                        Reset
-                    </button>
-                    <a href="{% url 'erp:smarttech_sandbox' %}"
-                       class="btn sk-btn-blue btn-sm fw-semibold text-nowrap">
-                        <i class="bi bi-code-slash me-1"></i>
-                        SmartTech Sandbox
-                    </a>
-                </div>
-            </div>
-
-            <!-- Simulator Mode Switcher -->
-            <div class="d-flex flex-wrap gap-2 mb-4" role="tablist">
-                <button type="button"
-                        @click="tab = 'budget'"
-                        class="btn btn-sm sk-tab-btn text-nowrap"
-                        :class="tab === 'budget' ? 'sk-tab-active' : 'sk-tab-idle'">
-                    <i class="bi bi-pie-chart-fill me-1"></i>
-                    1. 50/30/20 Budget
-                </button>
-                <button type="button"
-                        @click="tab = 'compound'"
-                        class="btn btn-sm sk-tab-btn text-nowrap"
-                        :class="tab === 'compound' ? 'sk-tab-active' : 'sk-tab-idle'">
-                    <i class="bi bi-graph-up-arrow me-1"></i>
-                    2. Compound Growth
-                </button>
-                <button type="button"
-                        @click="tab = 'startup'"
-                        class="btn btn-sm sk-tab-btn text-nowrap"
-                        :class="tab === 'startup' ? 'sk-tab-active' : 'sk-tab-idle'">
-                    <i class="bi bi-shop me-1"></i>
-                    3. Mini-Startup Lab
-                </button>
-            </div>
-
-            <!-- 1. Allowance Budget Simulator -->
-            <div x-show="tab === 'budget'" class="sk-panel p-3 p-sm-4 shadow-sm">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                    <div>
-                        <h5 class="fw-bold sk-blue mb-0">50 / 30 / 20 Money Planner</h5>
-                        <div class="text-muted small">Balance everyday essentials, fun treats, and disciplined saving.</div>
-                    </div>
-                    <span class="small fw-semibold text-muted">Auto-saved locally</span>
-                </div>
-
-                <div class="sk-horiz-strip align-items-center">
-                    <div class="sk-horiz-item" style="min-width: 220px;">
-                        <label class="form-label small fw-bold sk-blue">Allowance / Pocket Money (₦)</label>
-                        <input type="number"
-                               min="0"
-                               step="100"
-                               x-model.number="allowance"
-                               @input="saveAll()"
-                               class="form-control sk-input">
-                        <div class="d-flex flex-wrap gap-1 mt-2">
-                            <button type="button" @click="allowance = 2000; saveAll()" class="btn btn-light border btn-sm py-0 px-2 small">₦2k</button>
-                            <button type="button" @click="allowance = 5000; saveAll()" class="btn btn-light border btn-sm py-0 px-2 small">₦5k</button>
-                            <button type="button" @click="allowance = 10000; saveAll()" class="btn btn-light border btn-sm py-0 px-2 small">₦10k</button>
-                            <button type="button" @click="allowance = 25000; saveAll()" class="btn btn-light border btn-sm py-0 px-2 small">₦25k</button>
-                        </div>
-                    </div>
-
-                    <div class="sk-horiz-item text-center">
-                        <div class="sk-metric-tile p-3 h-100">
-                            <div class="small fw-bold text-uppercase" style="color: #123c8c;">Needs · 50%</div>
-                            <div class="h5 fw-bold sk-blue my-1">₦<span x-text="formatNaira(allowance * 0.5)"></span></div>
-                            <div class="text-muted small">Books, transit, lunch</div>
-                        </div>
-                    </div>
-
-                    <div class="sk-horiz-item text-center">
-                        <div class="sk-metric-tile p-3 h-100">
-                            <div class="small fw-bold text-uppercase sk-pink">Wants · 30%</div>
-                            <div class="h5 fw-bold sk-pink my-1">₦<span x-text="formatNaira(allowance * 0.3)"></span></div>
-                            <div class="text-muted small">Games, treats, hangouts</div>
-                        </div>
-                    </div>
-
-                    <div class="sk-horiz-item text-center">
-                        <div class="sk-metric-tile p-3 h-100">
-                            <div class="small fw-bold text-uppercase text-success">Savings · 20%</div>
-                            <div class="h5 fw-bold text-success my-1">₦<span x-text="formatNaira(allowance * 0.2)"></span></div>
-                            <div class="text-muted small">Goals &amp; SmartCoins</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. Compound Interest Simulator -->
-            <div x-show="tab === 'compound'" class="sk-panel p-3 p-sm-4 shadow-sm">
-                <div class="mb-3">
-                    <h5 class="fw-bold sk-blue mb-0">Compound Savings Simulator</h5>
-                    <div class="text-muted small">See how consistent monthly top-ups and compounding multiply savings over time.</div>
-                </div>
-
-                <div class="sk-horiz-strip mb-3">
-                    <div class="sk-horiz-item">
-                        <label class="form-label small fw-bold sk-blue">Starting Savings (₦)</label>
-                        <input type="number" min="0" step="500" x-model.number="principal" @input="saveAll()" class="form-control sk-input">
-                    </div>
-                    <div class="sk-horiz-item">
-                        <label class="form-label small fw-bold sk-blue">Monthly Top-Up (₦)</label>
-                        <input type="number" min="0" step="500" x-model.number="monthlyAdd" @input="saveAll()" class="form-control sk-input">
-                    </div>
-                    <div class="sk-horiz-item">
-                        <label class="form-label small fw-bold sk-blue">Annual Return Rate (%)</label>
-                        <input type="number" min="0" max="100" step="1" x-model.number="annualRate" @input="saveAll()" class="form-control sk-input">
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label class="form-label small fw-bold sk-blue mb-0">Growth Timeline</label>
-                        <span class="badge rounded-pill" style="background-color: rgba(18, 60, 140, 0.1); color: #123c8c;">
-                            <span x-text="years"></span> Year(s)
-                        </span>
-                    </div>
-                    <input type="range" min="1" max="10" x-model.number="years" @input="saveAll()" class="form-range">
-                </div>
-
-                <div class="sk-metric-tile p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div>
-                        <div class="small fw-bold text-uppercase text-muted">Projected Ending Balance</div>
-                        <div class="h3 fw-bold text-success mb-0">₦<span x-text="formatNaira(projectedBalance)"></span></div>
-                    </div>
-                    <div class="text-sm-end small">
-                        <div class="text-muted">Total Contributed: <strong class="sk-blue">₦<span x-text="formatNaira(totalContributed)"></span></strong></div>
-                        <div class="text-muted">Compounding Gain: <strong class="sk-pink">+₦<span x-text="formatNaira(Math.max(0, projectedBalance - totalContributed))"></span></strong></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. Mini-Startup Profit & Break-Even Simulator -->
-            <div x-show="tab === 'startup'" class="sk-panel p-3 p-sm-4 shadow-sm">
-                <div class="mb-3">
-                    <h5 class="fw-bold sk-blue mb-0">Mini-Startup Profit &amp; Margin Lab</h5>
-                    <div class="text-muted small">Test pricing, unit cost, and sales volume for a school craft, snack, or tech venture.</div>
-                </div>
-
-                <div class="sk-horiz-strip mb-3">
-                    <div class="sk-horiz-item">
-                        <label class="form-label small fw-bold sk-blue">Selling Price / Unit (₦)</label>
-                        <input type="number" min="0" step="50" x-model.number="unitPrice" @input="saveAll()" class="form-control sk-input">
-                    </div>
-                    <div class="sk-horiz-item">
-                        <label class="form-label small fw-bold sk-blue">Cost per Unit (₦)</label>
-                        <input type="number" min="0" step="50" x-model.number="unitCost" @input="saveAll()" class="form-control sk-input">
-                    </div>
-                    <div class="sk-horiz-item">
-                        <label class="form-label small fw-bold sk-blue">Units Sold</label>
-                        <input type="number" min="0" step="1" x-model.number="unitsSold" @input="saveAll()" class="form-control sk-input">
-                    </div>
-                </div>
-
-                <div class="sk-horiz-strip text-center">
-                    <div class="sk-horiz-item">
-                        <div class="sk-metric-tile p-3 h-100">
-                            <div class="small fw-bold text-uppercase sk-blue">Gross Revenue</div>
-                            <div class="h5 fw-bold sk-blue my-1">₦<span x-text="formatNaira(unitPrice * unitsSold)"></span></div>
-                            <div class="text-muted small">Total sales collected</div>
-                        </div>
-                    </div>
-                    <div class="sk-horiz-item">
-                        <div class="sk-metric-tile p-3 h-100">
-                            <div class="small fw-bold text-uppercase text-muted">Net Profit</div>
-                            <div class="h5 fw-bold my-1" :class="(unitPrice - unitCost) * unitsSold >= 0 ? 'text-success' : 'text-danger'">
-                                ₦<span x-text="formatNaira((unitPrice - unitCost) * unitsSold)"></span>
-                            </div>
-                            <div class="text-muted small">After unit production cost</div>
-                        </div>
-                    </div>
-                    <div class="sk-horiz-item">
-                        <div class="sk-metric-tile p-3 h-100">
-                            <div class="small fw-bold text-uppercase sk-pink">Profit / Unit</div>
-                            <div class="h5 fw-bold my-1" :class="(unitPrice - unitCost) >= 0 ? 'sk-pink' : 'text-danger'">
-                                ₦<span x-text="formatNaira(unitPrice - unitCost)"></span>
-                            </div>
-                            <div class="text-muted small">Unit contribution margin</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if wallet %}
+            <span class="badge text-bg-light text-dark fw-bold px-3 py-2">
+              Wallet: {{ wallet.balance|default:0 }} Coins
+            </span>
+          {% endif %}
+          <a href="{% url 'erp:subscribe_finance_class' %}" class="btn btn-warning btn-sm fw-bold text-dark">
+            {% if can_access_advanced %}Plan Active (&#8358;){% else %}Subscribe (&#8358;){% endif %}
+          </a>
         </div>
+      </div>
     </div>
-</div>
+  </nav>
 
-<script>
-function financialLab() {
-    const defaults = {
-        allowance: 5000,
-        principal: 10000,
-        monthlyAdd: 2000,
-        annualRate: 12,
-        years: 3,
-        unitPrice: 500,
-        unitCost: 300,
-        unitsSold: 25
+  <main class="flex-grow-1">
+    <div class="container py-4">
+
+      <!-- Top Banner -->
+      <div class="card border-0 shadow-sm mb-4" style="border-radius: 1rem; background: linear-gradient(135deg, #123c8c 0%, #1976d2 75%, #e91e63 100%); color: #ffffff;">
+        <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <span class="badge text-bg-warning text-dark fw-bold mb-1">
+              {% if guest_mode %}Non-Member Free Starter Access • No Login Required{% elif can_access_advanced %}Active Subscriber • Full Access{% else %}Starter Access • Subscribe for Advanced Classes{% endif %}
+            </span>
+            <h1 class="h4 fw-bold mb-1">Financial Education &amp; Naira (&#8358;) Simulators</h1>
+            <p class="small text-white-50 mb-0">
+              Practice 50/30/20 budgeting and compound savings free in your browser. Subscribe to unlock advanced business profit, cashflow, break-even, and quadrant simulations.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'erp:subscribe_finance_class' %}" class="btn btn-warning btn-sm fw-bold text-dark">
+              {% if can_access_advanced %}Manage Subscription{% else %}Subscribe for Advanced Classes (&#8358;){% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Scenario Presets: Students & SMEs -->
+      <div class="card border-0 shadow-sm mb-4" style="border-radius: 1rem;">
+        <div class="card-body p-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="small">
+            <span class="fw-bold" style="color: #123c8c;">Quick Scenario Presets (&#8358;):</span>
+            <span id="presetStatusLabel" class="text-muted ms-1">Default baseline loaded</span>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="presetStudentBtn" class="btn btn-outline-primary btn-sm fw-bold">
+              Student Allowance &amp; Hustle (&#8358;45,000)
+            </button>
+            <button type="button" id="presetSmeBtn" class="btn btn-outline-dark btn-sm fw-bold">
+              Retail / Food SME Shop (&#8358;350,000)
+            </button>
+            <button type="button" id="presetGrowthSmeBtn" class="btn btn-outline-danger btn-sm fw-bold">
+              Scaling SME &amp; Cash Reserve (&#8358;850,000)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FREE LABS (Open to All Non-Members Without Login) -->
+      <div id="free-starter-labs" class="row g-4 mb-4">
+        <!-- 1. 50/30/20 Naira Budget Lab (FREE) -->
+        <div class="col-lg-6">
+          <div class="card h-100 border-0 shadow-sm" style="border-radius: 1rem;">
+            <div class="card-body p-4">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="badge text-bg-success">Free Starter Lab • Open</span>
+                <span class="small fw-bold" style="color: #123c8c;">&#8358; 50/30/20 Rule</span>
+              </div>
+              <h2 class="h5 fw-bold mb-1" style="color: #123c8c;">50/30/20 Naira Budget Calculator</h2>
+              <p class="small text-muted mb-3">
+                Enter monthly income or allowance in Naira (&#8358;) to split Needs (50%), Wants (30%), and Savings (20%).
+              </p>
+
+              <label for="budgetIncomeInput" class="form-label small fw-semibold">Monthly Income / Allowance (&#8358;)</label>
+              <input type="number" id="budgetIncomeInput" class="form-control mb-3" value="100000" min="0" step="500">
+
+              <div class="row g-2 text-center">
+                <div class="col-4">
+                  <div class="p-2 rounded bg-light border">
+                    <div class="small text-muted">Needs (50%)</div>
+                    <div id="needsOut" class="fw-bold" style="color: #123c8c;">&#8358;50,000</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded bg-light border">
+                    <div class="small text-muted">Wants (30%)</div>
+                    <div id="wantsOut" class="fw-bold" style="color: #1976d2;">&#8358;30,000</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded bg-light border">
+                    <div class="small text-muted">Savings (20%)</div>
+                    <div id="savingsOut" class="fw-bold" style="color: #e91e63;">&#8358;20,000</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Compound Savings Lab (FREE) -->
+        <div class="col-lg-6">
+          <div class="card h-100 border-0 shadow-sm" style="border-radius: 1rem;">
+            <div class="card-body p-4">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="badge text-bg-success">Free Starter Lab • Open</span>
+                <span class="small fw-bold" style="color: #1976d2;">Compound Growth</span>
+              </div>
+              <h2 class="h5 fw-bold mb-1" style="color: #123c8c;">Compound Savings Simulator</h2>
+              <p class="small text-muted mb-3">
+                See how monthly Naira deposits and annual interest grow over time with zero login required.
+              </p>
+
+              <div class="row g-2 mb-3">
+                <div class="col-sm-4">
+                  <label for="monthlyDepositInput" class="form-label small fw-semibold">Monthly Save (&#8358;)</label>
+                  <input type="number" id="monthlyDepositInput" class="form-control form-control-sm" value="10000" min="0" step="500">
+                </div>
+                <div class="col-sm-4">
+                  <label for="annualRateInput" class="form-label small fw-semibold">Annual Rate (%)</label>
+                  <input type="number" id="annualRateInput" class="form-control form-control-sm" value="12" min="0" max="100" step="0.5">
+                </div>
+                <div class="col-sm-4">
+                  <label for="yearsInput" class="form-label small fw-semibold">Years</label>
+                  <input type="number" id="yearsInput" class="form-control form-control-sm" value="3" min="1" max="30" step="1">
+                </div>
+              </div>
+
+              <div class="p-3 rounded bg-light border d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                  <div class="small text-muted">Total Contributed</div>
+                  <div id="totalContributedOut" class="fw-bold text-dark">&#8358;360,000</div>
+                </div>
+                <div class="text-end">
+                  <div class="small text-muted">Estimated Balance</div>
+                  <div id="compoundBalanceOut" class="fs-5 fw-bold" style="color: #e91e63;">&#8358;435,076</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADVANCED BUSINESS & FINANCE CLASSES (Subscription Required) -->
+      <div id="advanced-finance-classes" class="card border-0 shadow-sm" style="border-radius: 1rem;">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+              <span class="badge {% if can_access_advanced %}text-bg-primary{% else %}text-bg-warning text-dark{% endif %} mb-1">
+                {% if can_access_advanced %}Unlocked via Subscription{% else %}Subscriber Only • Payment Required{% endif %}
+              </span>
+              <h2 class="h5 fw-bold mb-0" style="color: #123c8c;">Advanced Business &amp; Finance Classes</h2>
+            </div>
+            {% if not can_access_advanced %}
+              <a href="{% url 'erp:subscribe_finance_class' %}" class="btn btn-warning btn-sm fw-bold text-dark">
+                Subscribe to Unlock All (&#8358;) →
+              </a>
+            {% endif %}
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="p-3 rounded border h-100 d-flex flex-column justify-content-between" style="background: #fffdf5;">
+                <div>
+                  <div class="fw-bold mb-1" style="color: #123c8c;">1. Mini-Business Profit &amp; Margin</div>
+                  <p class="small text-muted mb-3">
+                    Calculate unit cost, selling price markup, and gross margin per sale.
+                  </p>
+                </div>
+                {% if can_access_advanced %}
+                  <div class="border-top pt-2 small">
+                    <div class="row g-2 mb-2">
+                      <div class="col-6">
+                        <label for="advCost" class="form-label small fw-semibold mb-1">Unit Cost (&#8358;)</label>
+                        <input type="number" id="advCost" class="form-control form-control-sm" value="1500" min="0" step="50">
+                      </div>
+                      <div class="col-6">
+                        <label for="advPrice" class="form-label small fw-semibold mb-1">Sell Price (&#8358;)</label>
+                        <input type="number" id="advPrice" class="form-control form-control-sm" value="2500" min="0" step="50">
+                      </div>
+                    </div>
+                    <div id="advMarginOut" class="fw-bold" style="color: #1976d2;">Profit/Unit: &#8358;1,000 (40.0%)</div>
+                  </div>
+                {% else %}
+                  <div class="border-top pt-2">
+                    <span class="badge text-bg-secondary mb-2">Locked — Subscription Required</span>
+                    <div>
+                      <a href="{% url 'erp:subscribe_finance_class' %}" class="btn btn-sm btn-outline-primary fw-bold">Subscribe to Unlock</a>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="p-3 rounded border h-100 d-flex flex-column justify-content-between" style="background: #fffdf5;">
+                <div>
+                  <div class="fw-bold mb-1" style="color: #123c8c;">2. Cashflow &amp; Working Capital</div>
+                  <p class="small text-muted mb-3">
+                    Model opening cash, sales inflows, and expenses to see net cashflow and closing balance.
+                  </p>
+                </div>
+                {% if can_access_advanced %}
+                  <div class="border-top pt-2 small">
+                    <div class="row g-2 mb-2">
+                      <div class="col-4">
+                        <label for="cfOpening" class="form-label small fw-semibold mb-1">Open (&#8358;)</label>
+                        <input type="number" id="cfOpening" class="form-control form-control-sm" value="50000" min="0" step="1000">
+                      </div>
+                      <div class="col-4">
+                        <label for="cfInflow" class="form-label small fw-semibold mb-1">Inflow (&#8358;)</label>
+                        <input type="number" id="cfInflow" class="form-control form-control-sm" value="180000" min="0" step="1000">
+                      </div>
+                      <div class="col-4">
+                        <label for="cfOutflow" class="form-label small fw-semibold mb-1">Outflow (&#8358;)</label>
+                        <input type="number" id="cfOutflow" class="form-control form-control-sm" value="125000" min="0" step="1000">
+                      </div>
+                    </div>
+                    <div id="cfNetOut" class="fw-bold" style="color: #1976d2;">Net Cashflow: +&#8358;55,000</div>
+                    <div id="cfClosingOut" class="small text-muted">Closing Cash: &#8358;105,000</div>
+                  </div>
+                {% else %}
+                  <div class="border-top pt-2">
+                    <span class="badge text-bg-secondary mb-2">Locked — Subscription Required</span>
+                    <div>
+                      <a href="{% url 'erp:subscribe_finance_class' %}" class="btn btn-sm btn-outline-primary fw-bold">Subscribe to Unlock</a>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="p-3 rounded border h-100 d-flex flex-column justify-content-between" style="background: #fffdf5;">
+                <div>
+                  <div class="fw-bold mb-1" style="color: #123c8c;">3. Break-Even &amp; Scaling Playbook</div>
+                  <p class="small text-muted mb-3">
+                    Find break-even units and the sales volume needed to hit a monthly profit target.
+                  </p>
+                </div>
+                {% if can_access_advanced %}
+                  <div class="border-top pt-2 small">
+                    <div class="row g-2 mb-2">
+                      <div class="col-6">
+                        <label for="beFixed" class="form-label small fw-semibold mb-1">Fixed Cost (&#8358;)</label>
+                        <input type="number" id="beFixed" class="form-control form-control-sm" value="60000" min="0" step="1000">
+                      </div>
+                      <div class="col-6">
+                        <label for="beTargetProfit" class="form-label small fw-semibold mb-1">Target Profit (&#8358;)</label>
+                        <input type="number" id="beTargetProfit" class="form-control form-control-sm" value="90000" min="0" step="1000">
+                      </div>
+                      <div class="col-6">
+                        <label for="beVarCost" class="form-label small fw-semibold mb-1">Var/Unit (&#8358;)</label>
+                        <input type="number" id="beVarCost" class="form-control form-control-sm" value="1500" min="0" step="50">
+                      </div>
+                      <div class="col-6">
+                        <label for="bePrice" class="form-label small fw-semibold mb-1">Price/Unit (&#8358;)</label>
+                        <input type="number" id="bePrice" class="form-control form-control-sm" value="2500" min="0" step="50">
+                      </div>
+                    </div>
+                    <div id="beUnitsOut" class="fw-bold" style="color: #1976d2;">Break-Even: 60 units (&#8358;150,000)</div>
+                    <div id="beTargetOut" class="fw-bold mt-1" style="color: #e91e63;">For Target Profit: 150 units (&#8358;375,000)</div>
+                    <div id="beRevenueOut" class="small text-muted">Contribution/Unit: &#8358;1,000</div>
+                  </div>
+                {% else %}
+                  <div class="border-top pt-2">
+                    <span class="badge text-bg-secondary mb-2">Locked — Subscription Required</span>
+                    <div>
+                      <a href="{% url 'erp:subscribe_finance_class' %}" class="btn btn-sm btn-outline-primary fw-bold">Subscribe to Unlock</a>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% if can_access_advanced %}
+            <div class="mt-4 p-4 rounded border" style="background: #f8fbff;">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div>
+                  <span class="badge text-bg-primary mb-1">Cashflow Quadrant Engine (E • S • B • I)</span>
+                  <h3 class="h6 fw-bold mb-0" style="color: #123c8c;">
+                    Monthly Turn &amp; Cash-Shock Simulator (&#8358;)
+                  </h3>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 small">
+                  <span class="badge text-bg-dark">Month: <span id="cqMonthOut">1</span></span>
+                  <span class="badge text-bg-info text-dark">Readiness: <span id="cqScoreOut">75</span>/100</span>
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3 small">
+                <div class="col-md-3">
+                  <label for="cqQuadrant" class="form-label fw-semibold mb-1">Quadrant Role</label>
+                  <select id="cqQuadrant" class="form-select form-select-sm">
+                    <option value="E" selected>E — Employee (Steady Pay)</option>
+                    <option value="S">S — Self-Employed / Trader</option>
+                    <option value="B">B — Business Owner</option>
+                    <option value="I">I — Investor (Yield &amp; Assets)</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label for="cqCash" class="form-label fw-semibold mb-1">Cash Balance (&#8358;)</label>
+                  <input type="number" id="cqCash" class="form-control form-control-sm" value="250000" step="5000">
+                </div>
+                <div class="col-md-3">
+                  <label for="cqInflow" class="form-label fw-semibold mb-1">Monthly Inflow (&#8358;)</label>
+                  <input type="number" id="cqInflow" class="form-control form-control-sm" value="180000" min="0" step="5000">
+                </div>
+                <div class="col-md-3">
+                  <label for="cqOutflow" class="form-label fw-semibold mb-1">Monthly Outflow (&#8358;)</label>
+                  <input type="number" id="cqOutflow" class="form-control form-control-sm" value="120000" min="0" step="5000">
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3 small align-items-end">
+                <div class="col-md-3">
+                  <label for="cqPassive" class="form-label fw-semibold mb-1">Passive / Yield Income (&#8358;)</label>
+                  <input type="number" id="cqPassive" class="form-control form-control-sm" value="15000" min="0" step="1000">
+                </div>
+                <div class="col-md-4">
+                  <label for="cqShockMode" class="form-label fw-semibold mb-1">Cash Shock Event</label>
+                  <select id="cqShockMode" class="form-select form-select-sm">
+                    <option value="auto" selected>Random Realistic Shock</option>
+                    <option value="fuel">Fuel &amp; Logistics Spike (-&#8358;25,000)</option>
+                    <option value="delay">Delayed Customer Payment (-&#8358;40,000)</option>
+                    <option value="repair">Equipment / Device Repair (-&#8358;35,000)</option>
+                    <option value="none">No Shock This Turn</option>
+                  </select>
+                </div>
+                <div class="col-md-5 d-flex gap-2">
+                  <button type="button" id="cqNextMonthBtn" class="btn btn-primary btn-sm fw-bold flex-fill">
+                    Advance 1 Month (+1 Mo)
+                  </button>
+                  <button type="button" id="cqResetBtn" class="btn btn-outline-secondary btn-sm fw-bold">
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <div class="row g-2 text-center small mb-2">
+                <div class="col-4">
+                  <div class="p-2 rounded bg-white border">
+                    <div class="text-muted">Projected Cash</div>
+                    <div id="cqProjectedCashOut" class="fw-bold" style="color: #123c8c;">&#8358;250,000</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded bg-white border">
+                    <div class="text-muted">Runway</div>
+                    <div id="cqRunwayOut" class="fw-bold" style="color: #1976d2;">2.1 months</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded bg-white border">
+                    <div class="text-muted">Passive Coverage</div>
+                    <div id="cqCoverageOut" class="fw-bold" style="color: #e91e63;">12.5%</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="cqEventLog" class="small text-muted bg-white p-2 rounded border">
+                Ready: Select a quadrant and click <strong>Advance 1 Month</strong> to simulate cashflow and shocks.
+              </div>
+            </div>
+
+            <!-- Partner / Bank Demonstration: Copyable Naira Readiness Summary -->
+            <div class="mt-4 p-4 rounded border bg-white">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div>
+                  <span class="badge text-bg-success mb-1">Partner &amp; Bank Demo Ready</span>
+                  <h3 class="h6 fw-bold mb-0" style="color: #123c8c;">
+                    Naira (&#8358;) Financial Readiness Summary
+                  </h3>
+                </div>
+                <button type="button" id="copyReadinessBtn" class="btn btn-outline-primary btn-sm fw-bold">
+                  Copy Readiness Report
+                </button>
+              </div>
+              <pre id="readinessSummaryText" class="small bg-light p-3 rounded border mb-0" style="white-space: pre-wrap;">SmartKids Financial Readiness Report (NGN)
+Quadrant: E | Month: 1 | Readiness Score: 75/100
+Cash Balance: ₦250,000 | Runway: 2.1 months | Passive Coverage: 12.5%
+Monthly Inflow: ₦180,000 | Monthly Outflow: ₦120,000 | Passive Income: ₦15,000
+Unit Margin: ₦1,000 (40.0%) | Break-Even: 60 units (₦150,000)</pre>
+              <div id="copyReadinessStatus" class="small text-success mt-2" style="min-height: 1.25rem;"></div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Custom ERP Finance Footer -->
+  <footer class="border-top py-4 mt-4" style="background: #0d2b68; color: #ffffff;">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3 small">
+      <div>
+        <div class="fw-bold">SmartKids Financial Education &amp; Naira (&#8358;) Simulators</div>
+        <div class="text-white-50">
+          Educational simulation only • Free starter labs open without login • Nigeria (&#8358;) scenarios.
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <a href="{% url 'erp:financial_simulators' %}" class="text-white text-decoration-none">Simulators</a>
+        <a href="{% url 'erp:subscribe_finance_class' %}" class="text-warning text-decoration-none fw-semibold">Subscription Plans</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  (function () {
+    const fmtNgn = (num) => "₦" + Math.round(Number(num) || 0).toLocaleString("en-NG");
+
+    const incomeEl = document.getElementById("budgetIncomeInput");
+    const needsEl = document.getElementById("needsOut");
+    const wantsEl = document.getElementById("wantsOut");
+    const savingsEl = document.getElementById("savingsOut");
+
+    function updateBudget() {
+      const income = Math.max(0, parseFloat(incomeEl.value) || 0);
+      needsEl.textContent = fmtNgn(income * 0.5);
+      wantsEl.textContent = fmtNgn(income * 0.3);
+      savingsEl.textContent = fmtNgn(income * 0.2);
+    }
+    if (incomeEl) {
+      incomeEl.addEventListener("input", updateBudget);
+      updateBudget();
+    }
+
+    const depositEl = document.getElementById("monthlyDepositInput");
+    const rateEl = document.getElementById("annualRateInput");
+    const yearsEl = document.getElementById("yearsInput");
+    const contribOut = document.getElementById("totalContributedOut");
+    const balanceOut = document.getElementById("compoundBalanceOut");
+
+    function updateCompound() {
+      const pmt = Math.max(0, parseFloat(depositEl.value) || 0);
+      const annualPct = Math.max(0, parseFloat(rateEl.value) || 0);
+      const years = Math.max(1, Math.min(30, parseInt(yearsEl.value, 10) || 1));
+      const months = years * 12;
+      const r = (annualPct / 100) / 12;
+
+      const totalContributed = pmt * months;
+      let balance = 0;
+      if (r === 0) {
+        balance = totalContributed;
+      } else {
+        balance = pmt * ((Math.pow(1 + r, months) - 1) / r) * (1 + r);
+      }
+
+      contribOut.textContent = fmtNgn(totalContributed);
+      balanceOut.textContent = fmtNgn(balance);
+    }
+    if (depositEl && rateEl && yearsEl) {
+      [depositEl, rateEl, yearsEl].forEach((el) => el.addEventListener("input", updateCompound));
+      updateCompound();
+    }
+
+    const readinessSummaryText = document.getElementById("readinessSummaryText");
+    const copyReadinessBtn = document.getElementById("copyReadinessBtn");
+    const copyReadinessStatus = document.getElementById("copyReadinessStatus");
+
+    const advCost = document.getElementById("advCost");
+    const advPrice = document.getElementById("advPrice");
+    const advMarginOut = document.getElementById("advMarginOut");
+
+    const cfOpening = document.getElementById("cfOpening");
+    const cfInflow = document.getElementById("cfInflow");
+    const cfOutflow = document.getElementById("cfOutflow");
+    const cfNetOut = document.getElementById("cfNetOut");
+    const cfClosingOut = document.getElementById("cfClosingOut");
+
+    const beFixed = document.getElementById("beFixed");
+    const beTargetProfit = document.getElementById("beTargetProfit");
+    const beVarCost = document.getElementById("beVarCost");
+    const bePrice = document.getElementById("bePrice");
+    const beUnitsOut = document.getElementById("beUnitsOut");
+    const beTargetOut = document.getElementById("beTargetOut");
+    const beRevenueOut = document.getElementById("beRevenueOut");
+
+    const cqQuadrant = document.getElementById("cqQuadrant");
+    const cqCash = document.getElementById("cqCash");
+    const cqInflow = document.getElementById("cqInflow");
+    const cqOutflow = document.getElementById("cqOutflow");
+    const cqPassive = document.getElementById("cqPassive");
+    const cqShockMode = document.getElementById("cqShockMode");
+    const cqNextMonthBtn = document.getElementById("cqNextMonthBtn");
+    const cqResetBtn = document.getElementById("cqResetBtn");
+    const cqMonthOut = document.getElementById("cqMonthOut");
+    const cqScoreOut = document.getElementById("cqScoreOut");
+    const cqProjectedCashOut = document.getElementById("cqProjectedCashOut");
+    const cqRunwayOut = document.getElementById("cqRunwayOut");
+    const cqCoverageOut = document.getElementById("cqCoverageOut");
+    const cqEventLog = document.getElementById("cqEventLog");
+
+    const presetStudentBtn = document.getElementById("presetStudentBtn");
+    const presetSmeBtn = document.getElementById("presetSmeBtn");
+    const presetGrowthSmeBtn = document.getElementById("presetGrowthSmeBtn");
+    const presetStatusLabel = document.getElementById("presetStatusLabel");
+
+    const QUADRANT_PRESETS = {
+      E: { cash: 250000, inflow: 180000, outflow: 120000, passive: 15000, score: 75 },
+      S: { cash: 180000, inflow: 240000, outflow: 165000, passive: 10000, score: 68 },
+      B: { cash: 500000, inflow: 450000, outflow: 330000, passive: 35000, score: 72 },
+      I: { cash: 800000, inflow: 120000, outflow: 140000, passive: 165000, score: 82 },
     };
 
-    return {
-        tab: 'budget',
-        ...defaults,
-        storageKey: 'smartkids_fin_sim_v1',
+    let cqMonth = 1;
+    let cqScore = 75;
 
-        get totalContributed() {
-            return (Number(this.principal) || 0) + ((Number(this.monthlyAdd) || 0) * 12 * (Number(this.years) || 0));
-        },
+    function refreshReadinessSummary() {
+      if (!readinessSummaryText || !cqQuadrant || !cqCash || !cqInflow || !cqOutflow || !cqPassive) return;
 
-        get projectedBalance() {
-            let bal = Number(this.principal) || 0;
-            const monthlyRate = ((Number(this.annualRate) || 0) / 100) / 12;
-            const add = Number(this.monthlyAdd) || 0;
-            const months = (Number(this.years) || 0) * 12;
-            for (let i = 0; i < months; i++) {
-                bal = bal * (1 + monthlyRate) + add;
-            }
-            return bal;
-        },
+      const cost = Math.max(0, parseFloat(advCost ? advCost.value : 1500) || 0);
+      const price = Math.max(0, parseFloat(advPrice ? advPrice.value : 2500) || 0);
+      const profit = price - cost;
+      const pct = price > 0 ? ((profit / price) * 100).toFixed(1) : "0.0";
 
-        formatNaira(num) {
-            const val = Number(num) || 0;
-            return val.toLocaleString('en-NG', { maximumFractionDigits: 0 });
-        },
+      const fixedCost = Math.max(0, parseFloat(beFixed ? beFixed.value : 60000) || 0);
+      const varCost = Math.max(0, parseFloat(beVarCost ? beVarCost.value : 1500) || 0);
+      const unitPrice = Math.max(0, parseFloat(bePrice ? bePrice.value : 2500) || 0);
+      const contrib = unitPrice - varCost;
+      const beSummary = contrib > 0
+        ? `${Math.ceil(fixedCost / contrib).toLocaleString("en-NG")} units (${fmtNgn(Math.ceil(fixedCost / contrib) * unitPrice)})`
+        : "N/A (Price must exceed unit cost)";
 
-        saveAll() {
-            localStorage.setItem(this.storageKey, JSON.stringify({
-                allowance: this.allowance,
-                principal: this.principal,
-                monthlyAdd: this.monthlyAdd,
-                annualRate: this.annualRate,
-                years: this.years,
-                unitPrice: this.unitPrice,
-                unitCost: this.unitCost,
-                unitsSold: this.unitsSold
-            }));
-        },
+      const cash = parseFloat(cqCash.value) || 0;
+      const inflow = Math.max(0, parseFloat(cqInflow.value) || 0);
+      const outflow = Math.max(1, parseFloat(cqOutflow.value) || 1);
+      const passive = Math.max(0, parseFloat(cqPassive.value) || 0);
+      const runway = cash > 0 ? (cash / outflow).toFixed(1) : "0.0";
+      const coverage = ((passive / outflow) * 100).toFixed(1);
+      const clampedScore = Math.max(0, Math.min(100, Math.round(cqScore)));
 
-        resetDefaults() {
-            Object.assign(this, defaults);
-            this.saveAll();
-        },
+      readinessSummaryText.textContent = [
+        "SmartKids Financial Readiness Report (NGN)",
+        `Quadrant: ${cqQuadrant.value} | Month: ${cqMonth} | Readiness Score: ${clampedScore}/100`,
+        `Cash Balance: ${cash < 0 ? "-" : ""}${fmtNgn(Math.abs(cash))} | Runway: ${runway} months | Passive Coverage: ${coverage}%`,
+        `Monthly Inflow: ${fmtNgn(inflow)} | Monthly Outflow: ${fmtNgn(outflow)} | Passive Income: ${fmtNgn(passive)}`,
+        `Unit Margin: ${fmtNgn(profit)} (${pct}%) | Break-Even: ${beSummary}`,
+      ].join("\n");
+    }
 
-        loadSaved() {
-            const raw = localStorage.getItem(this.storageKey);
-            if (!raw) return;
-            try {
-                Object.assign(this, JSON.parse(raw));
-            } catch (e) {}
+    function updateMargin() {
+      if (!advCost || !advPrice || !advMarginOut) return;
+      const cost = Math.max(0, parseFloat(advCost.value) || 0);
+      const price = Math.max(0, parseFloat(advPrice.value) || 0);
+      const profit = price - cost;
+      const pct = price > 0 ? ((profit / price) * 100).toFixed(1) : "0.0";
+      advMarginOut.textContent = `Profit/Unit: ${fmtNgn(profit)} (${pct}%)`;
+      refreshReadinessSummary();
+    }
+    if (advCost && advPrice) {
+      advCost.addEventListener("input", updateMargin);
+      advPrice.addEventListener("input", updateMargin);
+      updateMargin();
+    }
+
+    function updateCashflow() {
+      if (!cfOpening || !cfInflow || !cfOutflow || !cfNetOut || !cfClosingOut) return;
+      const opening = Math.max(0, parseFloat(cfOpening.value) || 0);
+      const inflow = Math.max(0, parseFloat(cfInflow.value) || 0);
+      const outflow = Math.max(0, parseFloat(cfOutflow.value) || 0);
+      const netFlow = inflow - outflow;
+      const closing = opening + netFlow;
+      const sign = netFlow >= 0 ? "+" : "-";
+      cfNetOut.textContent = `Net Cashflow: ${sign}${fmtNgn(Math.abs(netFlow))}`;
+      cfNetOut.style.color = netFlow >= 0 ? "#1976d2" : "#e91e63";
+      cfClosingOut.textContent = `Closing Cash: ${closing < 0 ? "-" : ""}${fmtNgn(Math.abs(closing))}`;
+    }
+    if (cfOpening && cfInflow && cfOutflow) {
+      [cfOpening, cfInflow, cfOutflow].forEach((el) => el.addEventListener("input", updateCashflow));
+      updateCashflow();
+    }
+
+    function updateBreakEven() {
+      if (!beFixed || !beVarCost || !bePrice || !beUnitsOut || !beTargetOut || !beRevenueOut) return;
+      const fixedCost = Math.max(0, parseFloat(beFixed.value) || 0);
+      const targetProfit = Math.max(0, parseFloat(beTargetProfit ? beTargetProfit.value : 0) || 0);
+      const varCost = Math.max(0, parseFloat(beVarCost.value) || 0);
+      const unitPrice = Math.max(0, parseFloat(bePrice.value) || 0);
+      const contribution = unitPrice - varCost;
+
+      if (contribution <= 0) {
+        beUnitsOut.textContent = "Break-Even: Price must exceed unit cost";
+        beTargetOut.textContent = "For Target Profit: N/A";
+        beRevenueOut.textContent = "Contribution/Unit: ₦0 (Negative or zero margin)";
+        refreshReadinessSummary();
+        return;
+      }
+
+      const breakEvenUnits = Math.ceil(fixedCost / contribution);
+      const breakEvenSales = breakEvenUnits * unitPrice;
+
+      const targetUnits = Math.ceil((fixedCost + targetProfit) / contribution);
+      const targetSales = targetUnits * unitPrice;
+
+      beUnitsOut.textContent = `Break-Even: ${breakEvenUnits.toLocaleString("en-NG")} units (${fmtNgn(breakEvenSales)})`;
+      beTargetOut.textContent = `For ${fmtNgn(targetProfit)} Profit: ${targetUnits.toLocaleString("en-NG")} units (${fmtNgn(targetSales)})`;
+      beRevenueOut.textContent = `Contribution/Unit: ${fmtNgn(contribution)}`;
+      refreshReadinessSummary();
+    }
+    if (beFixed && beVarCost && bePrice) {
+      [beFixed, beTargetProfit, beVarCost, bePrice].filter(Boolean).forEach((el) => {
+        el.addEventListener("input", updateBreakEven);
+      });
+      updateBreakEven();
+    }
+
+    function renderQuadrantMetrics() {
+      if (!cqCash || !cqOutflow || !cqPassive) return;
+      const cash = parseFloat(cqCash.value) || 0;
+      const outflow = Math.max(1, parseFloat(cqOutflow.value) || 1);
+      const passive = Math.max(0, parseFloat(cqPassive.value) || 0);
+
+      const runwayMonths = cash > 0 ? (cash / outflow).toFixed(1) : "0.0";
+      const coveragePct = ((passive / outflow) * 100).toFixed(1);
+
+      if (cqMonthOut) cqMonthOut.textContent = String(cqMonth);
+      if (cqScoreOut) cqScoreOut.textContent = String(Math.max(0, Math.min(100, Math.round(cqScore))));
+      if (cqProjectedCashOut) {
+        cqProjectedCashOut.textContent = (cash < 0 ? "-" : "") + fmtNgn(Math.abs(cash));
+      }
+      if (cqRunwayOut) cqRunwayOut.textContent = `${runwayMonths} months`;
+      if (cqCoverageOut) cqCoverageOut.textContent = `${coveragePct}%`;
+      refreshReadinessSummary();
+    }
+
+    function applyQuadrantPreset() {
+      if (!cqQuadrant) return;
+      const preset = QUADRANT_PRESETS[cqQuadrant.value] || QUADRANT_PRESETS.E;
+      cqCash.value = preset.cash;
+      cqInflow.value = preset.inflow;
+      cqOutflow.value = preset.outflow;
+      cqPassive.value = preset.passive;
+      cqMonth = 1;
+      cqScore = preset.score;
+      renderQuadrantMetrics();
+      if (cqEventLog) {
+        cqEventLog.textContent = `Loaded Quadrant ${cqQuadrant.value} preset. Click Advance 1 Month to run turn 1.`;
+      }
+    }
+
+    function pickShock(mode) {
+      const shocks = [
+        { label: "Fuel & Logistics Spike", delta: -25000 },
+        { label: "Delayed Customer Payment", delta: -40000 },
+        { label: "Equipment / Device Repair", delta: -35000 },
+        { label: "Steady Operating Month", delta: 0 },
+      ];
+      if (mode === "fuel") return shocks[0];
+      if (mode === "delay") return shocks[1];
+      if (mode === "repair") return shocks[2];
+      if (mode === "none") return shocks[3];
+      return shocks[Math.floor(Math.random() * shocks.length)];
+    }
+
+    function advanceQuadrantMonth() {
+      if (!cqCash || !cqInflow || !cqOutflow || !cqPassive || !cqShockMode) return;
+      const currentCash = parseFloat(cqCash.value) || 0;
+      const inflow = Math.max(0, parseFloat(cqInflow.value) || 0);
+      const outflow = Math.max(0, parseFloat(cqOutflow.value) || 0);
+      const passive = Math.max(0, parseFloat(cqPassive.value) || 0);
+      const shock = pickShock(cqShockMode.value);
+
+      const nextCash = currentCash + inflow + passive - outflow + shock.delta;
+      cqCash.value = Math.round(nextCash);
+      cqMonth += 1;
+
+      if (nextCash >= outflow * 2) {
+        cqScore = Math.min(100, cqScore + 4);
+      } else if (nextCash < 0) {
+        cqScore = Math.max(0, cqScore - 10);
+      } else {
+        cqScore = Math.max(0, cqScore - 2);
+      }
+
+      renderQuadrantMetrics();
+      if (cqEventLog) {
+        const shockText = shock.delta < 0 ? `${shock.label} (${fmtNgn(shock.delta)})` : "No cash shock";
+        cqEventLog.textContent = `Month ${cqMonth - 1} closed: +${fmtNgn(inflow + passive)} inflows, -${fmtNgn(outflow)} outflow, ${shockText}. New cash: ${fmtNgn(nextCash)}.`;
+      }
+    }
+
+    function applyScenarioPreset(cfg) {
+      if (incomeEl) {
+        incomeEl.value = cfg.budgetIncome;
+        updateBudget();
+      }
+      if (depositEl && rateEl && yearsEl) {
+        depositEl.value = cfg.monthlySave;
+        rateEl.value = cfg.annualRate;
+        yearsEl.value = cfg.years;
+        updateCompound();
+      }
+      if (advCost && advPrice) {
+        advCost.value = cfg.unitCost;
+        advPrice.value = cfg.sellPrice;
+        updateMargin();
+      }
+      if (cfOpening && cfInflow && cfOutflow) {
+        cfOpening.value = cfg.cfOpen;
+        cfInflow.value = cfg.cfInflow;
+        cfOutflow.value = cfg.cfOutflow;
+        updateCashflow();
+      }
+      if (beFixed && beTargetProfit && beVarCost && bePrice) {
+        beFixed.value = cfg.beFixed;
+        beTargetProfit.value = cfg.beTargetProfit;
+        beVarCost.value = cfg.unitCost;
+        bePrice.value = cfg.sellPrice;
+        updateBreakEven();
+      }
+      if (cqQuadrant && cqCash && cqInflow && cqOutflow && cqPassive) {
+        cqQuadrant.value = cfg.quadrant;
+        cqCash.value = cfg.cqCash;
+        cqInflow.value = cfg.cqInflow;
+        cqOutflow.value = cfg.cqOutflow;
+        cqPassive.value = cfg.cqPassive;
+        cqMonth = 1;
+        cqScore = cfg.cqScore;
+        renderQuadrantMetrics();
+        if (cqEventLog) {
+          cqEventLog.textContent = `Loaded ${cfg.label} preset (Quadrant ${cfg.quadrant}). Click Advance 1 Month to simulate.`;
         }
+      }
+      if (presetStatusLabel) {
+        presetStatusLabel.textContent = `Active preset: ${cfg.label}`;
+      }
+    }
+
+    const SCENARIO_PRESETS = {
+      student: {
+        label: "Student Allowance & Hustle (₦45,000)",
+        budgetIncome: 45000,
+        monthlySave: 5000,
+        annualRate: 10,
+        years: 2,
+        unitCost: 800,
+        sellPrice: 1500,
+        cfOpen: 25000,
+        cfInflow: 45000,
+        cfOutflow: 32000,
+        beFixed: 15000,
+        beTargetProfit: 25000,
+        quadrant: "S",
+        cqCash: 45000,
+        cqInflow: 45000,
+        cqOutflow: 30000,
+        cqPassive: 2000,
+        cqScore: 70,
+      },
+      sme: {
+        label: "Retail / Food SME Shop (₦350,000)",
+        budgetIncome: 350000,
+        monthlySave: 40000,
+        annualRate: 14,
+        years: 3,
+        unitCost: 1800,
+        sellPrice: 3000,
+        cfOpen: 220000,
+        cfInflow: 350000,
+        cfOutflow: 245000,
+        beFixed: 90000,
+        beTargetProfit: 150000,
+        quadrant: "B",
+        cqCash: 350000,
+        cqInflow: 350000,
+        cqOutflow: 245000,
+        cqPassive: 15000,
+        cqScore: 74,
+      },
+      growth_sme: {
+        label: "Scaling SME & Cash Reserve (₦850,000)",
+        budgetIncome: 850000,
+        monthlySave: 100000,
+        annualRate: 15,
+        years: 5,
+        unitCost: 3500,
+        sellPrice: 6000,
+        cfOpen: 650000,
+        cfInflow: 850000,
+        cfOutflow: 560000,
+        beFixed: 200000,
+        beTargetProfit: 350000,
+        quadrant: "I",
+        cqCash: 850000,
+        cqInflow: 450000,
+        cqOutflow: 380000,
+        cqPassive: 190000,
+        cqScore: 83,
+      },
     };
-}
-</script>
-{% endblock %}
+
+    if (presetStudentBtn) {
+      presetStudentBtn.addEventListener("click", () => applyScenarioPreset(SCENARIO_PRESETS.student));
+    }
+    if (presetSmeBtn) {
+      presetSmeBtn.addEventListener("click", () => applyScenarioPreset(SCENARIO_PRESETS.sme));
+    }
+    if (presetGrowthSmeBtn) {
+      presetGrowthSmeBtn.addEventListener("click", () => applyScenarioPreset(SCENARIO_PRESETS.growth_sme));
+    }
+
+    if (cqQuadrant && cqNextMonthBtn && cqResetBtn) {
+      cqQuadrant.addEventListener("change", applyQuadrantPreset);
+      [cqCash, cqInflow, cqOutflow, cqPassive].forEach((el) => {
+        if (el) el.addEventListener("input", renderQuadrantMetrics);
+      });
+      cqNextMonthBtn.addEventListener("click", advanceQuadrantMonth);
+      cqResetBtn.addEventListener("click", applyQuadrantPreset);
+      renderQuadrantMetrics();
+    }
+
+    if (copyReadinessBtn && readinessSummaryText) {
+      copyReadinessBtn.addEventListener("click", async function () {
+        const text = readinessSummaryText.textContent || "";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const area = document.createElement("textarea");
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand("copy");
+            document.body.removeChild(area);
+          }
+          if (copyReadinessStatus) copyReadinessStatus.textContent = "Readiness summary copied to clipboard.";
+        } catch (err) {
+          if (copyReadinessStatus) copyReadinessStatus.textContent = "Select the report text above to copy manually.";
+        }
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

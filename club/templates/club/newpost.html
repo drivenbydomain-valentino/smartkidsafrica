@@ -2,86 +2,208 @@
 {% load static %}
 {% block content %}
 <style>
-    body{
-    background:#f4f6fb;
-}
-    .feed-header{
-    background:linear-gradient(90deg,#ff4da6,#4da6ff);
-    color:white;
-    border-radius:12px;
-    padding:12px 20px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
+  .sk-newpost-shell {
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .sk-newpost-shell *,
+  .sk-newpost-shell *::before,
+  .sk-newpost-shell *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .sk-brand-banner {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%);
+    color: #ffffff;
+    border-radius: 8px;
+    border-bottom: 2px solid #ffd21f;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 1px 4px rgba(18, 60, 140, 0.08);
+  }
+  .sk-brand-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+  .sk-brand-nav-btn:hover {
+    background: #ffffff;
+    color: #123c8c;
+    border-color: #ffd21f;
+  }
+  .sk-brand-nav-btn--active {
+    background: #ffd21f;
+    color: #123c8c;
+    border-color: #ffd21f;
+  }
+  .sk-composer-panel {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-top: 3px solid #1976d2;
+    border-left: 3px solid #1976d2;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(18, 60, 140, 0.05);
+    padding: 14px;
+  }
+  .sk-composer-panel:hover {
+    border-left-color: #e91e63;
+  }
+  .sk-brand-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 12px;
+  }
+  .sk-brand-input:focus {
+    background: #ffffff;
+    border-color: #1976d2;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.14);
+  }
+  .sk-media-drop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px dashed #93c5fd;
+    background: #f8fafc;
+    color: #123c8c;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sk-media-drop:hover {
+    border-color: #e91e63;
+    background: #fdf2f8;
+    color: #e91e63;
+  }
+  .sk-media-file-name {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sk-publish-btn {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 6px;
+    border: 1px solid #ffd21f;
+    background: linear-gradient(135deg, #1976d2 0%, #e91e63 100%);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(18, 60, 140, 0.16);
+  }
+  .sk-publish-btn:hover {
+    opacity: 0.96;
+    transform: translateY(-1px);
+  }
 </style>
-<!-- SAME HOME FEED BACKGROUND -->
-<div style="background-color:#f4f402; min-height:100vh; padding-top:20px;">
 
-    <div class="container" style="max-width: 820px;">
+<div class="sk-newpost-shell py-2">
+  <!-- BRAND HEADER / NAV -->
+  <div class="sk-brand-banner mb-3">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="font-extrabold text-sm tracking-tight truncate">💬 Social Feed — New Post</span>
+      <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase shrink-0"
+            style="background: rgba(255, 210, 31, 0.2); color: #ffd21f; border: 1px solid rgba(255, 210, 31, 0.45);">
+        Clubhouse
+      </span>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <a href="{% url 'club:newpost' %}" class="sk-brand-nav-btn sk-brand-nav-btn--active">➕ New Post</a>
+      <a href="{% url 'club:mypost' %}" class="sk-brand-nav-btn">📄 My Posts</a>
+      <a href="{% url 'club:signout' %}" class="sk-brand-nav-btn">🚪 Logout</a>
+    </div>
+  </div>
 
-        <!-- SAME HEADER / NAV AS HOME -->
-        <div class="feed-header shadow-sm mb-4">
-            <h5 class="mb-0">💬 Social Feed</h5>
-            <div>
-                <a href="{% url 'club:newpost' %}" class="btn btn-light btn-sm mr-2">➕ New Post</a>
-                <a href="{% url 'club:mypost' %}" class="btn btn-light btn-sm mr-2">📄 My Posts</a>
-                <a href="{% url 'club:signout' %}" class="btn btn-light btn-sm mr-2">🚪 Logout</a>
-            </div>
-        </div>
-
-        <!-- FORM (USING SAME FEED CARD STYLE) -->
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-
-                <form method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
-
-                    <!-- TITLE -->
-                    <div class="mb-3">
-                        <input type="text"
-                               class="form-control border-0 shadow-sm"
-                               name="title"
-                               placeholder="Post title..."
-                               required>
-                    </div>
-
-                    <!-- CONTENT -->
-                    <div class="mb-3">
-                        <textarea class="form-control border-0 shadow-sm"
-                                  rows="4"
-                                  name="content"
-                                  placeholder="What's on your mind?"></textarea>
-                    </div>
-
-                    <!-- IMAGE -->
-                    <div class="mb-3">
-                        <label class="btn btn-light w-100 shadow-sm">
-                            📷 Upload Image
-                            <input type="file" name="image" accept="image/*" hidden>
-                        </label>
-                    </div>
-
-                    <!-- VIDEO -->
-                    <div class="mb-3">
-                        <label class="btn btn-light w-100 shadow-sm">
-                            🎥 Upload Video
-                            <input type="file" name="video" accept="video/*" hidden>
-                        </label>
-                    </div>
-
-                    <!-- SUBMIT -->
-                    <button type="submit" class="btn btn-primary w-100 fw-bold">
-                        🚀 Publish Post
-                    </button>
-
-                </form>
-
-            </div>
-        </div>
-
+  <!-- COMPOSER CARD -->
+  <div class="sk-composer-panel">
+    <div class="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-100">
+      <span class="text-xs font-extrabold uppercase tracking-wider" style="color: #123c8c;">
+        Create a Club Update
+      </span>
+      <span class="text-[10px] font-bold" style="color: #e91e63;">
+        Photo or Video Optional
+      </span>
     </div>
 
-</div>
+    <form method="post" enctype="multipart/form-data" class="space-y-3">
+      {% csrf_token %}
 
+      <!-- TITLE -->
+      <div>
+        <input type="text"
+               class="sk-brand-input font-semibold"
+               name="title"
+               placeholder="Post title..."
+               required>
+      </div>
+
+      <!-- CONTENT -->
+      <div>
+        <textarea class="sk-brand-input"
+                  rows="4"
+                  name="content"
+                  placeholder="What's on your mind?"></textarea>
+      </div>
+
+      <!-- IMAGE -->
+      <div>
+        <label class="sk-media-drop">
+          <span>📷 Upload Image</span>
+          <span id="skImageFileLabel" class="sk-media-file-name">PNG, JPG, WEBP</span>
+          <input type="file"
+                 name="image"
+                 accept="image/*"
+                 hidden
+                 onchange="document.getElementById('skImageFileLabel').textContent = this.files[0] ? this.files[0].name : 'PNG, JPG, WEBP';">
+        </label>
+      </div>
+
+      <!-- VIDEO -->
+      <div>
+        <label class="sk-media-drop">
+          <span>🎥 Upload Video</span>
+          <span id="skVideoFileLabel" class="sk-media-file-name">MP4, MOV, WEBM</span>
+          <input type="file"
+                 name="video"
+                 accept="video/*"
+                 hidden
+                 onchange="document.getElementById('skVideoFileLabel').textContent = this.files[0] ? this.files[0].name : 'MP4, MOV, WEBM';">
+        </label>
+      </div>
+
+      <!-- SUBMIT -->
+      <div class="pt-1">
+        <button type="submit" class="sk-publish-btn">
+          🚀 Publish Post
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}
