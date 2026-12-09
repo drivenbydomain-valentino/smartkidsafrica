@@ -1,24 +1,32 @@
-const CACHE_VERSION = 'smartkids-pwa-v2';
+const CACHE_VERSION = 'smartkids-pwa-v3';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 
-const PRECACHE_URLS = [
-  '/',
-  '/cbt/',
+const CRITICAL_URLS = [
   '/offline/',
   '/manifest.json',
-  '/static/css/style.css',
-  '/static/js/main.js',
-  '/static/js/offline_queue.js',
-  '/static/js/cbt_offline_exam.js',
-  '/static/image/smartkids_logo.jpeg',
   '/static/image/icon-192.png',
   '/static/image/icon-512.png'
 ];
 
+const OPTIONAL_PRECACHE_URLS = [
+  '/',
+  '/cbt/',
+  '/static/css/style.css',
+  '/static/js/main.js',
+  '/static/js/offline_queue.js',
+  '/static/js/cbt_offline_exam.js',
+  '/static/image/smartkids_logo.jpeg'
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(PRECACHE_URLS))
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      await cache.addAll(CRITICAL_URLS);
+      await Promise.allSettled(
+        OPTIONAL_PRECACHE_URLS.map((url) => cache.add(url))
+      );
+    })
   );
   self.skipWaiting();
 });

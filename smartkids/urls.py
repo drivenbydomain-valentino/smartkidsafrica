@@ -3,7 +3,7 @@ from pathlib import Path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import include, path
 from smarttech import views as smarttech_views
@@ -11,25 +11,33 @@ from smarttech import views as smarttech_views
 
 def pwa_manifest(request):
     manifest_path = Path(settings.BASE_DIR) / "templates" / "manifest.json"
-    return HttpResponse(
+    if not manifest_path.exists():
+        raise Http404("Manifest not found")
+    response = HttpResponse(
         manifest_path.read_text(encoding="utf-8"),
-        content_type="application/manifest+json",
+        content_type="application/manifest+json; charset=utf-8",
     )
+    response["Cache-Control"] = "public, max-age=3600"
+    return response
 
 
 def pwa_sw(request):
     sw_path = Path(settings.BASE_DIR) / "templates" / "sw.js"
+    if not sw_path.exists():
+        raise Http404("Service worker not found")
     response = HttpResponse(
         sw_path.read_text(encoding="utf-8"),
-        content_type="application/javascript",
+        content_type="application/javascript; charset=utf-8",
     )
     response["Service-Worker-Allowed"] = "/"
-    response["Cache-Control"] = "no-cache"
+    response["Cache-Control"] = "no-cache, must-revalidate"
     return response
 
 
 def offline_view(request):
-    return render(request, "offline.html")
+    response = render(request, "offline.html")
+    response["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
 
 
 urlpatterns = [

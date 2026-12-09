@@ -254,6 +254,28 @@
       background: #e91e63;
       color: #ffffff !important;
     }
+    .sk-nav-install-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: #ffd21f;
+      color: #123c8c !important;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid #ffd21f;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sk-nav-install-btn:hover {
+      background: #e91e63;
+      border-color: #e91e63;
+      color: #ffffff !important;
+    }
     #skTopBar .sk-menu-toggle {
       display: none;
       align-items: center;
@@ -337,6 +359,10 @@
         padding: 0 7px 0 3px;
       }
       #skTopBar .sk-logout-btn {
+        padding: 0 8px;
+        font-size: 0.72rem;
+      }
+      .sk-nav-install-btn {
         padding: 0 8px;
         font-size: 0.72rem;
       }
@@ -492,6 +518,10 @@
     </nav>
 
     <div class="sk-right">
+      <button type="button" class="sk-nav-install-btn sk-pwa-install-trigger" hidden title="Install SmartKids App">
+        Install
+      </button>
+
       <form class="sk-search-form" method="GET" action="{% url 'club:search_users' %}">
         <input
           type="search"
@@ -533,9 +563,18 @@
     <a href="{% url 'club:smarttube' %}">SmartTube</a>
     <a href="{% url 'club:financeliteracy' %}">Finance Literacy</a>
     <a href="{% url 'club:contact' %}">Contact Us</a>
+    <button type="button" class="sk-nav-install-btn sk-pwa-install-trigger mt-2 w-full" hidden>
+      Install App
+    </button>
   </div>
 
   <div class="sk-main-offset flex-1 px-2 sm:px-3">
+    <div id="skPwaIosModalHint"
+         class="mb-2 rounded-lg border border-amber-400 bg-amber-50 px-3 py-2 text-xs text-slate-900"
+         style="display: none;">
+      <strong>Install SmartCBT App:</strong> On iPhone/iPad Safari, tap <strong>Share</strong> and select <strong>Add to Home Screen</strong>. On Android, Chrome, or Edge, use the browser install icon or menu if no prompt opened automatically.
+    </div>
+
     {% if messages %}
       <div class="w-full pt-1">
         {% for message in messages %}
@@ -622,7 +661,7 @@
     type="button"
     id="skInstallAppBtn"
     hidden
-    class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full text-xs font-extrabold shadow-lg border-2 cursor-pointer"
+    class="sk-pwa-install-trigger fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full text-xs font-extrabold shadow-lg border-2 cursor-pointer"
     style="background: #123c8c; color: #ffd21f; border-color: #ffd21f;"
   >
     Install SmartKids App
@@ -662,17 +701,36 @@
         if (drawer) drawer.classList.remove('is-open');
       }
       skSyncCBTViewport();
+      skSyncInstallUI();
     });
-    document.addEventListener('DOMContentLoaded', skSyncCBTViewport);
+    document.addEventListener('DOMContentLoaded', function () {
+      skSyncCBTViewport();
+      skSyncInstallUI();
+    });
+
+    let skSwRegistration = null;
+
+    function skTriggerOnlineSync() {
+      if (skSwRegistration && typeof skSwRegistration.update === 'function') {
+        skSwRegistration.update().catch(function () {});
+      }
+      if (window.skOfflineQueue && typeof window.skOfflineQueue.flushQueue === 'function') {
+        window.skOfflineQueue.flushQueue().catch(function () {});
+      }
+      if (window.skCbtOffline && typeof window.skCbtOffline.syncPending === 'function') {
+        window.skCbtOffline.syncPending().catch(function () {});
+      }
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker
           .register('/sw.js', { scope: '/' })
           .then(function (reg) {
-            window.addEventListener('online', function () {
-              reg.update();
-            });
+            skSwRegistration = reg;
+            if (navigator.onLine) {
+              skTriggerOnlineSync();
+            }
           })
           .catch(function (err) {
             console.warn('SmartKids ServiceWorker registration failed:', err);
@@ -688,27 +746,70 @@
       });
     }
 
+    window.addEventListener('online', skTriggerOnlineSync);
+
     let skDeferredPrompt = null;
-    const skInstallBtn = document.getElementById('skInstallAppBtn');
+    const skIosHint = document.getElementById('skPwaIosModalHint');
+
+    function skIsStandalone() {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function skIsIosSafari() {
+      const ua = window.navigator.userAgent || '';
+      const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isWebkit = /WebKit/.test(ua);
+      const isOtherIosBrowser = /CriOS|FxiOS|EdgiOS/.test(ua);
+      return isIos && isWebkit && !isOtherIosBrowser;
+    }
+
+    function skGetInstallButtons() {
+      return Array.from(document.querySelectorAll('#skInstallAppBtn, .sk-pwa-install-trigger'));
+    }
+
+    function skSyncInstallUI() {
+      const buttons = skGetInstallButtons();
+      if (skIsStandalone()) {
+        buttons.forEach(function (btn) { btn.hidden = true; });
+        if (skIosHint) skIosHint.style.display = 'none';
+        return;
+      }
+      const showBtn = Boolean(skDeferredPrompt || skIsIosSafari());
+      buttons.forEach(function (btn) { btn.hidden = !showBtn; });
+    }
 
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       skDeferredPrompt = e;
-      if (skInstallBtn) skInstallBtn.hidden = false;
+      skSyncInstallUI();
     });
 
-    if (skInstallBtn) {
-      skInstallBtn.addEventListener('click', async function () {
-        if (!skDeferredPrompt) return;
+    document.addEventListener('click', async function (event) {
+      const btn = event.target.closest('#skInstallAppBtn, .sk-pwa-install-trigger');
+      if (!btn) return;
+      event.preventDefault();
+
+      if (skDeferredPrompt) {
         skDeferredPrompt.prompt();
-        await skDeferredPrompt.userChoice;
+        try {
+          await skDeferredPrompt.userChoice;
+        } catch (_) {}
         skDeferredPrompt = null;
-        skInstallBtn.hidden = true;
-      });
-    }
+        skSyncInstallUI();
+        return;
+      }
+      if (skIosHint) {
+        skIosHint.style.display = skIosHint.style.display === 'none' ? 'block' : 'none';
+      }
+    });
 
     window.addEventListener('appinstalled', function () {
-      if (skInstallBtn) skInstallBtn.hidden = true;
+      skDeferredPrompt = null;
+      skSyncInstallUI();
+      if (skIosHint) skIosHint.style.display = 'none';
     });
   </script>
   {% block extra_scripts %}{% endblock %}
