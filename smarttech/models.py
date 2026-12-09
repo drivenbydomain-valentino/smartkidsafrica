@@ -78,27 +78,43 @@ class StudentEnrollment(models.Model):
         return f"{self.user} -> {self.track} ({self.plan_type})"
 
 
+from django.conf import settings
+from django.db import models
+
+
 class CodeSubmission(models.Model):
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="smarttech_submissions",
-    )
     lesson = models.ForeignKey(
         CodingLesson,
         on_delete=models.CASCADE,
         related_name="submissions",
     )
-    submitted_code = models.TextField(blank=True)
-    output_log = models.TextField(blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="smarttech_submissions",
+    )
+    session_key = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+        db_index=True,
+    )
+    submitted_code = models.TextField(blank=True, default="")
+    output_log = models.TextField(blank=True, default="")
     passed = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = [("user", "lesson")]
+        indexes = [
+            models.Index(fields=["lesson", "user"]),
+            models.Index(fields=["lesson", "session_key"]),
+        ]
 
     def __str__(self):
-        return f"{self.user} - {self.lesson} ({'Passed' if self.passed else 'Draft'})"
+        owner = self.user.username if self.user else f"guest:{self.session_key[:8]}"
+        return f"{self.lesson} ({owner})"
 
 
 class SubscriptionPlan(models.Model):
@@ -186,3 +202,33 @@ class CourseSubscription(models.Model):
 
     def __str__(self):
         return f"{self.payment_reference} - {self.plan.name} ({self.status})"
+
+# class SmartTechSubmission(models.Model):
+#     lesson = models.ForeignKey(
+#         SmartTechLesson,
+#         on_delete=models.CASCADE,
+#         related_name="submissions",
+#     )
+#     user = models.ForeignKey(
+#         settings.AUTH_USER_MODEL,
+#         on_delete=models.CASCADE,
+#         null=True,
+#         blank=True,
+#         related_name="smarttech_submissions",
+#     )
+#     session_key = models.CharField(
+#         max_length=64,
+#         blank=True,
+#         default="",
+#         db_index=True,
+#     )
+#     code = models.TextField()
+#     output_log = models.TextField(blank=True, default="")
+#     passed = models.BooleanField(default=False)
+#     updated_at = models.DateTimeField(auto_now=True)
+
+#     class Meta:
+#         indexes = [
+#             models.Index(fields=["lesson", "user"]),
+#             models.Index(fields=["lesson", "session_key"]),
+#         ]

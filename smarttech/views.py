@@ -1,7 +1,14 @@
 ﻿import json
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 
 from .models import CodeSubmission, CodingLesson, CourseTrack, StudentEnrollment
@@ -60,6 +67,120 @@ def _get_guest_submissions(request):
     return request.session.get("smarttech_submissions", {})
 
 
+def _ensure_smarttech_session_key(request):
+    if not request.session.session_key:
+        request.session.create()
+    return request.session.session_key
+
+
+def _has_submission_session_key():
+    return any(
+        getattr(f, "name", None) == "session_key" for f in CodeSubmission._meta.fields
+    )
+
+
+def _get_guest_db_submissions(request, lessons):
+    if request.user.is_authenticated or not _has_submission_session_key():
+        return {}
+    session_key = request.session.session_key
+    if not session_key:
+        return {}
+
+    lesson_ids = [item.id for item in lessons if getattr(item, "id", None) is not None]
+    if not lesson_ids:
+        return {}
+
+    qs = (
+        CodeSubmission.objects.filter(
+            lesson_id__in=lesson_ids,
+            user__isnull=True,
+            session_key=session_key,
+        )
+        .order_by("-updated_at", "-id")
+    )
+
+    by_lesson = {}
+    for sub in qs:
+        key = str(sub.lesson_id)
+        if key not in by_lesson:
+            by_lesson[key] = sub
+    return by_lesson
+
+
+def _extract_code_submission_payload(request):
+    """Extract (code, output) from JSON fetch calls or URL-encoded offline replays."""
+    content_type = (request.content_type or "").lower()
+
+    if "application/json" in content_type and request.body:
+        try:
+            data = json.loads(request.body.decode("utf-8"))
+            if isinstance(data, dict):
+                return (
+                    str(data.get("code") or ""),
+                    str(data.get("output") or ""),
+                )
+        except (ValueError, UnicodeDecodeError):
+            pass
+
+    return (
+        str(request.POST.get("code") or ""),
+        str(request.POST.get("output") or ""),
+    )
+
+
+def _upsert_code_submission(request, lesson, code, output_log, passed):
+    """Persist submission scoped to user or session_key without creating duplicates."""
+    guest_subs = dict(_get_guest_submissions(request))
+    guest_subs[str(lesson.id)] = {
+        "submitted_code": code,
+        "code": code,
+        "output_log": output_log,
+        "passed": passed,
+    }
+    request.session["smarttech_submissions"] = guest_subs
+    request.session.modified = True
+
+    if request.user.is_authenticated:
+        submission, _ = CodeSubmission.objects.update_or_create(
+            lesson=lesson,
+            user=request.user,
+            defaults={
+                "submitted_code": code,
+                "output_log": output_log,
+                "passed": passed,
+            },
+        )
+        return submission
+
+    session_key = _ensure_smarttech_session_key(request)
+    if _has_submission_session_key():
+        existing = (
+            CodeSubmission.objects.filter(
+                lesson=lesson,
+                user__isnull=True,
+                session_key=session_key,
+            )
+            .order_by("-id")
+            .first()
+        )
+        if existing:
+            existing.submitted_code = code
+            existing.output_log = output_log
+            existing.passed = passed
+            existing.save()
+            return existing
+        return CodeSubmission.objects.create(
+            lesson=lesson,
+            user=None,
+            session_key=session_key,
+            submitted_code=code,
+            output_log=output_log,
+            passed=passed,
+        )
+
+    return None
+
+
 def smarttech_dashboard(request):
     tracks = _get_tracks()
     using_fallback = not CourseTrack.objects.filter(is_active=True).exists()
@@ -88,6 +209,7 @@ def course_detail(request, slug):
     lessons = list(track.lessons.order_by("order"))
     enrolled = _is_enrolled(request, track)
     guest_subs = _get_guest_submissions(request)
+    guest_db_subs = _get_guest_db_submissions(request, lessons)
 
     db_subs = {}
     if request.user.is_authenticated:
@@ -96,8 +218,15 @@ def course_detail(request, slug):
 
     lesson_rows = []
     for item in lessons:
+        lid = str(item.id)
         unlocked = _can_access_lesson(request, track, item)
-        passed = db_subs.get(str(item.id), guest_subs.get(str(item.id), {}).get("passed", False))
+        if request.user.is_authenticated:
+            passed = db_subs.get(lid, False)
+        elif lid in guest_db_subs:
+            passed = bool(guest_db_subs[lid].passed)
+        else:
+            passed = bool(guest_subs.get(lid, {}).get("passed", False))
+
         is_project = "project" in item.title.lower() or item.order >= 6
         lesson_rows.append(
             {
@@ -147,9 +276,14 @@ def sandbox_runner(request, slug=None, lesson_id=None):
     guest_subs = _get_guest_submissions(request)
     if lesson:
         if request.user.is_authenticated:
-            submission = CodeSubmission.objects.filter(user=request.user, lesson=lesson).first()
-        elif str(lesson.id) in guest_subs:
-            submission = guest_subs[str(lesson.id)]
+            submission = (
+                CodeSubmission.objects.filter(user=request.user, lesson=lesson)
+                .order_by("-updated_at", "-id")
+                .first()
+            )
+        else:
+            guest_db_map = _get_guest_db_submissions(request, [lesson])
+            submission = guest_db_map.get(str(lesson.id)) or guest_subs.get(str(lesson.id))
 
     if selected_track:
         if isinstance(submission, CodeSubmission) and submission.submitted_code:
@@ -194,52 +328,30 @@ def sandbox_runner(request, slug=None, lesson_id=None):
 
 @require_POST
 def submit_lesson_code(request, lesson_id):
-    lesson = get_object_or_404(CodingLesson, id=lesson_id, track__is_active=True)
-    try:
-        payload = json.loads(request.body.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError):
-        payload = request.POST
+    lesson = get_object_or_404(CodingLesson, id=lesson_id)
+    code, output_log = _extract_code_submission_payload(request)
 
-    submitted_code = payload.get("code") or ""
-    output_log = payload.get("output") or ""
-    expected = (lesson.expected_output_contains or "").strip()
-
-    if expected:
-        passed = expected in output_log
-    else:
-        passed = bool(output_log.strip()) and not output_log.lstrip().startswith("Error:")
-
-    updated_label = "Just now"
-    if request.user.is_authenticated:
-        submission, _ = CodeSubmission.objects.update_or_create(
-            user=request.user,
-            lesson=lesson,
-            defaults={
-                "submitted_code": submitted_code,
-                "output_log": output_log,
-                "passed": passed,
-            },
+    if not code.strip():
+        return JsonResponse(
+            {"ok": False, "error": "Code cannot be empty."},
+            status=400,
         )
-        updated_label = submission.updated_at.strftime("%Y-%m-%d %H:%M")
-    else:
-        guest_subs = _get_guest_submissions(request)
-        guest_subs[str(lesson.id)] = {
-            "submitted_code": submitted_code,
-            "output_log": output_log,
-            "passed": passed,
-            "updated_at": updated_label,
-        }
-        request.session["smarttech_submissions"] = guest_subs
-        request.session.modified = True
+
+    expected = (getattr(lesson, "expected_output_contains", "") or "").strip()
+    passed = bool(expected and expected in output_log)
+
+    submission = _upsert_code_submission(request, lesson, code, output_log, passed)
 
     feedback = (
-        "Passed! Output matches the expected lesson check."
+        f'Output matched target "{expected}".'
         if passed
-        else (
-            f'Saved attempt. Expected output to contain: "{expected}".'
-            if expected
-            else "Saved attempt."
-        )
+        else "Progress saved. Check target output in console to complete."
+    )
+
+    updated_at_str = (
+        timezone.localtime(submission.updated_at).strftime("%Y-%m-%d %H:%M")
+        if submission is not None and getattr(submission, "updated_at", None)
+        else timezone.localtime().strftime("%Y-%m-%d %H:%M")
     )
 
     return JsonResponse(
@@ -247,7 +359,7 @@ def submit_lesson_code(request, lesson_id):
             "ok": True,
             "passed": passed,
             "feedback": feedback,
-            "updated_at": updated_label,
+            "updated_at": updated_at_str,
         }
     )
 
@@ -296,13 +408,6 @@ def enroll_track(request, slug):
         return redirect("smarttech:sandbox_lesson", slug=track.slug, lesson_id=next_lesson.id)
     return redirect("smarttech:course_detail", slug=track.slug)
 
-from pathlib import Path
-from django.conf import settings
-from django.http import FileResponse, Http404, HttpResponse, JsonResponse
-from django.templatetags.static import static
-from django.urls import reverse
-from django.views.decorators.cache import cache_control
-
 
 @cache_control(max_age=86400)
 def smarttech_favicon(request):
@@ -320,7 +425,7 @@ def smarttech_manifest(request):
         "short_name": "SmartTech",
         "description": "JavaScript & Python coding tracks, interactive sandbox, and school tech labs by SmartKids Africa.",
         "start_url": reverse("smarttech:dashboard"),
-        "scope": "/smarttech/",
+        "scope": "/",
         "display": "standalone",
         "background_color": "#123c8c",
         "theme_color": "#123c8c",

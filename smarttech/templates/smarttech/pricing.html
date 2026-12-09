@@ -59,7 +59,13 @@
             </div>
           </div>
 
-          <form method="post" action="{% url 'smarttech:subscribe_plan' plan_code=plan.code %}" class="border-top pt-3 mt-2">
+          <form
+            method="post"
+            action="{% url 'smarttech:subscribe_plan' plan_code=plan.code %}"
+            class="border-top pt-3 mt-2"
+            data-offline-queue="true"
+            data-queue-label="SmartTech Plan (₦): {{ plan.name|escapejs }}"
+          >
             {% csrf_token %}
             <div class="row g-2 mb-2">
               <div class="col-sm-6">

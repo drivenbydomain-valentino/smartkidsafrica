@@ -5,6 +5,53 @@
 {% block page_heading %}{{ title }} — Custom Code Sandbox{% endblock %}
 
 {% block content %}
+<style>
+  .sk-sandbox-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  @media (min-width: 768px) {
+    .sk-sandbox-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .sk-pane-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .sk-editor-box {
+    width: 100%;
+    height: 440px;
+    min-height: 440px;
+    resize: vertical;
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.875rem;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+  .sk-console-box {
+    width: 100%;
+    height: 440px;
+    min-height: 440px;
+    overflow-y: auto;
+    background: #111827;
+    color: #ffd21f;
+    border-radius: 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.875rem;
+    padding: 12px;
+    margin: 0;
+    white-space: pre-wrap;
+    box-sizing: border-box;
+  }
+</style>
+
 <div class="card border-0 shadow-sm mb-3" style="border-radius: 1rem; background: #fffdf5;">
   <div class="card-body p-3 p-md-4">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
@@ -73,8 +120,8 @@
       {% endif %}
     </div>
 
-    <div class="row g-3">
-      <div class="col-lg-7">
+    <div class="sk-sandbox-grid">
+      <div class="sk-pane-col">
         <div class="d-flex justify-content-between align-items-center mb-1">
           <label for="codeEditor" class="form-label small fw-bold mb-0 st-blue-text">
             Write Any Custom Code
@@ -84,16 +131,17 @@
           </span>
         </div>
         <textarea id="codeEditor"
-                  rows="15"
+                  rows="18"
                   spellcheck="false"
-                  class="form-control font-monospace small"
-                  style="background: #0f172a; color: #f8fafc; border-radius: 0.75rem;">{{ code_template }}</textarea>
+                  class="sk-editor-box">{{ code_template }}</textarea>
       </div>
-      <div class="col-lg-5">
-        <label class="form-label small fw-bold st-blue-text">Console Output</label>
+
+      <div class="sk-pane-col">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <label class="form-label small fw-bold mb-0 st-blue-text">Console Output</label>
+        </div>
         <pre id="consoleOutput"
-             class="p-3 rounded-3 small mb-0"
-             style="min-height: 325px; background: #111827; color: #ffd21f; white-space: pre-wrap;">{% if submission and submission.output_log %}{{ submission.output_log }}{% else %}Write your code and click "Run Custom Code".{% endif %}</pre>
+             class="sk-console-box">{% if submission and submission.output_log %}{{ submission.output_log }}{% else %}Write your code and click "Run Custom Code".{% endif %}</pre>
       </div>
     </div>
   </div>
@@ -114,12 +162,27 @@
   const pyStatus = document.getElementById("pyRuntimeStatus");
 
   const lang = "{{ language|escapejs }}";
+  const lessonId = "{{ lesson.id|default:''|escapejs }}";
   const initialSample = "{{ code_template|escapejs }}";
   const expectedContains = "{{ lesson.expected_output_contains|default:''|escapejs }}";
   const submitUrl = "{% if lesson %}{% url 'smarttech:submit_lesson_code' lesson_id=lesson.id %}{% endif %}";
+  const draftKey = `sk_smarttech_draft_${lang}_${lessonId || "sandbox"}`;
 
   let pyodideInstance = null;
   let pyodideLoading = null;
+
+  try {
+    const savedDraft = localStorage.getItem(draftKey);
+    if (savedDraft !== null && !{{ submission|yesno:"true,false" }}) {
+      editor.value = savedDraft;
+    }
+  } catch (_) {}
+
+  editor.addEventListener("input", function () {
+    try {
+      localStorage.setItem(draftKey, editor.value);
+    } catch (_) {}
+  });
 
   function getCookie(name) {
     const value = `; ${document.cookie}`;
@@ -230,18 +293,45 @@ _buf.getvalue()
           : `Target hint: expected output containing "${expectedContains}".`);
     }
     output.textContent = text;
+    output.scrollTop = output.scrollHeight;
     return text;
+  }
+
+  async function queueLessonProgress(codeText, outputText) {
+    const body = new URLSearchParams({
+      code: codeText,
+      output: outputText,
+    }).toString();
+
+    if (window.skOfflineQueue && window.skOfflineQueue.enqueueSubmission) {
+      await window.skOfflineQueue.enqueueSubmission({
+        url: submitUrl,
+        method: "POST",
+        body: body,
+        csrfToken: getCookie("csrftoken"),
+        label: `SmartTech Lesson #${lessonId || "Lab"}`,
+      });
+      return true;
+    }
+    return false;
   }
 
   runBtn.addEventListener("click", executeCurrentCode);
 
   resetSampleBtn.addEventListener("click", function () {
     editor.value = initialSample;
+    try {
+      localStorage.setItem(draftKey, initialSample);
+    } catch (_) {}
     editor.focus();
   });
 
   blankCodeBtn.addEventListener("click", function () {
-    editor.value = lang === "python" ? "# Write your Python code here\n" : "// Write your JavaScript code here\n";
+    const blank = lang === "python" ? "# Write your Python code here\n" : "// Write your JavaScript code here\n";
+    editor.value = blank;
+    try {
+      localStorage.setItem(draftKey, blank);
+    } catch (_) {}
     editor.focus();
   });
 
@@ -252,6 +342,20 @@ _buf.getvalue()
   if (submitBtn && submitUrl) {
     submitBtn.addEventListener("click", async function () {
       const latestOutput = await executeCurrentCode();
+      try {
+        localStorage.setItem(draftKey, editor.value);
+      } catch (_) {}
+
+      if (!navigator.onLine) {
+        const queued = await queueLessonProgress(editor.value, latestOutput);
+        banner.innerHTML = `<div class="alert alert-warning py-2 px-3 small mb-0">${
+          queued
+            ? "Offline: Code and output saved locally and queued to sync automatically when online."
+            : "Offline: Code saved in browser draft."
+        }</div>`;
+        return;
+      }
+
       try {
         const resp = await fetch(submitUrl, {
           method: "POST",
@@ -269,11 +373,21 @@ _buf.getvalue()
           banner.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">${data.error || "Could not save progress."}</div>`;
           return;
         }
+        if (data.passed) {
+          try {
+            localStorage.removeItem(draftKey);
+          } catch (_) {}
+        }
         const cls = data.passed ? "alert-success" : "alert-info";
         const heading = data.passed ? "Completed:" : "Saved:";
         banner.innerHTML = `<div class="alert ${cls} py-2 px-3 small mb-0"><strong>${heading}</strong> ${data.feedback} (${data.updated_at})</div>`;
       } catch (err) {
-        banner.innerHTML = `<div class="alert alert-warning py-2 px-3 small mb-0">Saved locally in browser (${err.message}).</div>`;
+        const queued = await queueLessonProgress(editor.value, latestOutput);
+        banner.innerHTML = `<div class="alert alert-warning py-2 px-3 small mb-0">${
+          queued
+            ? "Connection dropped: Progress queued in IndexedDB and will sync automatically on reconnect."
+            : `Saved locally in browser (${err.message}).`
+        }</div>`;
       }
     });
   }

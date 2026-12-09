@@ -4,25 +4,116 @@
 {% block title %}SmartTech Courses &amp; Code Sandbox{% endblock %}
 
 {% block content %}
-<div class="p-4 p-lg-5 rounded-4 mb-4 text-white"
-     style="background: linear-gradient(135deg, #123c8c 0%, #1976d2 70%, #e91e63 100%); border: 2px solid #ffd21f;">
+<style>
+  .sk-hub-hero {
+    background: linear-gradient(135deg, #123c8c 0%, #1976d2 62%, #e91e63 100%);
+    border: 2px solid #ffd21f;
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 28px rgba(18, 60, 140, 0.18);
+  }
+  .sk-hub-badge {
+    background: #ffd21f;
+    color: #123c8c;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: inline-block;
+  }
+  .sk-track-card {
+    background: #fffdf5;
+    border: 1.5px solid rgba(18, 60, 140, 0.14);
+    border-top: 4px solid #123c8c;
+    border-radius: 1.15rem;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .sk-track-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(18, 60, 140, 0.14);
+    border-color: rgba(25, 118, 210, 0.45);
+    border-top-color: #e91e63;
+  }
+  .sk-lang-pill {
+    background: #123c8c;
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.75rem;
+  }
+  .sk-price-tag {
+    color: #e91e63;
+    background: rgba(233, 30, 99, 0.08);
+    border: 1px solid rgba(233, 30, 99, 0.22);
+    border-radius: 999px;
+    padding: 0.22rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+  .sk-btn-primary {
+    background: #123c8c;
+    color: #ffffff;
+    border: 1.5px solid #123c8c;
+    border-radius: 0.65rem;
+  }
+  .sk-btn-primary:hover,
+  .sk-btn-primary:focus {
+    background: #1976d2;
+    border-color: #1976d2;
+    color: #ffffff;
+  }
+  .sk-btn-gold {
+    background: #ffd21f;
+    color: #123c8c;
+    border: 1.5px solid #eab308;
+    border-radius: 0.65rem;
+  }
+  .sk-btn-gold:hover,
+  .sk-btn-gold:focus {
+    background: #facc15;
+    border-color: #ca8a04;
+    color: #0f172a;
+  }
+  .sk-btn-light-brand {
+    background: #ffffff;
+    color: #123c8c;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 0.65rem;
+  }
+  .sk-btn-light-brand:hover,
+  .sk-btn-light-brand:focus {
+    background: #fffdf5;
+    color: #e91e63;
+  }
+</style>
+
+<div class="sk-hub-hero p-4 p-lg-5 mb-4 text-white">
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex align-items-center gap-3">
       <img src="{% static 'image/smarttech_logo.jpeg' %}"
            alt="SmartTech Logo"
-           width="64"
-           height="64"
+           width="68"
+           height="68"
            class="rounded-circle bg-white p-1"
-           style="object-fit: contain; border: 2.5px solid #ffd21f;">
+           style="object-fit: contain; border: 3px solid #ffd21f; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);">
       <div>
-        <span class="badge text-bg-warning text-dark fw-bold mb-1">STANDALONE CODING &amp; LABS</span>
+        <span class="sk-hub-badge mb-2">STANDALONE CODING &amp; LABS</span>
         <h1 class="h3 fw-bold mb-1">SmartTech Course &amp; Sandbox Hub</h1>
-        <p class="mb-0 small">Master JavaScript, Python, and structured coding drills for students, clubs, and partner schools.</p>
+        <p class="mb-0 small" style="color: rgba(255, 255, 255, 0.92);">
+          Master JavaScript, Python, and structured coding drills for students, clubs, and partner schools.
+        </p>
       </div>
     </div>
-    <div class="d-flex gap-2">
-      <a href="{% url 'smarttech:sandbox' %}?lang=javascript" class="btn st-gold-btn fw-bold">Open JS Runner</a>
-      <a href="{% url 'smarttech:sandbox' %}?lang=python" class="btn btn-light fw-bold" style="color: #123c8c;">Open Python Lab</a>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'smarttech:sandbox' %}?lang=javascript" class="btn sk-btn-gold st-gold-btn fw-bold px-3 py-2">
+        Open JS Runner
+      </a>
+      <a href="{% url 'smarttech:sandbox' %}?lang=python" class="btn sk-btn-light-brand fw-bold px-3 py-2">
+        Open Python Lab
+      </a>
     </div>
   </div>
 </div>
@@ -30,29 +121,28 @@
 <div class="row g-4">
   {% for track in tracks %}
     <div class="col-md-6">
-      <div class="card h-100 border-0 shadow-sm" style="border-radius: 1rem; background: #fffdf5;">
+      <div class="card sk-track-card h-100">
         <div class="card-body p-4 d-flex flex-column justify-content-between">
           <div>
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="badge" style="background: #123c8c;">{{ track.language_label }}</span>
-              <span class="fw-bold small" style="color: #e91e63;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="sk-lang-pill">{{ track.language_label }}</span>
+              <span class="sk-price-tag">
                 {% if track.price_ngn %}&#8358;{{ track.price_ngn }}{% else %}Free{% endif %}
               </span>
             </div>
-            <h2 class="h5 fw-bold" style="color: #123c8c;">{{ track.title }}</h2>
-            <p class="text-muted small">{{ track.summary }}</p>
+            <h2 class="h5 fw-bold mb-2" style="color: #123c8c;">{{ track.title }}</h2>
+            <p class="text-muted small mb-3">{{ track.summary }}</p>
           </div>
 
-          <div class="d-flex gap-2 pt-2">
+          <div class="d-flex flex-wrap gap-2 pt-3 border-top" style="border-color: rgba(18, 60, 140, 0.1) !important;">
             {% if track.slug and not using_fallback %}
               <a href="{% url 'smarttech:course_detail' slug=track.slug %}"
-                 class="btn btn-sm fw-bold text-white"
-                 style="background: #123c8c;">View Lessons</a>
+                 class="btn btn-sm sk-btn-primary fw-bold px-3">View Lessons</a>
               <a href="{% url 'smarttech:sandbox_track' slug=track.slug %}"
-                 class="btn btn-sm st-gold-btn fw-bold">Launch Sandbox</a>
+                 class="btn btn-sm sk-btn-gold st-gold-btn fw-bold px-3">Launch Sandbox</a>
             {% else %}
               <a href="{% url 'smarttech:sandbox' %}?lang={{ track.language }}"
-                 class="btn btn-sm st-gold-btn fw-bold">Launch Sandbox</a>
+                 class="btn btn-sm sk-btn-gold st-gold-btn fw-bold px-3">Launch Sandbox</a>
             {% endif %}
           </div>
         </div>
@@ -60,4 +150,16 @@
     </div>
   {% endfor %}
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted && window.skOfflineQueue && window.skOfflineQueue.flushQueue) {
+        window.skOfflineQueue.flushQueue();
+      }
+    });
+  })();
+</script>
 {% endblock %}

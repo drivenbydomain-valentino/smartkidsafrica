@@ -59,6 +59,16 @@
     font-size: 0.96rem;
     color: #ffd21f;
   }
+  .cbt-offline-bar {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #123c8c;
+  }
   .cbt-q-card {
     background: #ffffff;
     border: 1px solid #bfdbfe;
@@ -188,11 +198,17 @@
       </div>
     </div>
     {% if not attempt.is_submitted %}
-      <div class="cbt-timer-box">
-        Time Left: <span id="cbt-countdown">{{ paper.duration_minutes }}:00</span>
+      <div class="cbt-timer-box" id="cbt-timer-box">
+        Time Left: <span id="cbt-countdown">{{ paper.duration_minutes|default:60 }}:00</span>
       </div>
     {% endif %}
   </div>
+
+  {% if not attempt.is_submitted %}
+    <div id="cbt-offline-status" class="cbt-offline-bar">
+      Preparing offline exam cache &amp; persistent timer...
+    </div>
+  {% endif %}
 
   {% if attempt.is_submitted %}
     <div class="cbt-score-card">
@@ -205,7 +221,7 @@
         <p style="margin: 8px 0 0; color: #ffffff;"><strong>Study Tip:</strong> {{ attempt.ai_study_plan }}</p>
       {% endif %}
       <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px;">
-        <form method="post" action="{% url 'cbt:cbt_paper_start' paper.id %}" style="display:inline;">
+        <form method="post" action="{% url 'cbt:cbt_paper_start' paper.id %}" id="cbt-retake-form" style="display:inline;">
           {% csrf_token %}
           <input type="hidden" name="action" value="retake">
           <button type="submit" class="cbt-btn cbt-btn-light">Retake Paper</button>
@@ -235,7 +251,13 @@
       </div>
     {% endfor %}
   {% else %}
-    <form method="post" action="{% url 'cbt:cbt_paper_start' paper.id %}" id="cbt-exam-form">
+    <form
+      method="post"
+      action="{% url 'cbt:cbt_paper_start' paper.id %}"
+      id="cbt-exam-form"
+      data-offline-queue="true"
+      data-queue-label="CBT Paper: {{ paper.title|escapejs }}"
+    >
       {% csrf_token %}
 
       {% for row in question_rows %}
@@ -250,6 +272,8 @@
                   type="radio"
                   name="question_{{ row.question.id }}"
                   value="{{ letter }}"
+                  data-question-id="{{ row.question.id }}"
+                  data-option-key="{{ letter }}"
                   {% if row.chosen_option == letter %}checked{% endif %}
                 >
                 <span><strong>{{ letter }}.</strong> {{ text }}</span>
@@ -266,22 +290,47 @@
         </div>
 
         <div style="display: flex; gap: 10px;">
-          <button type="submit" name="action" value="save" class="cbt-btn cbt-btn-light">Save Draft</button>
-          <button type="submit" name="action" value="submit" class="cbt-btn cbt-btn-magenta">Submit Test</button>
+          <button type="submit" name="action" value="save" id="cbt-save-btn" class="cbt-btn cbt-btn-light">Save Draft</button>
+          <button type="submit" name="action" value="submit" id="cbt-submit-btn" data-cbt-submit="true" class="cbt-btn cbt-btn-magenta">Submit Test</button>
         </div>
       </div>
     </form>
   {% endif %}
 </div>
 
-{% if not attempt.is_submitted %}
 <script>
   (function () {
+    const paperId = {{ paper.id }};
+    const isSubmitted = {{ attempt.is_submitted|yesno:"true,false" }};
+
+    if (isSubmitted) {
+      if (window.skCBTTimer && window.skCBTTimer.clearTimerRecord) {
+        window.skCBTTimer.clearTimerRecord(paperId);
+      }
+      if (window.skCBTExamOffline && window.skCBTExamOffline.clearExamPack) {
+        window.skCBTExamOffline.clearExamPack(paperId);
+      }
+      const retakeForm = document.getElementById("cbt-retake-form");
+      if (retakeForm) {
+        retakeForm.addEventListener("submit", async function () {
+          if (window.skCBTTimer && window.skCBTTimer.clearTimerRecord) {
+            await window.skCBTTimer.clearTimerRecord(paperId);
+          }
+          if (window.skCBTExamOffline && window.skCBTExamOffline.clearExamPack) {
+            await window.skCBTExamOffline.clearExamPack(paperId);
+          }
+        });
+      }
+      return;
+    }
+
     const slides = Array.from(document.querySelectorAll(".cbt-question-slide"));
     const prevBtn = document.getElementById("cbt-prev-btn");
     const nextBtn = document.getElementById("cbt-next-btn");
     const form = document.getElementById("cbt-exam-form");
     const timerEl = document.getElementById("cbt-countdown");
+    const timerBox = document.getElementById("cbt-timer-box");
+    const statusEl = document.getElementById("cbt-offline-status");
     let currentIndex = 0;
 
     function updateSlideView() {
@@ -312,30 +361,86 @@
 
     updateSlideView();
 
-    if (timerEl) {
-      let totalSeconds = Math.max(60, ({{ paper.duration_minutes|default:60 }}) * 60);
-      const tick = () => {
-        const mins = Math.floor(totalSeconds / 60);
-        const secs = totalSeconds % 60;
-        timerEl.textContent = `${mins}:${secs < 10 ? "0" : ""}${secs}`;
-        if (totalSeconds <= 0) {
-          clearInterval(intervalId);
-          if (form) {
-            const submitInput = document.createElement("input");
-            submitInput.type = "hidden";
-            submitInput.name = "action";
-            submitInput.value = "submit";
-            form.appendChild(submitInput);
-            form.submit();
-          }
-          return;
+    document.querySelectorAll('input[type="radio"][data-question-id]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (window.skCBTExamOffline && window.skCBTExamOffline.selectCBTAnswer) {
+          window.skCBTExamOffline.selectCBTAnswer(
+            paperId,
+            radio.dataset.questionId,
+            radio.dataset.optionKey || radio.value
+          );
         }
-        totalSeconds -= 1;
-      };
-      tick();
-      const intervalId = setInterval(tick, 1000);
+      });
+    });
+
+    if (form) {
+      form.addEventListener("submit", async function (event) {
+        const submitter = event.submitter;
+        const isSubmitAction =
+          (submitter && submitter.value === "submit") ||
+          Boolean(form.querySelector('input[name="action"][value="submit"]'));
+        if (isSubmitAction) {
+          if (window.skCBTTimer && window.skCBTTimer.clearTimerRecord) {
+            await window.skCBTTimer.clearTimerRecord(paperId);
+          }
+          if (window.skCBTExamOffline && window.skCBTExamOffline.clearExamPack) {
+            await window.skCBTExamOffline.clearExamPack(paperId);
+          }
+        }
+      });
     }
+
+    document.addEventListener("DOMContentLoaded", async function () {
+      const pack = window.skCBTExamOffline
+        ? await window.skCBTExamOffline.prefetchCBTExam(paperId)
+        : null;
+
+      if (pack && pack.saved_answers) {
+        Object.entries(pack.saved_answers).forEach(([qId, optKey]) => {
+          const input = document.querySelector(
+            `input[type="radio"][data-question-id="${qId}"][data-option-key="${optKey}"]`
+          );
+          if (input) input.checked = true;
+        });
+      }
+
+      if (statusEl) {
+        statusEl.textContent = pack
+          ? `Offline ready: ${pack.questions.length} questions cached. Timer & answers persist across reloads.`
+          : "Offline mode: using local page state. Timer & answers persist across reloads.";
+      }
+
+      if (window.skCBTTimer && window.skCBTTimer.startCBTTimer) {
+        await window.skCBTTimer.startCBTTimer(paperId, {
+          remainingSeconds: pack ? pack.remaining_seconds : undefined,
+          durationMinutes: pack ? pack.duration_minutes : {{ paper.duration_minutes|default:60 }},
+          onTick: function (secondsLeft, formatted) {
+            if (timerEl) timerEl.textContent = formatted;
+            if (timerBox && secondsLeft <= 120) {
+              timerBox.style.background = "#e91e63";
+              timerBox.style.color = "#ffffff";
+            }
+          },
+          onExpire: async function () {
+            document
+              .querySelectorAll("#cbt-exam-form input, #cbt-exam-form button")
+              .forEach((el) => {
+                el.disabled = true;
+              });
+            if (window.skCBTExamOffline && window.skCBTExamOffline.submitCBTExamOfflineSafe) {
+              await window.skCBTExamOffline.submitCBTExamOfflineSafe(paperId);
+            } else if (form) {
+              const submitInput = document.createElement("input");
+              submitInput.type = "hidden";
+              submitInput.name = "action";
+              submitInput.value = "submit";
+              form.appendChild(submitInput);
+              form.submit();
+            }
+          }
+        });
+      }
+    });
   })();
 </script>
-{% endif %}
 {% endblock %}

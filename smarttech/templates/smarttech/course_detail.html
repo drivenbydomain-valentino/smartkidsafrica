@@ -19,7 +19,13 @@
       {% if enrolled %}
         <span class="badge text-bg-success px-3 py-2">Subscribed — Full Access &amp; Projects Unlocked</span>
       {% else %}
-        <form method="post" action="{% url 'smarttech:enroll_track' slug=track.slug %}" class="d-inline">
+        <form
+          method="post"
+          action="{% url 'smarttech:enroll_track' slug=track.slug %}"
+          class="d-inline"
+          data-offline-queue="true"
+          data-queue-label="SmartTech Enroll (₦): {{ track.title|escapejs }}"
+        >
           {% csrf_token %}
           <button type="submit" class="btn st-gold-btn fw-bold">Subscribe &amp; Unlock All Lessons</button>
         </form>
@@ -56,7 +62,13 @@
             Open in Sandbox
           </a>
         {% else %}
-          <form method="post" action="{% url 'smarttech:enroll_track' slug=track.slug %}" class="d-inline">
+          <form
+            method="post"
+            action="{% url 'smarttech:enroll_track' slug=track.slug %}"
+            class="d-inline"
+            data-offline-queue="true"
+            data-queue-label="SmartTech Unlock (₦): {{ track.title|escapejs }}"
+          >
             {% csrf_token %}
             <button type="submit" class="btn btn-sm st-gold-btn fw-bold">Subscribe to Unlock</button>
           </form>

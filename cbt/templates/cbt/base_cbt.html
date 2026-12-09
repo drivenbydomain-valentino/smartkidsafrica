@@ -6,6 +6,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="{% static 'image/smartcbt.jpeg' %}" />
+  <link rel="apple-touch-icon" sizes="192x192" href="{% static 'image/icon-192.png' %}" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SmartCBT" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#123c8c" />
   <title>{% block title %}SmartCBT Practice{% endblock %}</title>
@@ -110,6 +114,7 @@
       font-weight: 700;
       letter-spacing: 0.03em;
       line-height: 1.1;
+      display: inline-block;
       text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
     }
     #skTopBar .sk-links {
@@ -293,12 +298,23 @@
       color: #ffd21f !important;
     }
 
-    @media (max-width: 1120px) {
+    @media (min-width: 1121px) {
       #skTopBar .sk-links {
-        display: none;
+        display: flex !important;
       }
       #skTopBar .sk-menu-toggle {
-        display: inline-flex;
+        display: none !important;
+      }
+      #skMobileNavDrawer {
+        display: none !important;
+      }
+    }
+    @media (max-width: 1120px) {
+      #skTopBar .sk-links {
+        display: none !important;
+      }
+      #skTopBar .sk-menu-toggle {
+        display: inline-flex !important;
       }
     }
     @media (max-width: 768px) {
@@ -307,14 +323,14 @@
         gap: 6px;
       }
       #skTopBar .sk-brand-title {
-        display: none;
+        display: none !important;
       }
       #skTopBar .sk-logo {
         width: 44px;
         height: 44px;
       }
       #skTopBar .sk-search-form {
-        display: none;
+        display: none !important;
       }
       #skTopBar .sk-profile-chip {
         max-width: 96px;
@@ -323,6 +339,14 @@
       #skTopBar .sk-logout-btn {
         padding: 0 8px;
         font-size: 0.72rem;
+      }
+    }
+    @media (min-width: 769px) {
+      #skTopBar .sk-brand-title {
+        display: inline-block !important;
+      }
+      #skTopBar .sk-search-form {
+        display: inline-flex !important;
       }
     }
 
@@ -594,8 +618,34 @@
     </div>
   </footer>
 
+  <button
+    type="button"
+    id="skInstallAppBtn"
+    hidden
+    class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full text-xs font-extrabold shadow-lg border-2 cursor-pointer"
+    style="background: #123c8c; color: #ffd21f; border-color: #ffd21f;"
+  >
+    Install SmartKids App
+  </button>
+
   <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/offline_queue.js' %}"></script>
+  <script src="{% static 'js/cbt_offline_exam.js' %}"></script>
   <script>
+    function skSyncCBTViewport() {
+      const drawer = document.getElementById('skMobileNavDrawer');
+      const btn = document.getElementById('skMenuToggleBtn');
+      const bar = document.getElementById('skTopBar');
+
+      if (window.innerWidth > 1120) {
+        if (drawer) drawer.classList.remove('is-open');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+      if (bar) {
+        void bar.offsetWidth;
+      }
+    }
+
     function skToggleMobileNav() {
       const drawer = document.getElementById('skMobileNavDrawer');
       const btn = document.getElementById('skMenuToggleBtn');
@@ -604,15 +654,62 @@
       if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
+    window.addEventListener('resize', skSyncCBTViewport, { passive: true });
+    window.addEventListener('orientationchange', skSyncCBTViewport, { passive: true });
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        const drawer = document.getElementById('skMobileNavDrawer');
+        if (drawer) drawer.classList.remove('is-open');
+      }
+      skSyncCBTViewport();
+    });
+    document.addEventListener('DOMContentLoaded', skSyncCBTViewport);
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker
-          .register('/sw.js', { scope: '/cbt/' })
+          .register('/sw.js', { scope: '/' })
+          .then(function (reg) {
+            window.addEventListener('online', function () {
+              reg.update();
+            });
+          })
           .catch(function (err) {
-            console.warn('CBT ServiceWorker registration failed:', err);
+            console.warn('SmartKids ServiceWorker registration failed:', err);
           });
       });
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
     }
+
+    let skDeferredPrompt = null;
+    const skInstallBtn = document.getElementById('skInstallAppBtn');
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      skDeferredPrompt = e;
+      if (skInstallBtn) skInstallBtn.hidden = false;
+    });
+
+    if (skInstallBtn) {
+      skInstallBtn.addEventListener('click', async function () {
+        if (!skDeferredPrompt) return;
+        skDeferredPrompt.prompt();
+        await skDeferredPrompt.userChoice;
+        skDeferredPrompt = null;
+        skInstallBtn.hidden = true;
+      });
+    }
+
+    window.addEventListener('appinstalled', function () {
+      if (skInstallBtn) skInstallBtn.hidden = true;
+    });
   </script>
   {% block extra_scripts %}{% endblock %}
 </body>

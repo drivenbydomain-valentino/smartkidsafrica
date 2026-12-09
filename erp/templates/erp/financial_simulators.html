@@ -1,9 +1,17 @@
-﻿{% load static %}
+﻿
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="{% static 'image/smartkids_logo.jpeg' %}">
+  <link rel="apple-touch-icon" sizes="192x192" href="{% static 'image/icon-192.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SmartKids ERP">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#123c8c">
   <title>Financial Simulators &amp; Business Classes — SmartKids ERP</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
@@ -416,9 +424,9 @@
               </div>
               <pre id="readinessSummaryText" class="small bg-light p-3 rounded border mb-0" style="white-space: pre-wrap;">SmartKids Financial Readiness Report (NGN)
 Quadrant: E | Month: 1 | Readiness Score: 75/100
-Cash Balance: ₦250,000 | Runway: 2.1 months | Passive Coverage: 12.5%
-Monthly Inflow: ₦180,000 | Monthly Outflow: ₦120,000 | Passive Income: ₦15,000
-Unit Margin: ₦1,000 (40.0%) | Break-Even: 60 units (₦150,000)</pre>
+Cash Balance: &#8358;250,000 | Runway: 2.1 months | Passive Coverage: 12.5%
+Monthly Inflow: &#8358;180,000 | Monthly Outflow: &#8358;120,000 | Passive Income: &#8358;15,000
+Unit Margin: &#8358;1,000 (40.0%) | Break-Even: 60 units (&#8358;150,000)</pre>
               <div id="copyReadinessStatus" class="small text-success mt-2" style="min-height: 1.25rem;"></div>
             </div>
           {% endif %}
@@ -445,9 +453,16 @@ Unit Margin: ₦1,000 (40.0%) | Break-Even: 60 units (₦150,000)</pre>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/offline_queue.js' %}"></script>
   <script>
   (function () {
     const fmtNgn = (num) => "₦" + Math.round(Number(num) || 0).toLocaleString("en-NG");
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+      });
+    }
 
     const incomeEl = document.getElementById("budgetIncomeInput");
     const needsEl = document.getElementById("needsOut");
@@ -455,6 +470,7 @@ Unit Margin: ₦1,000 (40.0%) | Break-Even: 60 units (₦150,000)</pre>
     const savingsEl = document.getElementById("savingsOut");
 
     function updateBudget() {
+      if (!incomeEl || !needsEl || !wantsEl || !savingsEl) return;
       const income = Math.max(0, parseFloat(incomeEl.value) || 0);
       needsEl.textContent = fmtNgn(income * 0.5);
       wantsEl.textContent = fmtNgn(income * 0.3);
@@ -472,6 +488,7 @@ Unit Margin: ₦1,000 (40.0%) | Break-Even: 60 units (₦150,000)</pre>
     const balanceOut = document.getElementById("compoundBalanceOut");
 
     function updateCompound() {
+      if (!depositEl || !rateEl || !yearsEl || !contribOut || !balanceOut) return;
       const pmt = Math.max(0, parseFloat(depositEl.value) || 0);
       const annualPct = Math.max(0, parseFloat(rateEl.value) || 0);
       const years = Math.max(1, Math.min(30, parseInt(yearsEl.value, 10) || 1));
@@ -589,22 +606,20 @@ Unit Margin: ₦1,000 (40.0%) | Break-Even: 60 units (₦150,000)</pre>
       refreshReadinessSummary();
     }
     if (advCost && advPrice) {
-      advCost.addEventListener("input", updateMargin);
-      advPrice.addEventListener("input", updateMargin);
+      [advCost, advPrice].forEach((el) => el.addEventListener("input", updateMargin));
       updateMargin();
     }
 
     function updateCashflow() {
       if (!cfOpening || !cfInflow || !cfOutflow || !cfNetOut || !cfClosingOut) return;
-      const opening = Math.max(0, parseFloat(cfOpening.value) || 0);
+      const opening = parseFloat(cfOpening.value) || 0;
       const inflow = Math.max(0, parseFloat(cfInflow.value) || 0);
       const outflow = Math.max(0, parseFloat(cfOutflow.value) || 0);
-      const netFlow = inflow - outflow;
-      const closing = opening + netFlow;
-      const sign = netFlow >= 0 ? "+" : "-";
-      cfNetOut.textContent = `Net Cashflow: ${sign}${fmtNgn(Math.abs(netFlow))}`;
-      cfNetOut.style.color = netFlow >= 0 ? "#1976d2" : "#e91e63";
+      const net = inflow - outflow;
+      const closing = opening + net;
+      cfNetOut.textContent = `Net Cashflow: ${net >= 0 ? "+" : "-"}${fmtNgn(Math.abs(net))}`;
       cfClosingOut.textContent = `Closing Cash: ${closing < 0 ? "-" : ""}${fmtNgn(Math.abs(closing))}`;
+      refreshReadinessSummary();
     }
     if (cfOpening && cfInflow && cfOutflow) {
       [cfOpening, cfInflow, cfOutflow].forEach((el) => el.addEventListener("input", updateCashflow));
@@ -612,242 +627,244 @@ Unit Margin: ₦1,000 (40.0%) | Break-Even: 60 units (₦150,000)</pre>
     }
 
     function updateBreakEven() {
-      if (!beFixed || !beVarCost || !bePrice || !beUnitsOut || !beTargetOut || !beRevenueOut) return;
+      if (!beFixed || !beTargetProfit || !beVarCost || !bePrice || !beUnitsOut || !beTargetOut || !beRevenueOut) return;
       const fixedCost = Math.max(0, parseFloat(beFixed.value) || 0);
-      const targetProfit = Math.max(0, parseFloat(beTargetProfit ? beTargetProfit.value : 0) || 0);
+      const targetProfit = Math.max(0, parseFloat(beTargetProfit.value) || 0);
       const varCost = Math.max(0, parseFloat(beVarCost.value) || 0);
-      const unitPrice = Math.max(0, parseFloat(bePrice.value) || 0);
-      const contribution = unitPrice - varCost;
+      const price = Math.max(0, parseFloat(bePrice.value) || 0);
+      const contrib = price - varCost;
 
-      if (contribution <= 0) {
-        beUnitsOut.textContent = "Break-Even: Price must exceed unit cost";
+      beRevenueOut.textContent = `Contribution/Unit: ${fmtNgn(contrib)}`;
+      if (contrib > 0) {
+        const beUnits = Math.ceil(fixedCost / contrib);
+        const targetUnits = Math.ceil((fixedCost + targetProfit) / contrib);
+        beUnitsOut.textContent = `Break-Even: ${beUnits.toLocaleString("en-NG")} units (${fmtNgn(beUnits * price)})`;
+        beTargetOut.textContent = `For Target Profit: ${targetUnits.toLocaleString("en-NG")} units (${fmtNgn(targetUnits * price)})`;
+      } else {
+        beUnitsOut.textContent = "Break-Even: N/A (Price must exceed unit cost)";
         beTargetOut.textContent = "For Target Profit: N/A";
-        beRevenueOut.textContent = "Contribution/Unit: ₦0 (Negative or zero margin)";
-        refreshReadinessSummary();
-        return;
       }
-
-      const breakEvenUnits = Math.ceil(fixedCost / contribution);
-      const breakEvenSales = breakEvenUnits * unitPrice;
-
-      const targetUnits = Math.ceil((fixedCost + targetProfit) / contribution);
-      const targetSales = targetUnits * unitPrice;
-
-      beUnitsOut.textContent = `Break-Even: ${breakEvenUnits.toLocaleString("en-NG")} units (${fmtNgn(breakEvenSales)})`;
-      beTargetOut.textContent = `For ${fmtNgn(targetProfit)} Profit: ${targetUnits.toLocaleString("en-NG")} units (${fmtNgn(targetSales)})`;
-      beRevenueOut.textContent = `Contribution/Unit: ${fmtNgn(contribution)}`;
       refreshReadinessSummary();
     }
-    if (beFixed && beVarCost && bePrice) {
-      [beFixed, beTargetProfit, beVarCost, bePrice].filter(Boolean).forEach((el) => {
-        el.addEventListener("input", updateBreakEven);
-      });
+    if (beFixed && beTargetProfit && beVarCost && bePrice) {
+      [beFixed, beTargetProfit, beVarCost, bePrice].forEach((el) => el.addEventListener("input", updateBreakEven));
       updateBreakEven();
     }
 
-    function renderQuadrantMetrics() {
-      if (!cqCash || !cqOutflow || !cqPassive) return;
+    function updateQuadrantMetrics() {
+      if (!cqQuadrant || !cqCash || !cqInflow || !cqOutflow || !cqPassive) return;
       const cash = parseFloat(cqCash.value) || 0;
       const outflow = Math.max(1, parseFloat(cqOutflow.value) || 1);
       const passive = Math.max(0, parseFloat(cqPassive.value) || 0);
-
-      const runwayMonths = cash > 0 ? (cash / outflow).toFixed(1) : "0.0";
-      const coveragePct = ((passive / outflow) * 100).toFixed(1);
+      const runway = cash > 0 ? (cash / outflow).toFixed(1) : "0.0";
+      const coverage = ((passive / outflow) * 100).toFixed(1);
 
       if (cqMonthOut) cqMonthOut.textContent = String(cqMonth);
       if (cqScoreOut) cqScoreOut.textContent = String(Math.max(0, Math.min(100, Math.round(cqScore))));
       if (cqProjectedCashOut) {
-        cqProjectedCashOut.textContent = (cash < 0 ? "-" : "") + fmtNgn(Math.abs(cash));
+        cqProjectedCashOut.textContent = `${cash < 0 ? "-" : ""}${fmtNgn(Math.abs(cash))}`;
       }
-      if (cqRunwayOut) cqRunwayOut.textContent = `${runwayMonths} months`;
-      if (cqCoverageOut) cqCoverageOut.textContent = `${coveragePct}%`;
+      if (cqRunwayOut) cqRunwayOut.textContent = `${runway} months`;
+      if (cqCoverageOut) cqCoverageOut.textContent = `${coverage}%`;
       refreshReadinessSummary();
     }
 
-    function applyQuadrantPreset() {
-      if (!cqQuadrant) return;
-      const preset = QUADRANT_PRESETS[cqQuadrant.value] || QUADRANT_PRESETS.E;
-      cqCash.value = preset.cash;
-      cqInflow.value = preset.inflow;
-      cqOutflow.value = preset.outflow;
-      cqPassive.value = preset.passive;
-      cqMonth = 1;
-      cqScore = preset.score;
-      renderQuadrantMetrics();
-      if (cqEventLog) {
-        cqEventLog.textContent = `Loaded Quadrant ${cqQuadrant.value} preset. Click Advance 1 Month to run turn 1.`;
-      }
-    }
-
     function pickShock(mode) {
-      const shocks = [
+      if (mode === "fuel") return { label: "Fuel & Logistics Spike", delta: -25000 };
+      if (mode === "delay") return { label: "Delayed Customer Payment", delta: -40000 };
+      if (mode === "repair") return { label: "Equipment / Device Repair", delta: -35000 };
+      if (mode === "none") return { label: "No Shock", delta: 0 };
+      const pool = [
+        { label: "No Shock", delta: 0 },
         { label: "Fuel & Logistics Spike", delta: -25000 },
         { label: "Delayed Customer Payment", delta: -40000 },
         { label: "Equipment / Device Repair", delta: -35000 },
-        { label: "Steady Operating Month", delta: 0 },
       ];
-      if (mode === "fuel") return shocks[0];
-      if (mode === "delay") return shocks[1];
-      if (mode === "repair") return shocks[2];
-      if (mode === "none") return shocks[3];
-      return shocks[Math.floor(Math.random() * shocks.length)];
+      return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    function advanceQuadrantMonth() {
-      if (!cqCash || !cqInflow || !cqOutflow || !cqPassive || !cqShockMode) return;
-      const currentCash = parseFloat(cqCash.value) || 0;
-      const inflow = Math.max(0, parseFloat(cqInflow.value) || 0);
-      const outflow = Math.max(0, parseFloat(cqOutflow.value) || 0);
-      const passive = Math.max(0, parseFloat(cqPassive.value) || 0);
-      const shock = pickShock(cqShockMode.value);
+    if (cqQuadrant && cqCash && cqInflow && cqOutflow && cqPassive) {
+      cqQuadrant.addEventListener("change", function () {
+        const preset = QUADRANT_PRESETS[cqQuadrant.value];
+        if (preset) {
+          cqCash.value = String(preset.cash);
+          cqInflow.value = String(preset.inflow);
+          cqOutflow.value = String(preset.outflow);
+          cqPassive.value = String(preset.passive);
+          cqMonth = 1;
+          cqScore = preset.score;
+        }
+        updateQuadrantMetrics();
+      });
 
-      const nextCash = currentCash + inflow + passive - outflow + shock.delta;
-      cqCash.value = Math.round(nextCash);
-      cqMonth += 1;
+      [cqCash, cqInflow, cqOutflow, cqPassive].forEach((el) => {
+        el.addEventListener("input", updateQuadrantMetrics);
+      });
 
-      if (nextCash >= outflow * 2) {
-        cqScore = Math.min(100, cqScore + 4);
-      } else if (nextCash < 0) {
-        cqScore = Math.max(0, cqScore - 10);
-      } else {
-        cqScore = Math.max(0, cqScore - 2);
+      if (cqNextMonthBtn) {
+        cqNextMonthBtn.addEventListener("click", function () {
+          const cash = parseFloat(cqCash.value) || 0;
+          const inflow = Math.max(0, parseFloat(cqInflow.value) || 0);
+          const outflow = Math.max(0, parseFloat(cqOutflow.value) || 0);
+          const passive = Math.max(0, parseFloat(cqPassive.value) || 0);
+          const shock = pickShock(cqShockMode ? cqShockMode.value : "auto");
+
+          const netBeforeShock = inflow + passive - outflow;
+          const nextCash = cash + netBeforeShock + shock.delta;
+          cqMonth += 1;
+          if (nextCash >= outflow * 2) {
+            cqScore = Math.min(100, cqScore + 3);
+          } else if (nextCash < 0) {
+            cqScore = Math.max(0, cqScore - 8);
+          } else if (shock.delta < 0) {
+            cqScore = Math.max(0, cqScore - 2);
+          }
+
+          cqCash.value = String(Math.round(nextCash));
+          updateQuadrantMetrics();
+
+          if (cqEventLog) {
+            const shockText = shock.delta < 0
+              ? `${shock.label} (${fmtNgn(shock.delta)})`
+              : "No cash shock";
+            cqEventLog.textContent = `Month ${cqMonth - 1} -> ${cqMonth}: Net ${netBeforeShock >= 0 ? "+" : "-"}${fmtNgn(Math.abs(netBeforeShock))} | ${shockText} | Cash: ${nextCash < 0 ? "-" : ""}${fmtNgn(Math.abs(nextCash))}.`;
+          }
+        });
       }
 
-      renderQuadrantMetrics();
-      if (cqEventLog) {
-        const shockText = shock.delta < 0 ? `${shock.label} (${fmtNgn(shock.delta)})` : "No cash shock";
-        cqEventLog.textContent = `Month ${cqMonth - 1} closed: +${fmtNgn(inflow + passive)} inflows, -${fmtNgn(outflow)} outflow, ${shockText}. New cash: ${fmtNgn(nextCash)}.`;
+      if (cqResetBtn) {
+        cqResetBtn.addEventListener("click", function () {
+          const preset = QUADRANT_PRESETS[cqQuadrant.value] || QUADRANT_PRESETS.E;
+          cqCash.value = String(preset.cash);
+          cqInflow.value = String(preset.inflow);
+          cqOutflow.value = String(preset.outflow);
+          cqPassive.value = String(preset.passive);
+          cqMonth = 1;
+          cqScore = preset.score;
+          updateQuadrantMetrics();
+          if (cqEventLog) {
+            cqEventLog.innerHTML = 'Reset to Month 1. Select a quadrant and click <strong>Advance 1 Month</strong> to simulate cashflow and shocks.';
+          }
+        });
       }
+
+      updateQuadrantMetrics();
     }
 
-    function applyScenarioPreset(cfg) {
+    function applyScenario(label, cfg) {
       if (incomeEl) {
-        incomeEl.value = cfg.budgetIncome;
+        incomeEl.value = String(cfg.budgetIncome);
         updateBudget();
       }
       if (depositEl && rateEl && yearsEl) {
-        depositEl.value = cfg.monthlySave;
-        rateEl.value = cfg.annualRate;
-        yearsEl.value = cfg.years;
+        depositEl.value = String(cfg.monthlySave);
+        rateEl.value = String(cfg.rate);
+        yearsEl.value = String(cfg.years);
         updateCompound();
       }
       if (advCost && advPrice) {
-        advCost.value = cfg.unitCost;
-        advPrice.value = cfg.sellPrice;
+        advCost.value = String(cfg.cost);
+        advPrice.value = String(cfg.price);
         updateMargin();
       }
       if (cfOpening && cfInflow && cfOutflow) {
-        cfOpening.value = cfg.cfOpen;
-        cfInflow.value = cfg.cfInflow;
-        cfOutflow.value = cfg.cfOutflow;
+        cfOpening.value = String(cfg.cfOpen);
+        cfInflow.value = String(cfg.cfIn);
+        cfOutflow.value = String(cfg.cfOut);
         updateCashflow();
       }
       if (beFixed && beTargetProfit && beVarCost && bePrice) {
-        beFixed.value = cfg.beFixed;
-        beTargetProfit.value = cfg.beTargetProfit;
-        beVarCost.value = cfg.unitCost;
-        bePrice.value = cfg.sellPrice;
+        beFixed.value = String(cfg.beFixed);
+        beTargetProfit.value = String(cfg.beTarget);
+        beVarCost.value = String(cfg.cost);
+        bePrice.value = String(cfg.price);
         updateBreakEven();
       }
       if (cqQuadrant && cqCash && cqInflow && cqOutflow && cqPassive) {
         cqQuadrant.value = cfg.quadrant;
-        cqCash.value = cfg.cqCash;
-        cqInflow.value = cfg.cqInflow;
-        cqOutflow.value = cfg.cqOutflow;
-        cqPassive.value = cfg.cqPassive;
+        cqCash.value = String(cfg.cqCash);
+        cqInflow.value = String(cfg.cqIn);
+        cqOutflow.value = String(cfg.cqOut);
+        cqPassive.value = String(cfg.cqPassive);
         cqMonth = 1;
         cqScore = cfg.cqScore;
-        renderQuadrantMetrics();
-        if (cqEventLog) {
-          cqEventLog.textContent = `Loaded ${cfg.label} preset (Quadrant ${cfg.quadrant}). Click Advance 1 Month to simulate.`;
-        }
+        updateQuadrantMetrics();
       }
       if (presetStatusLabel) {
-        presetStatusLabel.textContent = `Active preset: ${cfg.label}`;
+        presetStatusLabel.textContent = `Loaded: ${label}`;
       }
     }
 
-    const SCENARIO_PRESETS = {
-      student: {
-        label: "Student Allowance & Hustle (₦45,000)",
-        budgetIncome: 45000,
-        monthlySave: 5000,
-        annualRate: 10,
-        years: 2,
-        unitCost: 800,
-        sellPrice: 1500,
-        cfOpen: 25000,
-        cfInflow: 45000,
-        cfOutflow: 32000,
-        beFixed: 15000,
-        beTargetProfit: 25000,
-        quadrant: "S",
-        cqCash: 45000,
-        cqInflow: 45000,
-        cqOutflow: 30000,
-        cqPassive: 2000,
-        cqScore: 70,
-      },
-      sme: {
-        label: "Retail / Food SME Shop (₦350,000)",
-        budgetIncome: 350000,
-        monthlySave: 40000,
-        annualRate: 14,
-        years: 3,
-        unitCost: 1800,
-        sellPrice: 3000,
-        cfOpen: 220000,
-        cfInflow: 350000,
-        cfOutflow: 245000,
-        beFixed: 90000,
-        beTargetProfit: 150000,
-        quadrant: "B",
-        cqCash: 350000,
-        cqInflow: 350000,
-        cqOutflow: 245000,
-        cqPassive: 15000,
-        cqScore: 74,
-      },
-      growth_sme: {
-        label: "Scaling SME & Cash Reserve (₦850,000)",
-        budgetIncome: 850000,
-        monthlySave: 100000,
-        annualRate: 15,
-        years: 5,
-        unitCost: 3500,
-        sellPrice: 6000,
-        cfOpen: 650000,
-        cfInflow: 850000,
-        cfOutflow: 560000,
-        beFixed: 200000,
-        beTargetProfit: 350000,
-        quadrant: "I",
-        cqCash: 850000,
-        cqInflow: 450000,
-        cqOutflow: 380000,
-        cqPassive: 190000,
-        cqScore: 83,
-      },
-    };
-
     if (presetStudentBtn) {
-      presetStudentBtn.addEventListener("click", () => applyScenarioPreset(SCENARIO_PRESETS.student));
-    }
-    if (presetSmeBtn) {
-      presetSmeBtn.addEventListener("click", () => applyScenarioPreset(SCENARIO_PRESETS.sme));
-    }
-    if (presetGrowthSmeBtn) {
-      presetGrowthSmeBtn.addEventListener("click", () => applyScenarioPreset(SCENARIO_PRESETS.growth_sme));
+      presetStudentBtn.addEventListener("click", function () {
+        applyScenario("Student Allowance & Hustle (₦45,000)", {
+          budgetIncome: 45000,
+          monthlySave: 5000,
+          rate: 10,
+          years: 2,
+          cost: 500,
+          price: 900,
+          cfOpen: 25000,
+          cfIn: 45000,
+          cfOut: 32000,
+          beFixed: 10000,
+          beTarget: 15000,
+          quadrant: "S",
+          cqCash: 45000,
+          cqIn: 45000,
+          cqOut: 32000,
+          cqPassive: 2000,
+          cqScore: 66,
+        });
+      });
     }
 
-    if (cqQuadrant && cqNextMonthBtn && cqResetBtn) {
-      cqQuadrant.addEventListener("change", applyQuadrantPreset);
-      [cqCash, cqInflow, cqOutflow, cqPassive].forEach((el) => {
-        if (el) el.addEventListener("input", renderQuadrantMetrics);
+    if (presetSmeBtn) {
+      presetSmeBtn.addEventListener("click", function () {
+        applyScenario("Retail / Food SME Shop (₦350,000)", {
+          budgetIncome: 350000,
+          monthlySave: 45000,
+          rate: 14,
+          years: 3,
+          cost: 1500,
+          price: 2500,
+          cfOpen: 150000,
+          cfIn: 350000,
+          cfOut: 245000,
+          beFixed: 60000,
+          beTarget: 90000,
+          quadrant: "B",
+          cqCash: 350000,
+          cqIn: 350000,
+          cqOut: 245000,
+          cqPassive: 15000,
+          cqScore: 74,
+        });
       });
-      cqNextMonthBtn.addEventListener("click", advanceQuadrantMonth);
-      cqResetBtn.addEventListener("click", applyQuadrantPreset);
-      renderQuadrantMetrics();
+    }
+
+    if (presetGrowthSmeBtn) {
+      presetGrowthSmeBtn.addEventListener("click", function () {
+        applyScenario("Scaling SME & Cash Reserve (₦850,000)", {
+          budgetIncome: 850000,
+          monthlySave: 120000,
+          rate: 15,
+          years: 5,
+          cost: 3200,
+          price: 5500,
+          cfOpen: 450000,
+          cfIn: 850000,
+          cfOut: 560000,
+          beFixed: 140000,
+          beTarget: 220000,
+          quadrant: "I",
+          cqCash: 850000,
+          cqIn: 300000,
+          cqOut: 420000,
+          cqPassive: 210000,
+          cqScore: 84,
+        });
+      });
     }
 
     if (copyReadinessBtn && readinessSummaryText) {
@@ -857,16 +874,16 @@ Unit Margin: ₦1,000 (40.0%) | Break-Even: 60 units (₦150,000)</pre>
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
           } else {
-            const area = document.createElement("textarea");
-            area.value = text;
-            document.body.appendChild(area);
-            area.select();
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
             document.execCommand("copy");
-            document.body.removeChild(area);
+            document.body.removeChild(ta);
           }
           if (copyReadinessStatus) copyReadinessStatus.textContent = "Readiness summary copied to clipboard.";
-        } catch (err) {
-          if (copyReadinessStatus) copyReadinessStatus.textContent = "Select the report text above to copy manually.";
+        } catch (_) {
+          if (copyReadinessStatus) copyReadinessStatus.textContent = "Select and copy the report text above.";
         }
       });
     }

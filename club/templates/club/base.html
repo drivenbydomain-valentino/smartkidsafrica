@@ -5,6 +5,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="{% static 'image/smartkids_logo.jpeg' %}" />
+  <link rel="apple-touch-icon" sizes="192x192" href="{% static 'image/icon-192.png' %}" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SmartKids" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#123c8c" />
   <title>{% block title %}SmartKids Africa{% endblock %}</title>
@@ -82,17 +86,72 @@
 
   {% include "club/footer.html" %}
 
+  <button
+    type="button"
+    id="skInstallAppBtn"
+    hidden
+    class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full text-xs font-extrabold shadow-lg border-2 cursor-pointer"
+    style="background: #123c8c; color: #ffd21f; border-color: #ffd21f;"
+  >
+    Install SmartKids App
+  </button>
+
   <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/offline_queue.js' %}"></script>
+  <script src="{% static 'js/cbt_offline_exam.js' %}"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker
-          .register('/sw.js', { scope: '/cbt/' })
+          .register('/sw.js', { scope: '/' })
+          .then(function (reg) {
+            window.addEventListener('online', function () {
+              reg.update();
+            });
+          })
           .catch(function (err) {
-            console.warn('CBT ServiceWorker registration failed:', err);
+            console.warn('SmartKids ServiceWorker registration failed:', err);
           });
       });
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
     }
+
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        const drawer = document.getElementById('skMobileNavDrawer');
+        if (drawer) drawer.classList.remove('is-open');
+      }
+    });
+
+    let skDeferredPrompt = null;
+    const skInstallBtn = document.getElementById('skInstallAppBtn');
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      skDeferredPrompt = e;
+      if (skInstallBtn) skInstallBtn.hidden = false;
+    });
+
+    if (skInstallBtn) {
+      skInstallBtn.addEventListener('click', async function () {
+        if (!skDeferredPrompt) return;
+        skDeferredPrompt.prompt();
+        await skDeferredPrompt.userChoice;
+        skDeferredPrompt = null;
+        skInstallBtn.hidden = true;
+      });
+    }
+
+    window.addEventListener('appinstalled', function () {
+      if (skInstallBtn) skInstallBtn.hidden = true;
+    });
   </script>
   {% block extra_scripts %}{% endblock %}
 </body>

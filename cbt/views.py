@@ -466,3 +466,60 @@ def cbt_paper_start_view(request, paper_id):
             "previous_attempts": previous_attempts,
         },
     )
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET
+
+
+@require_GET
+def exam_offline_pack(request, paper_id):
+    paper = get_object_or_404(ExamPaper, id=paper_id, is_published=True)
+    sub = _get_or_create_cbt_subscription(request)
+    if not sub.can_access_paper(paper):
+        return JsonResponse({"error": "Subscription required"}, status=403)
+
+    owner_q = _attempt_owner_filter(request)
+    attempt = (
+        ExamAttempt.objects.filter(owner_q, paper=paper, is_submitted=False)
+        .order_by("-updated_at", "-id")
+        .first()
+    )
+    if not attempt:
+        return JsonResponse({"error": "No active attempt"}, status=404)
+
+    duration_minutes = getattr(paper, "duration_minutes", 30) or 30
+    started_at = getattr(attempt, "created_at", None)
+    if started_at:
+        elapsed_seconds = max(0, int((timezone.now() - started_at).total_seconds()))
+        remaining_seconds = max(0, duration_minutes * 60 - elapsed_seconds)
+    else:
+        remaining_seconds = duration_minutes * 60
+
+    questions_payload = [
+        {
+            "id": q.id,
+            "text": q.question_text,
+            "options": [
+                {"key": "A", "text": q.option_a},
+                {"key": "B", "text": q.option_b},
+                {"key": "C", "text": q.option_c},
+                {"key": "D", "text": q.option_d},
+            ],
+        }
+        for q in paper.questions.all()
+    ]
+
+    paper_url = reverse("cbt:cbt_paper_start", kwargs={"paper_id": paper.id})
+    return JsonResponse(
+        {
+            "attempt_id": attempt.id,
+            "paper_id": paper.id,
+            "exam_title": paper.title,
+            "duration_minutes": duration_minutes,
+            "remaining_seconds": remaining_seconds,
+            "save_url": paper_url,
+            "submit_url": paper_url,
+            "questions": questions_payload,
+            "saved_answers": attempt.answers_json or {},
+        }
+    )

@@ -1,10 +1,12 @@
 ﻿from django.urls import path
 from . import views as smarttech_views
+from . import views
 
 app_name = "smarttech"
 
 urlpatterns = [
     path("", smarttech_views.smarttech_dashboard, name="dashboard"),
+    path("courses/", views.smarttech_dashboard, name="courses"),
     path("sandbox/", smarttech_views.sandbox_runner, name="sandbox"),
     path("sandbox/<slug:slug>/", smarttech_views.sandbox_runner, name="sandbox_track"),
     path("sandbox/<slug:slug>/<int:lesson_id>/", smarttech_views.sandbox_runner, name="sandbox_lesson"),
