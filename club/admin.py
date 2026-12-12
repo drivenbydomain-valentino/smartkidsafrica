@@ -1,14 +1,13 @@
 from django.contrib import admin
-from . models import Post, StudentProfile, AdminProfile, SchoolProfile, ParentProfile, TeacherProfile
-from django.contrib import admin
-from .models import SmartTubeVideo
-
-from django.contrib import admin
-from .models import SmartTubeVideo
-
-
-from django.contrib import admin
-from .models import SmartTubeVideo
+from .models import (
+    AdminProfile,
+    ParentProfile,
+    Post,
+    SchoolProfile,
+    SmartTubeVideo,
+    StudentProfile,
+    TeacherProfile,
+)
 
 
 @admin.register(SmartTubeVideo)
@@ -38,7 +37,8 @@ class SmartTubeVideoAdmin(admin.ModelAdmin):
             },
         ),
     )
-# Register your models here.
+
+
 admin.site.register(Post)
 admin.site.register(StudentProfile)
 admin.site.register(AdminProfile)

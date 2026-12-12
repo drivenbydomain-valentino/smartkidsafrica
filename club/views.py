@@ -2121,31 +2121,36 @@ def _resolve_media_url(file_field, fallback_url, default_url=""):
 
 
 def _get_smarttube_videos():
-    qs = SmartTubeVideo.objects.filter(is_active=True)
-    if qs.exists():
-        return [
+    queryset = SmartTubeVideo.objects.filter(is_active=True).order_by(
+        "sort_order", "-created_at", "-id"
+    )
+    videos = []
+    for obj in queryset:
+        resolved_video_url = _resolve_media_url(
+            getattr(obj, "video_file", None),
+            getattr(obj, "video_url", ""),
+        )
+        resolved_poster_url = _resolve_media_url(
+            getattr(obj, "poster_image", None),
+            getattr(obj, "poster_url", ""),
+        )
+        videos.append(
             {
-                "id": v.slug or str(v.id),
-                "title": v.title,
-                "track": v.track,
-                "age_group": v.age_group,
-                "duration": v.duration,
-                "video_url": _resolve_media_url(
-                    getattr(v, "video_file", None),
-                    v.video_url,
-                    "",
-                ),
-                "embed_url": (v.embed_url or "").strip(),
-                "poster_url": _resolve_media_url(
-                    getattr(v, "poster_image", None),
-                    v.poster_url,
-                    "/static/image/smartkids_logo.jpeg",
-                ),
+                "id": obj.slug or str(obj.pk),
+                "pk": obj.pk,
+                "slug": obj.slug or str(obj.pk),
+                "title": obj.title,
+                "track": getattr(obj, "track", "") or "Finance",
+                "age_group": getattr(obj, "age_group", "") or "8-12",
+                "duration": getattr(obj, "duration", "") or "",
+                "video_url": resolved_video_url,
+                "embed_url": (getattr(obj, "embed_url", "") or "").strip(),
+                "poster_url": resolved_poster_url,
+                "is_featured": bool(getattr(obj, "is_featured", False)),
+                "description": getattr(obj, "description", "") or "",
             }
-            for v in qs
-        ]
-    return [dict(item) for item in SMARTTUBE_VIDEOS]
-
+        )
+    return videos
 
 def _smarttube_context(request):
     videos = _get_smarttube_videos()
