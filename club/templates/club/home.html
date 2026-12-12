@@ -238,6 +238,26 @@
     z-index: 1;
   }
 
+  /* Compact Dropdown Playlist for Zero-Space Rule */
+  .sk-tube-dropdown-box {
+    margin-bottom: 6px;
+  }
+  .sk-tube-dropdown-select {
+    width: 100%;
+    padding: 5px 7px;
+    border-radius: 6px;
+    border: 1px solid #bfdbfe;
+    background: #f8fafc;
+    color: #123c8c;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sk-tube-dropdown-select:focus {
+    outline: none;
+    border-color: #e91e63;
+  }
+
   /* Zero-Space Folded Stream Controls */
   .sk-zero-folded {
     display: none !important;
@@ -301,6 +321,33 @@
           </span>
         </div>
 
+        {% if smarttube_videos %}
+          <div class="sk-tube-dropdown-box" onclick="event.stopPropagation();" onkeydown="event.stopPropagation();">
+            <label for="skHomeSmartTubeDropdown" class="sr-only">Select SmartTube Video</label>
+            <select id="skHomeSmartTubeDropdown" class="sk-tube-dropdown-select" aria-label="Select SmartTube Video">
+              {% for vid in smarttube_videos %}
+                <option
+                  value="{{ vid.slug|default:vid.id }}"
+                  data-title="{{ vid.title|escape }}"
+                  data-track="{{ vid.track|default:'Finance'|escape }}"
+                  data-age="{{ vid.age_group|default:''|escape }}"
+                  data-duration="{{ vid.duration|default:''|escape }}"
+                  data-video-url="{{ vid.video_url|default:''|escape }}"
+                  data-embed-url="{{ vid.embed_url|default:''|escape }}"
+                  data-poster-url="{{ vid.poster_url|default:''|escape }}"
+                  {% if featured_smarttube_video and vid.id == featured_smarttube_video.id %}
+                    selected
+                  {% elif not featured_smarttube_video and forloop.first %}
+                    selected
+                  {% endif %}
+                >
+                  {{ vid.title }}{% if vid.duration %} ({{ vid.duration }}){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
         <div id="smarttubeTheaterContainer" class="mb-1.5">
           {% if featured_smarttube_video %}
             {% include "club/partials/smarttube_player.html" with active_video=featured_smarttube_video %}
@@ -310,7 +357,7 @@
                 id="skLeftSmartTubePlayer"
                 controls
                 preload="metadata"
-                poster="{% static 'image/smartkids_logo.jpeg' %}"
+                poster="{% static 'image/smarttube.jpeg' %}"
                 class="w-full h-full object-cover"
               >
                 <source src="{% static 'video/smarttube_intro.mp4' %}" type="video/mp4">
@@ -319,14 +366,10 @@
           {% endif %}
         </div>
 
-        {% if smarttube_videos %}
-          {% include "club/partials/smarttube_shelf.html" with videos=smarttube_videos active_track="" active_age="" %}
-        {% endif %}
-
         <div class="mt-1 pt-1 border-t border-slate-100 flex items-center justify-between gap-1 text-[10px]">
           <button
             type="button"
-            onclick="skExpandSmartTube()"
+            onclick="event.stopPropagation(); skExpandSmartTube();"
             class="font-bold bg-transparent border-0 p-0 cursor-pointer truncate"
             style="color: #1976d2;"
           >
@@ -764,6 +807,44 @@
       stage.webkitRequestFullscreen();
     }
   }
+
+  (function () {
+    const dropdown = document.getElementById("skHomeSmartTubeDropdown");
+    const container = document.getElementById("smarttubeTheaterContainer");
+    if (!dropdown || !container) return;
+
+    function escAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    dropdown.addEventListener("change", () => {
+      const opt = dropdown.options[dropdown.selectedIndex];
+      if (!opt) return;
+
+      const title = opt.dataset.title || opt.textContent.trim();
+      const videoUrl = (opt.dataset.videoUrl || "").trim();
+      const embedUrl = (opt.dataset.embedUrl || "").trim();
+      const posterUrl = (opt.dataset.posterUrl || "").trim();
+
+      let mediaHtml = "";
+      if (embedUrl) {
+        mediaHtml = `<iframe src="${escAttr(embedUrl)}" title="${escAttr(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" class="w-full h-full border-0 block"></iframe>`;
+      } else if (videoUrl) {
+        const posterAttr = posterUrl ? ` poster="${escAttr(posterUrl)}"` : "";
+        mediaHtml = `<video id="skLeftSmartTubePlayer" controls autoplay playsinline preload="metadata"${posterAttr} class="w-full h-full object-cover"><source src="${escAttr(videoUrl)}" type="video/mp4"></video>`;
+      } else if (posterUrl) {
+        mediaHtml = `<img src="${escAttr(posterUrl)}" alt="${escAttr(title)}" class="w-full h-full object-cover" />`;
+      } else {
+        mediaHtml = `<video id="skLeftSmartTubePlayer" controls preload="metadata" poster="{% static 'image/smarttube.jpeg' %}" class="w-full h-full object-cover"><source src="{% static 'video/smarttube_intro.mp4' %}" type="video/mp4"></video>`;
+      }
+
+      container.innerHTML = `<div id="smarttubeTheaterStage" class="w-full aspect-video rounded-md overflow-hidden bg-slate-950 border border-slate-200 flex items-center justify-center">${mediaHtml}</div>`;
+    });
+  })();
 
   (function () {
     const stream = document.getElementById("clubhouse-hypermedia-stream");
