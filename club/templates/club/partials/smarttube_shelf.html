@@ -1,17 +1,52 @@
-{% if videos %}
-  <div class="space-y-1 max-h-28 overflow-y-auto pr-0.5">
-    {% for video in videos %}
-      <a
-        href="?video={{ video.id }}#skLeftSmartTubeWidget"
-        hx-get="?video={{ video.id }}"
-        hx-target="#smarttubeTheaterContainer"
-        hx-select="#smarttubeTheaterStage"
-        hx-swap="innerHTML"
-        class="flex items-center justify-between gap-1.5 px-2 py-1 rounded border text-[10px] no-underline {% if active_video and active_video.id == video.id %}bg-blue-50 border-blue-400 text-blue-950 font-extrabold{% else %}bg-slate-50 border-slate-200 text-slate-700 font-semibold hover:border-pink-400{% endif %}"
-      >
-        <span class="truncate">{{ video.title }}</span>
-        <span class="text-[9px] text-slate-500 shrink-0">{{ video.duration }}</span>
-      </a>
-    {% endfor %}
-  </div>
-{% endif %}
+{% load static %}
+{% static 'image/smartkids_logo.jpeg' as sk_default_poster %}
+{% with current_id=featured_smarttube_video.id|default:'' %}
+
+<div class="space-y-1.5 max-h-[460px] overflow-y-auto pr-0.5">
+  {% for item in videos %}
+    <a
+      href="?video={{ item.slug|default:item.id|urlencode }}{% if active_track %}&track={{ active_track|urlencode }}{% endif %}{% if active_age %}&age={{ active_age|urlencode }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+      class="flex items-center gap-2.5 p-1.5 rounded-lg border no-underline transition"
+      style="{% if current_id and current_id == item.id %}background:#eff6ff;border-color:#ffd21f;box-shadow:inset 3px 0 0 #e91e63;{% else %}background:#ffffff;border-color:#e2e8f0;{% endif %}"
+    >
+      <div class="relative w-20 h-12 rounded overflow-hidden shrink-0 bg-slate-900 border border-slate-200">
+        <img
+          src="{{ item.poster_url|default:sk_default_poster }}"
+          alt="{{ item.title }}"
+          class="w-full h-full object-cover block"
+          loading="lazy"
+        >
+        {% if item.duration %}
+          <span
+            class="absolute bottom-0.5 right-0.5 px-1 py-0.2 rounded text-[9px] font-extrabold leading-tight"
+            style="background:rgba(15,23,42,0.85);color:#ffd21f;"
+          >
+            {{ item.duration }}
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <div class="text-xs font-extrabold text-slate-900 truncate">
+          {{ item.title }}
+        </div>
+        <div class="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] font-semibold text-slate-500">
+          <span style="color:#123c8c;">{{ item.track|default:"Finance" }}</span>
+          <span>•</span>
+          <span>{{ item.age_group|default:"8-12" }} yrs</span>
+          {% if current_id and current_id == item.id %}
+            <span class="ml-auto px-1.5 py-0.2 rounded text-[9px] font-extrabold" style="background:#ffd21f;color:#123c8c;">
+              Playing
+            </span>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+  {% empty %}
+    <div class="p-4 text-center text-xs text-slate-500 bg-slate-50 rounded-lg border border-dashed border-slate-200">
+      No episodes available in this shelf.
+    </div>
+  {% endfor %}
+</div>
+
+{% endwith %}

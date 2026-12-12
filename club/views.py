@@ -296,9 +296,9 @@ def home(request):
     recent_members = list(
         User.objects.filter(is_active=True).order_by("-id")[:6]
     )
-    smarttube_videos = list(SmartTubeVideo.objects.all())
+    smarttube_videos = list(SmartTubeVideo.objects.filter(is_active=True))
     featured_smarttube_video = next(
-        (v for v in smarttube_videos if v.is_featured),
+        (v for v in smarttube_videos if getattr(v, "is_featured", False)),
         smarttube_videos[0] if smarttube_videos else None,
     )
     lead_post = (
@@ -336,7 +336,6 @@ def home(request):
         return render(request, "club/partials/clubhouse_stream.html", context)
 
     return render(request, "club/home.html", context)
-
 
 def clubhouse_stream(request):
     """
@@ -2058,6 +2057,51 @@ def update_cart(request, item_id):
 from .models import SmartTubeVideo
 
 
+SMARTTUBE_VIDEOS = [
+    {
+        "id": "money-habits-101",
+        "title": "Smart Saving & Naira Budgets",
+        "track": "Finance",
+        "age_group": "8-12",
+        "duration": "04:15",
+        "video_url": "/static/video/smarttube_intro.mp4",
+        "embed_url": "",
+        "poster_url": "/static/image/finliteracy1.jpg",
+    },
+    {
+        "id": "compounding-kids",
+        "title": "How Compounding Grows Your Money",
+        "track": "Investing",
+        "age_group": "12-16",
+        "duration": "05:30",
+        "video_url": "/static/video/smarttube_intro.mp4",
+        "embed_url": "",
+        "poster_url": "/static/image/invest1.jpg",
+    },
+    {
+        "id": "naira-budget-challenge",
+        "title": "Weekly Allowance & Wants vs Needs",
+        "track": "Finance",
+        "age_group": "8-12",
+        "duration": "03:45",
+        "video_url": "/static/video/allowance_basics.mp4",
+        "embed_url": "",
+        "poster_url": "/static/image/smartkids_logo.jpeg",
+    },
+]
+
+
+def _resolve_media_url(file_field, fallback_url, default_url=""):
+    if file_field:
+        try:
+            url = file_field.url
+            if url:
+                return url
+        except Exception:
+            pass
+    return (fallback_url or "").strip() or default_url
+
+
 def _get_smarttube_videos():
     qs = SmartTubeVideo.objects.filter(is_active=True)
     if qs.exists():
@@ -2068,16 +2112,38 @@ def _get_smarttube_videos():
                 "track": v.track,
                 "age_group": v.age_group,
                 "duration": v.duration,
-                "video_url": v.video_url,
-                "embed_url": v.embed_url,
-                "poster_url": v.poster_url or "/static/image/smartkids_logo.jpeg",
+                "video_url": _resolve_media_url(
+                    getattr(v, "video_file", None),
+                    v.video_url,
+                    "",
+                ),
+                "embed_url": (v.embed_url or "").strip(),
+                "poster_url": _resolve_media_url(
+                    getattr(v, "poster_image", None),
+                    v.poster_url,
+                    "/static/image/smartkids_logo.jpeg",
+                ),
             }
             for v in qs
         ]
-    return list(globals().get("SMARTTUBE_VIDEOS") or [])
+    return [dict(item) for item in SMARTTUBE_VIDEOS]
+
+
+def _smarttube_context(request):
+    videos = _get_smarttube_videos()
+    selected_id = (request.GET.get("video") or "").strip()
+    active_video = next(
+        (v for v in videos if str(v.get("id") or "") == selected_id),
+        videos[0] if videos else None,
+    )
+    return {
+        "featured_smarttube_video": active_video,
+        "smarttube_videos": videos,
+    }
+
 
 def smarttube(request):
-    videos = list(globals().get("SMARTTUBE_VIDEOS") or [])
+    videos = _get_smarttube_videos()
 
     available_tracks = []
     available_ages = []
@@ -2133,51 +2199,6 @@ def smarttube(request):
             "search_query": search_query,
         },
     )
-        
-SMARTTUBE_VIDEOS = [
-    {
-        "id": "money-habits-101",
-        "title": "Smart Saving & Naira Budgets",
-        "track": "Finance",
-        "age_group": "8-12",
-        "duration": "04:15",
-        "video_url": "/static/video/smarttube_intro.mp4",
-        "embed_url": "",
-        "poster_url": "/static/image/finliteracy1.jpg",
-    },
-    {
-        "id": "compounding-kids",
-        "title": "How Compounding Grows Your Money",
-        "track": "Investing",
-        "age_group": "12-16",
-        "duration": "05:30",
-        "video_url": "/static/video/smarttube_intro.mp4",
-        "embed_url": "",
-        "poster_url": "/static/image/invest1.jpg",
-    },
-    {
-        "id": "naira-budget-challenge",
-        "title": "Weekly Allowance & Wants vs Needs",
-        "track": "Finance",
-        "age_group": "8-12",
-        "duration": "03:45",
-        "video_url": "/static/video/allowance_basics.mp4",
-        "embed_url": "",
-        "poster_url": "/static/image/smartkids_logo.jpeg",
-    },
-]
-
-
-def _smarttube_context(request):
-    selected_id = (request.GET.get("video") or "").strip()
-    active_video = next(
-        (v for v in SMARTTUBE_VIDEOS if v["id"] == selected_id),
-        SMARTTUBE_VIDEOS[0] if SMARTTUBE_VIDEOS else None,
-    )
-    return {
-        "featured_smarttube_video": active_video,
-        "smarttube_videos": SMARTTUBE_VIDEOS,
-    }
 
 import csv
 import io

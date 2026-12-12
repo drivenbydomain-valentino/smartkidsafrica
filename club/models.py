@@ -882,14 +882,37 @@ from django.db import models
 from django.utils.text import slugify
 
 
+from django.core.validators import FileExtensionValidator
+from django.db import models
+from django.utils.text import slugify
+
+
+from cloudinary_storage.storage import VideoMediaCloudinaryStorage
+from django.core.validators import FileExtensionValidator
+from django.db import models
+from django.utils.text import slugify
+
+
 class SmartTubeVideo(models.Model):
     slug = models.SlugField(max_length=120, unique=True, blank=True)
     title = models.CharField(max_length=200)
     track = models.CharField(max_length=80, default="Finance")
     age_group = models.CharField(max_length=40, default="8-12")
     duration = models.CharField(max_length=20, default="04:00")
+    video_file = models.FileField(
+        upload_to="smarttube/videos/",
+        storage=VideoMediaCloudinaryStorage(),
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=["mp4", "webm", "ogg", "mov"])],
+    )
     video_url = models.CharField(max_length=500, blank=True, default="")
     embed_url = models.URLField(max_length=500, blank=True, default="")
+    poster_image = models.ImageField(
+        upload_to="smarttube/posters/",
+        blank=True,
+        null=True,
+    )
     poster_url = models.CharField(
         max_length=500,
         blank=True,
@@ -912,6 +935,18 @@ class SmartTubeVideo(models.Model):
                 counter += 1
             self.slug = candidate
         super().save(*args, **kwargs)
+
+    @property
+    def resolved_video_url(self):
+        if self.video_file:
+            return self.video_file.url
+        return self.video_url or ""
+
+    @property
+    def resolved_poster_url(self):
+        if self.poster_image:
+            return self.poster_image.url
+        return self.poster_url or "/static/image/smartkids_logo.jpeg"
 
     def __str__(self):
         return self.title

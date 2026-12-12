@@ -1,31 +1,61 @@
 {% load static %}
-{% if active_video %}
-  <div id="smarttubeTheaterStage" class="w-full rounded-md overflow-hidden bg-slate-950 border border-slate-200">
-    {% if active_video.embed_url %}
-      <div class="w-full aspect-video">
-        <iframe
-          src="{{ active_video.embed_url }}"
-          title="{{ active_video.title }}"
-          class="w-full h-full border-0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      </div>
-    {% else %}
-      <div class="w-full aspect-video">
-        <video
-          controls
-          preload="metadata"
-          poster="{{ active_video.poster_url|default:'/static/image/smartkids_logo.jpeg' }}"
-          class="w-full h-full object-cover"
-        >
-          <source src="{{ active_video.video_url }}" type="video/mp4">
-        </video>
-      </div>
-    {% endif %}
-    <div class="px-2 py-1 bg-slate-900 text-white flex items-center justify-between gap-2 text-[10px]">
-      <span class="font-bold truncate">{{ active_video.title }}</span>
-      <span class="text-amber-300 font-semibold shrink-0">{{ active_video.duration }}</span>
+{% static 'image/smartkids_logo.jpeg' as sk_default_poster %}
+
+<div id="smarttubeTheaterStage" class="rounded-lg overflow-hidden bg-slate-950 border border-slate-800">
+  {% if active_video.embed_url %}
+    <div class="relative w-full aspect-video bg-black">
+      <iframe
+        src="{{ active_video.embed_url }}"
+        title="{{ active_video.title }}"
+        class="w-full h-full border-0 block"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+  {% elif active_video.video_file or active_video.video_url %}
+    <div class="relative w-full aspect-video bg-black">
+      <video
+        controls
+        preload="metadata"
+        poster="{% if active_video.poster_image %}{{ active_video.poster_image.url }}{% elif active_video.poster_url %}{{ active_video.poster_url }}{% else %}{{ sk_default_poster }}{% endif %}"
+        class="w-full h-full object-contain block bg-black"
+      >
+        {% if active_video.video_file %}
+          <source src="{{ active_video.video_file.url }}">
+        {% endif %}
+        {% if active_video.video_url %}
+          <source src="{{ active_video.video_url }}">
+        {% endif %}
+        Your browser does not support HTML5 video playback.
+      </video>
+    </div>
+  {% else %}
+    <div class="p-8 text-center space-y-2 bg-slate-900 text-slate-200">
+      <div class="text-xs font-extrabold text-amber-300">Video Source Pending</div>
+      <p class="text-[11px] text-slate-300 m-0">
+        Add an <code>embed_url</code>, <code>video_url</code>, or uploaded video file in Django Admin for "{{ active_video.title }}".
+      </p>
+    </div>
+  {% endif %}
+</div>
+
+<div class="mt-2.5 flex flex-wrap items-start justify-between gap-2">
+  <div>
+    <h2 class="text-sm font-extrabold text-slate-900 m-0">
+      {{ active_video.title }}
+    </h2>
+    <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-slate-600">
+      <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">
+        {{ active_video.track|default:"Finance" }}
+      </span>
+      <span class="px-2 py-0.5 rounded bg-pink-50 text-pink-700 border border-pink-200">
+        Ages {{ active_video.age_group|default:"8-12" }}
+      </span>
+      {% if active_video.duration %}
+        <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+          {{ active_video.duration }}
+        </span>
+      {% endif %}
     </div>
   </div>
-{% endif %}
+</div>
