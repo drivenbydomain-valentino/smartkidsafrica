@@ -693,32 +693,32 @@
       if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    window.addEventListener('resize', skSyncCBTViewport, { passive: true });
-    window.addEventListener('orientationchange', skSyncCBTViewport, { passive: true });
-    window.addEventListener('pageshow', function (event) {
-      if (event.persisted) {
-        const drawer = document.getElementById('skMobileNavDrawer');
-        if (drawer) drawer.classList.remove('is-open');
-      }
-      skSyncCBTViewport();
-      skSyncInstallUI();
-    });
-    document.addEventListener('DOMContentLoaded', function () {
-      skSyncCBTViewport();
-      skSyncInstallUI();
-    });
+    function skCacheCurrentPageOffline() {
+      if (!('caches' in window) || !window.location || !window.location.href) return;
+      if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+      caches.open('smartkids-runtime-pages').then(function (cache) {
+        fetch(window.location.href, { credentials: 'same-origin' })
+          .then(function (resp) {
+            if (resp && resp.ok && !resp.redirected) {
+              cache.put(window.location.pathname, resp.clone()).catch(function () {});
+              cache.put(window.location.href, resp).catch(function () {});
+            }
+          })
+          .catch(function () {});
+      }).catch(function () {});
+    }
 
     let skSwRegistration = null;
 
     function skTriggerOnlineSync() {
-      if (skSwRegistration && typeof skSwRegistration.update === 'function') {
+      if (navigator.onLine && skSwRegistration && typeof skSwRegistration.update === 'function') {
         skSwRegistration.update().catch(function () {});
       }
       if (window.skOfflineQueue && typeof window.skOfflineQueue.flushQueue === 'function') {
         window.skOfflineQueue.flushQueue().catch(function () {});
       }
-      if (window.skCbtOffline && typeof window.skCbtOffline.syncPending === 'function') {
-        window.skCbtOffline.syncPending().catch(function () {});
+      if (navigator.onLine) {
+        skCacheCurrentPageOffline();
       }
     }
 
@@ -728,9 +728,7 @@
           .register('/sw.js', { scope: '/' })
           .then(function (reg) {
             skSwRegistration = reg;
-            if (navigator.onLine) {
-              skTriggerOnlineSync();
-            }
+            skTriggerOnlineSync();
           })
           .catch(function (err) {
             console.warn('SmartKids ServiceWorker registration failed:', err);
@@ -747,6 +745,11 @@
     }
 
     window.addEventListener('online', skTriggerOnlineSync);
+    document.addEventListener('htmx:sendError', function () {
+      if (window.skOfflineQueue && typeof window.skOfflineQueue.flushQueue === 'function') {
+        window.skOfflineQueue.flushQueue().catch(function () {});
+      }
+    });
 
     let skDeferredPrompt = null;
     const skIosHint = document.getElementById('skPwaIosModalHint');
@@ -810,6 +813,23 @@
       skDeferredPrompt = null;
       skSyncInstallUI();
       if (skIosHint) skIosHint.style.display = 'none';
+    });
+
+    window.addEventListener('resize', skSyncCBTViewport, { passive: true });
+    window.addEventListener('orientationchange', skSyncCBTViewport, { passive: true });
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        const drawer = document.getElementById('skMobileNavDrawer');
+        if (drawer) drawer.classList.remove('is-open');
+      }
+      skSyncCBTViewport();
+      skSyncInstallUI();
+      skCacheCurrentPageOffline();
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+      skSyncCBTViewport();
+      skSyncInstallUI();
+      skCacheCurrentPageOffline();
     });
   </script>
   {% block extra_scripts %}{% endblock %}

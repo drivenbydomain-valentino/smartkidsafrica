@@ -237,7 +237,6 @@ def _get_filtered_posts_queryset(role: str, media: str, query: str):
 
     return qs
 
-
 def home(request):
     """
     Hypermedia Clubhouse Main Page (Wikipedia reference modules + Facebook-style
@@ -296,9 +295,14 @@ def home(request):
     recent_members = list(
         User.objects.filter(is_active=True).order_by("-id")[:6]
     )
-    smarttube_videos = list(SmartTubeVideo.objects.filter(is_active=True))
+    smarttube_videos = _get_smarttube_videos()
+    selected_video_id = (request.GET.get("video") or "").strip()
     featured_smarttube_video = next(
-        (v for v in smarttube_videos if getattr(v, "is_featured", False)),
+        (
+            v for v in smarttube_videos
+            if (selected_video_id and str(v.get("id") or "") == selected_video_id)
+            or v.get("is_featured")
+        ),
         smarttube_videos[0] if smarttube_videos else None,
     )
     lead_post = (
@@ -336,6 +340,20 @@ def home(request):
         return render(request, "club/partials/clubhouse_stream.html", context)
 
     return render(request, "club/home.html", context)
+
+def _resolve_media_url(file_field, fallback_url, default_url=""):
+    url = ""
+    if file_field:
+        try:
+            url = (file_field.url or "").strip()
+        except Exception:
+            url = ""
+    if not url:
+        url = (fallback_url or "").strip() or default_url
+    if url.startswith("http://res.cloudinary.com/"):
+        url = "https://" + url[len("http://"):]
+    return url
+    
 
 def clubhouse_stream(request):
     """

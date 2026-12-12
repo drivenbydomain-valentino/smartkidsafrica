@@ -16,14 +16,15 @@
     <div class="relative w-full aspect-video bg-black">
       <video
         controls
+        playsinline
         preload="metadata"
         poster="{% if active_video.poster_image %}{{ active_video.poster_image.url }}{% elif active_video.poster_url %}{{ active_video.poster_url }}{% else %}{{ sk_default_poster }}{% endif %}"
         class="w-full h-full object-contain block bg-black"
+        src="{% if active_video.video_file %}{{ active_video.video_file.url }}{% else %}{{ active_video.video_url }}{% endif %}"
       >
         {% if active_video.video_file %}
           <source src="{{ active_video.video_file.url }}">
-        {% endif %}
-        {% if active_video.video_url %}
+        {% elif active_video.video_url %}
           <source src="{{ active_video.video_url }}">
         {% endif %}
         Your browser does not support HTML5 video playback.

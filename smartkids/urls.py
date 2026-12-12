@@ -6,9 +6,17 @@ from django.contrib import admin
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import include, path
+from django.views.decorators.cache import never_cache
 from smarttech import views as smarttech_views
 
+try:
+    from django.contrib.auth.decorators import login_not_required
+except ImportError:
+    def login_not_required(view_func):
+        return view_func
 
+
+@login_not_required
 def pwa_manifest(request):
     manifest_path = Path(settings.BASE_DIR) / "templates" / "manifest.json"
     if not manifest_path.exists():
@@ -21,6 +29,8 @@ def pwa_manifest(request):
     return response
 
 
+@login_not_required
+@never_cache
 def pwa_sw(request):
     sw_path = Path(settings.BASE_DIR) / "templates" / "sw.js"
     if not sw_path.exists():
@@ -30,10 +40,12 @@ def pwa_sw(request):
         content_type="application/javascript; charset=utf-8",
     )
     response["Service-Worker-Allowed"] = "/"
-    response["Cache-Control"] = "no-cache, must-revalidate"
+    response["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
 
 
+@login_not_required
+@never_cache
 def offline_view(request):
     response = render(request, "offline.html")
     response["Cache-Control"] = "no-cache, no-store, must-revalidate"

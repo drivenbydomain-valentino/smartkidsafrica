@@ -1,37 +1,9 @@
 {
   "name": "SmartKids Africa",
   "short_name": "SmartKids",
-  "description": "SmartKids Africa Financial Literacy, Clubhouse, SmartTech, and CBT Platform",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#fffdf5",
-  "theme_color": "#123c8c",
-  "icons": [
-    {
-      "src": "/static/image/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/static/image/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/static/image/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/static/image/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ]
+  "background_color": "#ffffff",
+  "theme_color": "#123c8c"
 }

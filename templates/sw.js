@@ -1,42 +1,54 @@
-const CACHE_VERSION = 'smartkids-pwa-v3';
-const STATIC_CACHE = `${CACHE_VERSION}-static`;
-const PAGE_CACHE = `${CACHE_VERSION}-pages`;
+const CACHE_VERSION = "smartkids-v4";
+const SHELL_CACHE = `${CACHE_VERSION}-shell`;
+const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
+const PAGE_CACHE = "smartkids-runtime-pages";
 
-const CRITICAL_URLS = [
-  '/offline/',
-  '/manifest.json',
-  '/static/image/icon-192.png',
-  '/static/image/icon-512.png'
+// Public, non-redirecting URLs & core static assets (never login-protected routes!)
+const PRECACHE_URLS = [
+  "/",
+  "/smarttube/",
+  "/financeliteracy/",
+  "/cbt/",
+  "/offline/",
+  "/manifest.json",
+  "/static/css/style.css",
+  "/static/js/main.js",
+  "/static/js/offline_queue.js",
+  "/static/js/cbt_offline_exam.js",
+  "/static/image/smartkids_logo.jpeg",
+  "/static/image/smartcbt.jpeg",
+  "/static/image/icon-192.png",
 ];
 
-const OPTIONAL_PRECACHE_URLS = [
-  '/',
-  '/cbt/',
-  '/static/css/style.css',
-  '/static/js/main.js',
-  '/static/js/offline_queue.js',
-  '/static/js/cbt_offline_exam.js',
-  '/static/image/smartkids_logo.jpeg'
-];
-
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then(async (cache) => {
-      await cache.addAll(CRITICAL_URLS);
-      await Promise.allSettled(
-        OPTIONAL_PRECACHE_URLS.map((url) => cache.add(url))
-      );
+    caches.open(SHELL_CACHE).then(async (cache) => {
+      for (const url of PRECACHE_URLS) {
+        try {
+          const response = await fetch(url, { cache: "reload", credentials: "same-origin" });
+          if (response.ok && response.type === "basic" && !response.redirected) {
+            await cache.put(url, response);
+          }
+        } catch (err) {
+          // Skip failed or redirected route instead of aborting the entire install
+        }
+      }
     })
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => !key.startsWith(CACHE_VERSION))
+          .filter(
+            (key) =>
+              key !== SHELL_CACHE &&
+              key !== RUNTIME_CACHE &&
+              key !== PAGE_CACHE
+          )
           .map((key) => caches.delete(key))
       )
     )
@@ -44,47 +56,87 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
 
+  // Never intercept non-GET requests or cross-origin media streams (e.g., Cloudinary video)
+  if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache offline-pack JSON endpoints so fresh exam state loads when online
-  if (url.pathname.endsWith('/offline-pack/')) return;
-
-  if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
+  // 1. HTML page navigations (launching the installed PWA or opening routes offline)
+  if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(PAGE_CACHE).then((cache) => cache.put(request, copy));
+          if (response.ok && !response.redirected) {
+            const copyForRuntime = response.clone();
+            const copyForPages = response.clone();
+            caches.open(RUNTIME_CACHE).then((cache) => {
+              cache.put(request, copyForRuntime).catch(() => {});
+            });
+            caches.open(PAGE_CACHE).then((cache) => {
+              cache.put(url.pathname, copyForPages).catch(() => {});
+            });
           }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(request);
-          return cached || caches.match('/offline/');
+          const pageCache = await caches.open(PAGE_CACHE);
+          const cachedPage =
+            (await pageCache.match(request, { ignoreSearch: true })) ||
+            (await pageCache.match(url.pathname)) ||
+            (await caches.match(request, { ignoreSearch: true })) ||
+            (await caches.match(url.pathname)) ||
+            (await caches.match("/")) ||
+            (await caches.match("/offline/"));
+          return cachedPage || new Response("Offline", { status: 503 });
         })
     );
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
+  // 2. HTMX partial GET requests & JSON/data endpoints: Network-first with cache fallback
+  const isHtmx = request.headers.get("HX-Request") === "true";
+  if (isHtmx || url.pathname.startsWith("/cbt/") || url.pathname.startsWith("/club/")) {
+    event.respondWith(
+      fetch(request)
         .then((response) => {
-          if (response && response.status === 200) {
+          if (response.ok && response.type === "basic" && !response.redirected) {
             const copy = response.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy).catch(() => {}));
           }
           return response;
         })
-        .catch(() => cached);
+        .catch(async () => {
+          const cached =
+            (await caches.match(request)) ||
+            (await caches.match(request, { ignoreSearch: true }));
+          return (
+            cached ||
+            new Response("", {
+              status: 204,
+              statusText: "Cached Offline Fallback",
+            })
+          );
+        })
+    );
+    return;
+  }
 
-      return cached || networkFetch;
+  // 3. Static files & same-origin assets: Cache-first with background update (never return HTML for JS/CSS/images)
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request)
+        .then((response) => {
+          if (response.ok && response.type === "basic") {
+            const copy = response.clone();
+            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy).catch(() => {}));
+          }
+          return response;
+        })
+        .catch(() => new Response("", { status: 504, statusText: "Asset Offline" }));
     })
   );
 });
