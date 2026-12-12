@@ -916,7 +916,7 @@ class SmartTubeVideo(models.Model):
     poster_url = models.CharField(
         max_length=500,
         blank=True,
-        default="/static/image/smartkids_logo.jpeg",
+        default="/static/image/smarttube.jpeg",
     )
     is_active = models.BooleanField(default=True)
     sort_order = models.PositiveIntegerField(default=0)
@@ -946,7 +946,7 @@ class SmartTubeVideo(models.Model):
     def resolved_poster_url(self):
         if self.poster_image:
             return self.poster_image.url
-        return self.poster_url or "/static/image/smartkids_logo.jpeg"
+        return self.poster_url or "/static/image/smarttube.jpeg"
 
     def __str__(self):
         return self.title

@@ -2104,7 +2104,7 @@ SMARTTUBE_VIDEOS = [
         "duration": "03:45",
         "video_url": "/static/video/allowance_basics.mp4",
         "embed_url": "",
-        "poster_url": "/static/image/smartkids_logo.jpeg",
+        "poster_url": "/static/image/smarttube.jpeg",
     },
 ]
 

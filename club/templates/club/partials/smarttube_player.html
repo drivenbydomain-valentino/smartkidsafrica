@@ -31,11 +31,19 @@
       </video>
     </div>
   {% else %}
-    <div class="p-8 text-center space-y-2 bg-slate-900 text-slate-200">
-      <div class="text-xs font-extrabold text-amber-300">Video Source Pending</div>
-      <p class="text-[11px] text-slate-300 m-0">
-        Add an <code>embed_url</code>, <code>video_url</code>, or uploaded video file in Django Admin for "{{ active_video.title }}".
-      </p>
+    <div class="relative w-full aspect-video bg-slate-900 overflow-hidden flex items-center justify-center">
+      <img
+        src="{% if active_video.poster_image %}{{ active_video.poster_image.url }}{% elif active_video.poster_url %}{{ active_video.poster_url }}{% else %}{{ sk_default_poster }}{% endif %}"
+        onerror="this.onerror=null;this.src='{{ sk_default_poster }}';"
+        alt="{{ active_video.title }}"
+        class="w-full h-full object-cover opacity-35 block"
+      >
+      <div class="absolute inset-0 p-6 flex flex-col items-center justify-center text-center space-y-1.5 text-slate-100">
+        <div class="text-xs font-extrabold text-amber-300">Video Source Pending</div>
+        <p class="text-[11px] text-slate-200 m-0">
+          Add an <code>embed_url</code>, <code>video_url</code>, or uploaded video file in Django Admin for "{{ active_video.title }}".
+        </p>
+      </div>
     </div>
   {% endif %}
 </div>

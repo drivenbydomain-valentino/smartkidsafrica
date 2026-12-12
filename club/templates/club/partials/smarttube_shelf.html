@@ -1,5 +1,5 @@
 {% load static %}
-{% static 'image/smartkids_logo.jpeg' as sk_default_poster %}
+{% static 'image/smarttube.jpeg' as sk_default_poster %}
 {% with current_id=featured_smarttube_video.id|default:'' %}
 
 <div class="space-y-1.5 max-h-[460px] overflow-y-auto pr-0.5">
@@ -11,7 +11,8 @@
     >
       <div class="relative w-20 h-12 rounded overflow-hidden shrink-0 bg-slate-900 border border-slate-200">
         <img
-          src="{{ item.poster_url|default:sk_default_poster }}"
+          src="{% if item.poster_image %}{{ item.poster_image.url }}{% elif item.poster_url %}{{ item.poster_url }}{% else %}{{ sk_default_poster }}{% endif %}"
+          onerror="this.onerror=null;this.src='{{ sk_default_poster }}';"
           alt="{{ item.title }}"
           class="w-full h-full object-cover block"
           loading="lazy"
