@@ -926,6 +926,8 @@ class SmartTubeVideo(models.Model):
         ordering = ["sort_order", "-created_at", "-id"]
 
     def save(self, *args, **kwargs):
+        if self.title:
+            self.title = self.title[:200]
         if not self.slug:
             base_slug = slugify(self.title)[:110] or "smarttube-video"
             candidate = base_slug
@@ -939,14 +941,24 @@ class SmartTubeVideo(models.Model):
     @property
     def resolved_video_url(self):
         if self.video_file:
-            return self.video_file.url
+            try:
+                url = self.video_file.url
+                if url:
+                    return url
+            except Exception:
+                pass
         return self.video_url or ""
 
     @property
     def resolved_poster_url(self):
         if self.poster_image:
-            return self.poster_image.url
+            try:
+                url = self.poster_image.url
+                if url:
+                    return url
+            except Exception:
+                pass
         return self.poster_url or "/static/image/smarttube.jpeg"
 
     def __str__(self):
-        return self.title
+        return self.title or f"SmartTubeVideo #{self.pk}"
