@@ -10,3 +10,8 @@ __pycache__/
 
 # Exported student credentials
 *credentials*.csv
+db.sqlite3.bak
+exports/
+local_data.json
+local_data_clean.json
+local_data_ready.json
